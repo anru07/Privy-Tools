@@ -1,0 +1,43 @@
+# Development roadmap
+
+## Audit and priorities · 21 December 2026
+
+The initial main commit 67dfce1 contained a heading and the MIT license.
+There was no existing app, design system, build, library, test suite or
+published adoption evidence in the checkout. Preserve the license and keep
+the work reviewable on a feature branch.
+
+| Area | First iteration | Exit criteria for the next stage |
+| --- | --- | --- |
+| Local processing | Unicode counter plus typed ESM library | Test Firefox, WebKit, assistive technology and mobile devices. Profile long input and memory. |
+| Interface | Responsive editor, two themes, focus styles, clear and copy | Extract shared layout and translatable strings with the second tool. Add search when several tools ship. |
+| Privacy | Worker, no persistence, restrictive headers, offline edit tests | Check actual host headers and traffic before launch. Verify offline reload separately before promising it. |
+| Engineering | Local tests, Actions configuration, Dependabot, lockfile | Verify hosted checks, package installation in CI and dependency maintenance before release. |
+| Discovery | Title, description, example, partial Open Graph | Add static routes, rendered descriptions, related links, canonical URLs, social images, sitemap and robots after choosing the origin. Validate structured data and webmaster tools. |
+| Community | Setup, screenshot, reporting and contribution guides | Verify private reporting. Triage actual feedback and document decisions, reviews and releases. |
+
+## Build order
+
+1. Finish the counter quality checks above. Measure three cold mobile Lighthouse runs with browser version, throttling and median results. Target 95+ scores, LCP below 2.5 s and CLS below 0.1. Evaluate INP below 200 ms with representative interactions. Record missing field data explicitly.
+2. Build a JSON formatter and validator with useful error locations and lossless handling of large numbers. Never evaluate input. Add a shared tool directory and deep links.
+3. Add text cleanup with preview, text comparison and CSV conversion. Test multilingual drafts, quoted fields, malformed input and spreadsheet formula risks.
+4. Add image resize, image format conversion and metadata inspection/removal. Test orientation, transparency, byte limits, malformed files and residual metadata.
+5. Add PDF merge and split after dependency review. Test corrupt, password-protected and large files. Explain signature and metadata limitations.
+
+The ten tools above are candidates. Reorder based on user reports. Each
+needs examples, independent logic tests, accessible interaction, resource
+bounds and a production network trace. Check output fidelity and cleanup.
+Keep expensive parsers lazy and isolated. Consider offline caching only with
+an update and cache-clearing strategy. Require owner approval for production,
+package publishing and releases. Reassess 25 and 50+ tools after support
+capacity and actual demand are clear.
+
+## Maintainer evidence
+
+Keep dated links to genuine issue resolutions, reviews, external projects,
+package usage and release notes. Separate automated changes from contributor
+activity. Avoid visitor tracking. No adoption claim is supported yet.
+[Codex for Open Source](https://developers.openai.com/community/codex-for-oss)
+invites core maintainers and widely used projects and considers ecosystem
+importance. Recheck each program's official terms before preparing any
+application. Never assume selection or submit without approval.
