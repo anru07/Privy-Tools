@@ -149,7 +149,7 @@ export function ImageConverterPage() {
       : undefined;
 
   return (
-    <Layout current="image-converter">
+    <Layout current="image-converter" toolId="image-converter">
       <p className="tag">{en.imageConverter.eyebrow}</p>
       <h1>{en.imageConverter.title}</h1>
       <p className="subtitle">{en.imageConverter.subtitle}</p>

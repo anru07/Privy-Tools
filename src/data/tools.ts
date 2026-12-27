@@ -1,22 +1,106 @@
-export type ToolCategory = "All" | "Text" | "Developer" | "Image" | "PDF";
+import type { IconName } from "../components/Icons";
+
+export type CategoryId =
+  | "pdf"
+  | "image"
+  | "document"
+  | "text"
+  | "developer"
+  | "privacy";
+
+export interface CategoryDefinition {
+  id: CategoryId;
+  name: string;
+  shortName: string;
+  href: string;
+  description: string;
+  icon: IconName;
+}
 
 export interface ToolDefinition {
   id: string;
   name: string;
   shortDescription: string;
-  category: Exclude<ToolCategory, "All">;
+  category: CategoryId;
+  categories: CategoryId[];
   status: "ready" | "planned";
-  href?: string;
-  library?: string;
+  href: string;
+  library: string;
+  icon: IconName;
+  featured: boolean;
+  related: string[];
   keywords: string[];
 }
 
-export const TOOL_CATEGORIES: ToolCategory[] = [
-  "All",
-  "Text",
-  "Developer",
-  "Image",
-  "PDF",
+export interface LibraryDefinition {
+  id: string;
+  name: string;
+  version: string;
+  license: string;
+  deps: string;
+  summary: string;
+  sourceUrl: string;
+  readmeUrl: string;
+  exampleCode: string;
+  toolHref: string;
+  toolLabel: string;
+}
+
+export const CATEGORIES: CategoryDefinition[] = [
+  {
+    id: "pdf",
+    name: "PDF Tools",
+    shortName: "PDF",
+    href: "/tools/pdf/",
+    description:
+      "Merge, split, convert, inspect, and organize PDF documents locally in your tab.",
+    icon: "pdf",
+  },
+  {
+    id: "image",
+    name: "Image Tools",
+    shortName: "Images",
+    href: "/tools/image/",
+    description:
+      "Resize, convert, compress, crop, and strip metadata from PNG, JPEG, and WebP images.",
+    icon: "image",
+  },
+  {
+    id: "document",
+    name: "Document Tools",
+    shortName: "Documents",
+    href: "/tools/document/",
+    description:
+      "Local document workflows including PDF text extraction, OCR, and office conversions.",
+    icon: "document",
+  },
+  {
+    id: "text",
+    name: "Text Tools",
+    shortName: "Text",
+    href: "/tools/text/",
+    description:
+      "Count Unicode text, clean messy drafts, and compare revisions side by side.",
+    icon: "text",
+  },
+  {
+    id: "developer",
+    name: "Developer Tools",
+    shortName: "Developer",
+    href: "/tools/developer/",
+    description:
+      "Validate and format strict RFC 8259 JSON and convert RFC 4180 CSV losslessly.",
+    icon: "developer",
+  },
+  {
+    id: "privacy",
+    name: "Privacy Tools",
+    shortName: "Privacy",
+    href: "/tools/privacy/",
+    description:
+      "Inspect and remove hidden file metadata and process sensitive drafts offline.",
+    icon: "privacy",
+  },
 ];
 
 export const TOOLS: ToolDefinition[] = [
@@ -25,10 +109,14 @@ export const TOOLS: ToolDefinition[] = [
     name: "Word & character counter",
     shortDescription:
       "Count words, Unicode grapheme clusters, lines, code points, and UTF-8 bytes locally in a Web Worker.",
-    category: "Text",
+    category: "text",
+    categories: ["text"],
     status: "ready",
     href: "/word-counter/",
     library: "@privy-tools/text",
+    icon: "text",
+    featured: true,
+    related: ["text-cleanup", "text-compare", "json-formatter"],
     keywords: [
       "word",
       "character",
@@ -39,7 +127,6 @@ export const TOOLS: ToolDefinition[] = [
       "utf-8",
       "lines",
       "malayalam",
-      "text",
       "count",
     ],
   },
@@ -48,10 +135,14 @@ export const TOOLS: ToolDefinition[] = [
     name: "JSON formatter & validator",
     shortDescription:
       "Format, minify, and strictly validate RFC 8259 JSON with exact line/column errors and lossless large numbers.",
-    category: "Developer",
+    category: "developer",
+    categories: ["developer"],
     status: "ready",
     href: "/json-formatter/",
     library: "@privy-tools/json",
+    icon: "developer",
+    featured: true,
+    related: ["csv-converter", "text-compare", "word-counter"],
     keywords: [
       "json",
       "format",
@@ -62,49 +153,51 @@ export const TOOLS: ToolDefinition[] = [
       "bigint",
       "precision",
       "rfc 8259",
-      "developer",
     ],
   },
   {
     id: "text-cleanup",
     name: "Text cleanup",
     shortDescription:
-      "Trim whitespace, normalize line endings, collapse blank lines, and deduplicate lines locally in a Web Worker.",
-    category: "Text",
+      "Trim whitespace, normalize line endings, collapse blank lines, deduplicate, and sort lines locally.",
+    category: "text",
+    categories: ["text"],
     status: "ready",
     href: "/text-cleanup/",
     library: "@privy-tools/text",
-    keywords: [
-      "text",
-      "trim",
-      "whitespace",
-      "cleanup",
-      "deduplicate",
-      "sort",
-      "lines",
-      "eol",
-    ],
+    icon: "text",
+    featured: false,
+    related: ["word-counter", "text-compare", "csv-converter"],
+    keywords: ["trim", "whitespace", "cleanup", "deduplicate", "sort", "lines", "eol"],
   },
   {
     id: "text-compare",
     name: "Text comparison",
     shortDescription:
-      "Compare two drafts line by line locally with accessible +/− markers, case/whitespace toggles, and diff counts.",
-    category: "Text",
+      "Compare two drafts line by line locally with accessible +/− markers and case/whitespace toggles.",
+    category: "text",
+    categories: ["text", "developer"],
     status: "ready",
     href: "/text-compare/",
     library: "@privy-tools/text",
-    keywords: ["diff", "compare", "text", "changes", "line", "side by side"],
+    icon: "text",
+    featured: false,
+    related: ["text-cleanup", "word-counter", "json-formatter"],
+    keywords: ["diff", "compare", "changes", "line", "side by side"],
   },
   {
     id: "csv-converter",
     name: "CSV converter",
     shortDescription:
       "Convert RFC 4180 CSV ↔ JSON locally with quoted fields, lossless IDs, and spreadsheet formula warnings.",
-    category: "Developer",
+    category: "developer",
+    categories: ["developer"],
     status: "ready",
     href: "/csv-converter/",
     library: "@privy-tools/csv",
+    icon: "developer",
+    featured: true,
+    related: ["json-formatter", "text-cleanup", "word-counter"],
     keywords: ["csv", "tsv", "json", "convert", "table", "spreadsheet", "rfc 4180"],
   },
   {
@@ -112,43 +205,59 @@ export const TOOLS: ToolDefinition[] = [
     name: "Image resizer",
     shortDescription:
       "Resize PNG, JPEG, and WebP images locally with aspect-ratio lock, orientation handling, and pixel limits.",
-    category: "Image",
+    category: "image",
+    categories: ["image"],
     status: "ready",
     href: "/image-resizer/",
     library: "@privy-tools/image",
+    icon: "image",
+    featured: true,
+    related: ["image-converter", "metadata-remover"],
     keywords: ["image", "resize", "dimensions", "photo", "scale", "png", "jpeg", "webp"],
   },
   {
     id: "image-converter",
     name: "Image format converter",
     shortDescription:
-      "Convert between PNG, JPEG, and WebP locally with quality sliders and transparency warnings.",
-    category: "Image",
+      "Convert between PNG, JPEG, and WebP locally with quality controls and transparency warnings.",
+    category: "image",
+    categories: ["image"],
     status: "ready",
     href: "/image-converter/",
     library: "@privy-tools/image",
+    icon: "image",
+    featured: false,
+    related: ["image-resizer", "metadata-remover"],
     keywords: ["image", "convert", "png", "jpeg", "webp", "format", "transparency"],
   },
   {
     id: "metadata-remover",
     name: "Metadata inspector & remover",
     shortDescription:
-      "Inspect and losslessly strip EXIF, GPS, XMP, IPTC, comments, and PNG text chunks locally inside a Web Worker.",
-    category: "Image",
+      "Inspect and losslessly strip EXIF, GPS, XMP, IPTC, comments, and PNG text chunks locally.",
+    category: "privacy",
+    categories: ["privacy", "image"],
     status: "ready",
     href: "/metadata-remover/",
     library: "@privy-tools/metadata",
-    keywords: ["metadata", "exif", "gps", "xmp", "strip", "privacy", "remove", "image"],
+    icon: "privacy",
+    featured: true,
+    related: ["image-resizer", "image-converter"],
+    keywords: ["metadata", "exif", "gps", "xmp", "iptc", "strip", "privacy", "remove"],
   },
   {
     id: "pdf-merger",
     name: "PDF merger",
     shortDescription:
       "Combine multiple unencrypted PDF files into one document locally with reordering and page limits.",
-    category: "PDF",
+    category: "pdf",
+    categories: ["pdf"],
     status: "ready",
     href: "/pdf-merger/",
     library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: true,
+    related: ["pdf-splitter", "metadata-remover"],
     keywords: ["pdf", "merge", "combine", "join", "document"],
   },
   {
@@ -156,86 +265,152 @@ export const TOOLS: ToolDefinition[] = [
     name: "PDF splitter",
     shortDescription:
       "Extract selected page ranges (e.g. 1-3, 5) from a PDF locally with clear encrypted/corrupt errors.",
-    category: "PDF",
+    category: "pdf",
+    categories: ["pdf"],
     status: "ready",
     href: "/pdf-splitter/",
     library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-merger", "metadata-remover"],
     keywords: ["pdf", "split", "extract", "pages", "document"],
   },
 ];
 
-export interface LibraryDefinition {
-  name: string;
-  summary: string;
-  meta: string;
-  toolHref: string;
-  toolLabel: string;
-}
-
 export const LIBRARIES: LibraryDefinition[] = [
   {
+    id: "text",
     name: "@privy-tools/text",
+    version: "0.2.0",
+    license: "MIT",
+    deps: "0 runtime deps",
     summary:
       "Zero-dependency Unicode counter, text-cleanup utilities, and bounded line-by-line diff engine.",
-    meta: "MIT · 0 runtime deps",
-    toolHref: "/word-counter/",
-    toolLabel: "Used in Text tools",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/text",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/text/README.md",
+    exampleCode: `import { countText, cleanupText } from "@privy-tools/text";
+const stats = countText("Hello 👍🏽");
+const clean = cleanupText("  a  \\n\\n\\na");`,
+    toolHref: "/tools/text/",
+    toolLabel: "Browse Text tools",
   },
   {
+    id: "json",
     name: "@privy-tools/json",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "0 runtime deps",
     summary:
       "Strict RFC 8259 JSON parser, validator, formatter, and minifier with lossless raw numbers and exact error positions.",
-    meta: "MIT · 0 runtime deps",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/json",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/json/README.md",
+    exampleCode: `import { formatJson } from "@privy-tools/json";
+const res = formatJson('{"id":90071992547409931234567890}');`,
     toolHref: "/json-formatter/",
-    toolLabel: "Used in JSON Formatter",
+    toolLabel: "Open JSON Formatter",
   },
   {
+    id: "csv",
     name: "@privy-tools/csv",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "0 runtime deps",
     summary:
       "Zero-dependency RFC 4180 CSV parser, lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.",
-    meta: "MIT · 0 runtime deps",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/csv",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/csv/README.md",
+    exampleCode: `import { csvToJson, isFormulaRisk } from "@privy-tools/csv";
+const res = csvToJson("id,note\\n007,=SUM(A1:A2)");`,
     toolHref: "/csv-converter/",
-    toolLabel: "Used in CSV Converter",
+    toolLabel: "Open CSV Converter",
   },
   {
+    id: "image",
     name: "@privy-tools/image",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "0 runtime deps",
     summary:
       "Zero-dependency magic-byte image sniffing, size/dimension guards, aspect-ratio resize math, and naming helpers.",
-    meta: "MIT · 0 runtime deps",
-    toolHref: "/image-resizer/",
-    toolLabel: "Used in Image tools",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/image",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/image/README.md",
+    exampleCode: `import { computeResizeDimensions } from "@privy-tools/image";
+computeResizeDimensions({ width: 2400, height: 1600 }, { width: 1200 });`,
+    toolHref: "/tools/image/",
+    toolLabel: "Browse Image tools",
   },
   {
+    id: "metadata",
     name: "@privy-tools/metadata",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "0 runtime deps",
     summary:
       "Zero-dependency binary metadata inspector and lossless stripper for JPEG, PNG, and WebP containers.",
-    meta: "MIT · 0 runtime deps",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/metadata",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/metadata/README.md",
+    exampleCode: `import { inspectMetadata, stripMetadata } from "@privy-tools/metadata";
+const cleaned = stripMetadata(bytes, { keepColorProfile: true });`,
     toolHref: "/metadata-remover/",
-    toolLabel: "Used in Metadata Remover",
+    toolLabel: "Open Metadata Remover",
   },
   {
+    id: "pdf",
     name: "@privy-tools/pdf",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "peer: pdf-lib",
     summary:
-      "Typed PDF inspection, page-range parsing, merge, and split library built on pdf-lib (MIT) with strict bounds.",
-    meta: "MIT · peer: pdf-lib",
-    toolHref: "/pdf-merger/",
-    toolLabel: "Used in PDF tools",
+      "Typed PDF inspection, bounded page-range parsing, merge, and split wrapper built on pdf-lib (MIT).",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/pdf",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/pdf/README.md",
+    exampleCode: `import { parsePageRanges, mergePdfs } from "@privy-tools/pdf";
+const pages = parsePageRanges("1-3, 5", 8, 500);`,
+    toolHref: "/tools/pdf/",
+    toolLabel: "Browse PDF tools",
   },
 ];
 
+export function getCategory(id: CategoryId): CategoryDefinition {
+  return CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];
+}
+
+export function getToolsByCategory(categoryId: CategoryId): ToolDefinition[] {
+  return TOOLS.filter(
+    (t) => t.status === "ready" && t.categories.includes(categoryId),
+  );
+}
+
+export function getFeaturedTools(): ToolDefinition[] {
+  return TOOLS.filter((t) => t.status === "ready" && t.featured).slice(0, 6);
+}
+
+export function getToolById(id: string): ToolDefinition | undefined {
+  return TOOLS.find((t) => t.id === id);
+}
+
+export function getRelatedTools(toolId: string): ToolDefinition[] {
+  const tool = getToolById(toolId);
+  if (!tool) return [];
+  return tool.related
+    .map((id) => getToolById(id))
+    .filter((t): t is ToolDefinition => Boolean(t && t.status === "ready"));
+}
+
 export function filterTools(
   query: string,
-  category: ToolCategory,
+  category: CategoryId | "all",
 ): ToolDefinition[] {
   const q = query.trim().toLowerCase();
   return TOOLS.filter((tool) => {
-    if (category !== "All" && tool.category !== category) return false;
+    if (tool.status !== "ready") return false;
+    if (category !== "all" && !tool.categories.includes(category)) return false;
     if (!q) return true;
     const haystack = [
       tool.name,
       tool.shortDescription,
-      tool.category,
-      tool.library ?? "",
+      ...tool.categories,
+      tool.library,
       ...tool.keywords,
     ]
       .join(" ")

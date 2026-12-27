@@ -102,7 +102,7 @@ export function WordCounterPage() {
   }
 
   return (
-    <Layout current="word-counter">
+    <Layout current="word-counter" toolId="word-counter">
       <p className="tag">{en.counter.eyebrow}</p>
       <h1>{en.counter.title}</h1>
       <p className="subtitle">{en.counter.subtitle}</p>

@@ -29,6 +29,14 @@ if (parsed.protocol !== "https:") {
 const origin = parsed.origin + parsed.pathname.replace(/\/+$/, "");
 const routes = [
   "/",
+  "/tools/",
+  "/tools/pdf/",
+  "/tools/image/",
+  "/tools/document/",
+  "/tools/text/",
+  "/tools/developer/",
+  "/tools/privacy/",
+  "/libraries/",
   "/word-counter/",
   "/json-formatter/",
   "/text-cleanup/",

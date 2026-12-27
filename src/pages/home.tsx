@@ -1,20 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "../components/Icons";
 import { Layout } from "../components/Layout";
+import { ToolCard } from "../components/ToolCard";
+import {
+  CATEGORIES,
+  LIBRARIES,
+  TOOLS,
+  filterTools,
+  getFeaturedTools,
+  getToolById,
+  getToolsByCategory,
+} from "../data/tools";
 import { appUrl } from "../lib/paths";
 import {
-  LIBRARIES,
-  TOOL_CATEGORIES,
-  filterTools,
-  type ToolCategory,
-} from "../data/tools";
-import { en } from "../i18n/en";
+  clearLocalHistory,
+  getFavorites,
+  getRecentTools,
+  toggleFavorite,
+} from "../lib/preferences";
 
 export function HomePage() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<ToolCategory>("All");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    setFavorites(getFavorites());
+    setRecentIds(getRecentTools());
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
@@ -27,50 +40,46 @@ export function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const filtered = useMemo(
-    () => filterTools(query, category),
-    [query, category],
+  const searchResults = useMemo(
+    () => (query.trim() ? filterTools(query, "all") : []),
+    [query],
   );
-  const readyTools = filtered.filter((t) => t.status === "ready");
-  const plannedTools = filtered.filter((t) => t.status === "planned");
+  const featured = useMemo(() => getFeaturedTools(), []);
+  const savedTools = useMemo(() => {
+    const merged = Array.from(new Set([...favorites, ...recentIds]));
+    return merged
+      .map((id) => getToolById(id))
+      .filter((t): t is NonNullable<typeof t> => Boolean(t && t.status === "ready"));
+  }, [favorites, recentIds]);
+
+  function onToggleFav(toolId: string) {
+    setFavorites(toggleFavorite(toolId));
+  }
+
+  function onClearHistory() {
+    clearLocalHistory();
+    setFavorites([]);
+    setRecentIds([]);
+  }
+
+  const readyCount = TOOLS.filter((t) => t.status === "ready").length;
 
   return (
     <Layout current="home">
       <section className="hero" aria-labelledby="hero-title">
-        <p className="tag">{en.home.eyebrow}</p>
-        <h1 id="hero-title">{en.home.title}</h1>
-        <p className="subtitle">{en.home.subtitle}</p>
-        <div className="hero-actions">
-          <a className="btn btn-primary" href={appUrl("/word-counter/")}>
-            {en.home.ctaPrimary}
-          </a>
-          <a className="btn" href={appUrl("/json-formatter/")}>
-            {en.home.ctaSecondary}
-          </a>
-        </div>
-        <ul className="trust-list">
-          {en.home.trustPoints.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </section>
+        <p className="tag">PRIVACY-FIRST BROWSER TOOLKIT</p>
+        <h1 id="hero-title">Fast browser tools. Zero uploads.</h1>
+        <p className="subtitle">
+          Practical utilities for PDFs, images, text, data, and privacy —
+          powered by reusable MIT-licensed TypeScript libraries that run
+          directly inside your tab.
+        </p>
 
-      <section
-        className="directory-section"
-        aria-labelledby="directory-title"
-      >
-        <div className="section-heading">
-          <h2 id="directory-title">{en.home.directoryTitle}</h2>
-          <span className="muted-text" role="status">
-            {filtered.length}{" "}
-            {filtered.length === 1 ? "tool shown" : "tools shown"}
-          </span>
-        </div>
-
-        <div className="directory-controls">
-          <div className="search-box">
+        <div className="home-search-wrap">
+          <div className="search-box search-box-lg">
+            <Icon name="search" size={18} className="search-icon" />
             <label className="skip-link" htmlFor="tool-search">
-              {en.home.searchLabel}
+              Search tools
             </label>
             <input
               id="tool-search"
@@ -78,8 +87,8 @@ export function HomePage() {
               type="search"
               className="search-input"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={en.home.searchPlaceholder}
+              onChange={(e) => setQuery(e.currentTarget.value)}
+              placeholder="Search tools (e.g. pdf, json, resize, metadata — press /)"
               autoComplete="off"
             />
             {query && (
@@ -90,124 +99,152 @@ export function HomePage() {
                   searchRef.current?.focus();
                 }}
               >
-                {en.home.clearSearch}
+                Clear
               </button>
             )}
           </div>
-
-          <div
-            className="chip-row"
-            role="group"
-            aria-label="Filter tools by category"
-          >
-            {TOOL_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className="chip"
-                aria-pressed={category === cat}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          {query.trim() && (
+            <div className="search-results-panel" role="status">
+              {searchResults.length === 0 ? (
+                <p className="muted-text">
+                  No matching tools found for &ldquo;{query}&rdquo;. Try{" "}
+                  <a href={appUrl("/tools/")}>browsing all {readyCount} tools</a>.
+                </p>
+              ) : (
+                <>
+                  <p className="muted-text">
+                    {searchResults.length}{" "}
+                    {searchResults.length === 1 ? "tool found" : "tools found"}
+                  </p>
+                  <div className="tool-grid mt-3">
+                    {searchResults.map((tool) => (
+                      <ToolCard
+                        key={tool.id}
+                        tool={tool}
+                        showFavorite
+                        favorited={favorites.includes(tool.id)}
+                        onToggleFavorite={onToggleFav}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="empty-state">
-            <h3>{en.home.emptyTitle}</h3>
-            <p className="muted-text">{en.home.emptyHint}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setCategory("All");
-                searchRef.current?.focus();
-              }}
-            >
-              Reset filters
-            </button>
-          </div>
-        ) : (
-          <>
-            {readyTools.length > 0 && (
-              <>
-                <div className="section-heading">
-                  <h3>{en.home.availableHeading}</h3>
-                </div>
-                <div className="tool-grid">
-                  {readyTools.map((tool) => (
-                    <article key={tool.id} className="tool-card">
-                      <div className="tool-card-top">
-                        <span className="category-label">{tool.category}</span>
-                        <span className="badge badge-ready">
-                          {en.home.liveBadge}
-                        </span>
-                      </div>
-                      <h3>{tool.name}</h3>
-                      <p>{tool.shortDescription}</p>
-                      <div className="tool-card-footer">
-                        <span className="lib-tag">{tool.library}</span>
-                        <a
-                          className="btn btn-primary"
-                          href={appUrl(tool.href ?? "/")}
-                        >
-                          {en.home.openTool}
-                        </a>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {plannedTools.length > 0 && (
-              <>
-                <div className="section-heading">
-                  <h3>{en.home.plannedHeading}</h3>
-                  <span className="muted-text">{en.home.plannedHint}</span>
-                </div>
-                <div className="tool-grid">
-                  {plannedTools.map((tool) => (
-                    <article key={tool.id} className="tool-card planned">
-                      <div className="tool-card-top">
-                        <span className="category-label">{tool.category}</span>
-                        <span className="badge badge-planned">
-                          {en.home.plannedBadge}
-                        </span>
-                      </div>
-                      <h3>{tool.name}</h3>
-                      <p>{tool.shortDescription}</p>
-                    </article>
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
+        <div className="hero-actions">
+          <a className="btn btn-primary" href={appUrl("/tools/")}>
+            View all {readyCount} tools <Icon name="arrowRight" size={16} />
+          </a>
+          <a className="btn" href={appUrl("/libraries/")}>
+            <Icon name="library" size={16} /> Open-source libraries
+          </a>
+        </div>
+        <ul className="trust-list">
+          <li>Strict connect-src &apos;none&apos; privacy headers</li>
+          <li>No sign-in, ads, or persistent draft storage</li>
+          <li>Standalone MIT-licensed TypeScript libraries</li>
+        </ul>
       </section>
 
-      <section
-        className="libraries-section"
-        aria-labelledby="libraries-title"
-      >
+      {savedTools.length > 0 && (
+        <section className="home-section" aria-labelledby="saved-title">
+          <div className="section-heading">
+            <h2 id="saved-title">Favorites &amp; recent tools</h2>
+            <button type="button" onClick={onClearHistory}>
+              Clear local history
+            </button>
+          </div>
+          <div className="tool-grid">
+            {savedTools.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                showFavorite
+                favorited={favorites.includes(tool.id)}
+                onToggleFavorite={onToggleFav}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="home-section" aria-labelledby="categories-title">
         <div className="section-heading">
-          <h2 id="libraries-title">{en.home.librariesTitle}</h2>
+          <h2 id="categories-title">Browse by category</h2>
+          <a className="text-link" href={appUrl("/tools/")}>
+            All tools <Icon name="arrowRight" size={16} />
+          </a>
         </div>
-        <p className="subtitle">{en.home.librariesSubtitle}</p>
-        <div className="tool-grid mt-4">
+        <div className="category-grid">
+          {CATEGORIES.map((cat) => {
+            const count = getToolsByCategory(cat.id).length;
+            return (
+              <a
+                key={cat.id}
+                className="category-card"
+                href={appUrl(cat.href)}
+              >
+                <div className="category-card-top">
+                  <span className="mega-icon">
+                    <Icon name={cat.icon} size={20} />
+                  </span>
+                  <span className="badge badge-neutral">
+                    {count} {count === 1 ? "tool" : "tools"}
+                  </span>
+                </div>
+                <h3>{cat.name}</h3>
+                <p>{cat.description}</p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="home-section" aria-labelledby="featured-title">
+        <div className="section-heading">
+          <h2 id="featured-title">Featured tools</h2>
+          <a className="btn" href={appUrl("/tools/")}>
+            View all {readyCount} tools <Icon name="arrowRight" size={16} />
+          </a>
+        </div>
+        <div className="tool-grid">
+          {featured.map((tool) => (
+            <ToolCard
+              key={tool.id}
+              tool={tool}
+              showFavorite
+              favorited={favorites.includes(tool.id)}
+              onToggleFavorite={onToggleFav}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section" aria-labelledby="libraries-title">
+        <div className="section-heading">
+          <h2 id="libraries-title">Built on open-source libraries</h2>
+          <a className="text-link" href={appUrl("/libraries/")}>
+            Explore all {LIBRARIES.length} libraries{" "}
+            <Icon name="arrowRight" size={16} />
+          </a>
+        </div>
+        <p className="subtitle">
+          Core processing lives in standalone, strictly typed TypeScript
+          packages — cleanly separated from the UI so developers can inspect,
+          test, and reuse them independently.
+        </p>
+        <div className="lib-pill-row mt-4">
           {LIBRARIES.map((lib) => (
-            <article key={lib.name} className="tool-card">
-              <span className="lib-tag">{lib.name}</span>
-              <p>{lib.summary}</p>
-              <div className="tool-card-footer">
-                <span className="muted-text">{lib.meta}</span>
-                <a className="btn" href={appUrl(lib.toolHref)}>
-                  {lib.toolLabel}
-                </a>
-              </div>
-            </article>
+            <a
+              key={lib.id}
+              className="lib-pill"
+              href={appUrl(`/libraries/#${lib.id}`)}
+            >
+              <strong>{lib.name}</strong>
+              <span>v{lib.version} · {lib.deps}</span>
+            </a>
           ))}
         </div>
       </section>

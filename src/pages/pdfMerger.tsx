@@ -200,7 +200,7 @@ export function PdfMergerPage() {
   const totalInputBytes = files.reduce((sum, f) => sum + f.size, 0);
 
   return (
-    <Layout current="pdf-merger">
+    <Layout current="pdf-merger" toolId="pdf-merger">
       <p className="tag">{en.pdfMerger.eyebrow}</p>
       <h1>{en.pdfMerger.title}</h1>
       <p className="subtitle">{en.pdfMerger.subtitle}</p>

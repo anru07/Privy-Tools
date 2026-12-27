@@ -6,12 +6,21 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 [architecture](docs/architecture.md), and the full
 [pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Status — 10/10 tools live · Release-Readiness QA Complete
+## Phase 2 Status — 10/10 verified tools · Scalable Navigation Redesign Complete · Stage 1 Expansion Next
 
-All 10 Phase 2 tools and 6 reusable MIT libraries are implemented and verified
-across **Chromium, Firefox 162.0.1, and WebKit 27.2** and audited with
-**Lighthouse 12.8.2** across all 11 routes. **No merge to `main`, production
+All 10 existing tools and 6 reusable MIT libraries are live and verified with
+zero regressions. **Milestone 1 of the scalable 25+/100+ architecture redesign
+is now complete and verified locally.** **No merge to `main`, live production
 deployment, npm publication, or public release has been triggered.**
+
+### New Scalable Navigation & Pages (Milestone 1)
+
+- Compact homepage (`/`) with global `/` search, 6 category cards, 6 featured tools, View All Tools CTA, opt-in saved/recent strip, and library pills (`docs/home.png`).
+- Dedicated routes: `/tools/` (`docs/tools.png`), `/tools/pdf/`, `/tools/image/`, `/tools/document/` (honest empty state — never lists unfinished tools as active), `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/` (`docs/libraries.png`).
+- Desktop mega menu (Escape/click-outside), mobile drawer menu, breadcrumbs, related tools, and opt-in `localStorage` preferences for tool IDs only (`src/lib/preferences.ts` — writes zero keys by default).
+- Updated `public/sitemap.xml` (19 URLs) and `scripts/generate-seo.mjs`.
+
+### Verified Tools (10/10)
 
 1. **Word & character counter (`/word-counter/`)** — `@privy-tools/text` `0.2.0`
 2. **JSON formatter & validator (`/json-formatter/`)** — `@privy-tools/json` `0.1.0`
@@ -26,8 +35,13 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-27)
 
-- **GitHub Actions CI**: `578e181` (run `52160848483`) — **success** (**13/13** consecutive green runs from `d6400e3` through `578e181`).
-- **Temporary Firebase Hosting preview deploy (2026-12-27, Spark Free — `live` untouched)**:
+- **Milestone 1 verification (local)**:
+  - `npm run lint` / `npm run check`: **PASS**
+  - `npm test` (Vitest 5.1.2): **47/47 PASS**
+  - `npm run build` (Vite 8.4.4 MPA): **PASS (327 ms)** — 6 standalone libraries + 20 HTML entries (19 routes + `404.html`).
+  - `npm run e2e` (Playwright Chromium desktop & mobile): **22/22 PASS (20.5 s)** — zero axe violations (fixed `label-content-name-mismatch`, `/tools/` `heading-order`, mobile `/libraries/` `scrollable-region-focusable`), strict CSP (`connect-src 'none'`, zero inline styles), offline processing, empty storage by default, opt-in favorites + clear local history.
+- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs from `d6400e3` through `1f83717`).
+- **Temporary Firebase Hosting preview deploy (previous `1f83717` snapshot, Spark Free — `live` untouched)**:
   - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires **`2027-01-03T19:47:49Z`** / 7 days).
   - **Live HTTP headers verified**: `200` on all 11 routes, `Content-Security-Policy` (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security: max-age=31556926; includeSubDomains; preload`, **`X-Robots-Tag: noindex`** (not indexed by search engines!), `Cache-Control: public, max-age=0, must-revalidate` (HTML) & `public, max-age=31536000, immutable` (`/assets/**`).
   - **Routing & SEO files verified**: `/word-counter` → `301` → `/word-counter/`, `/this-route-does-not-exist/` → `404` serving custom `404.html` with CSP + `noindex`, `/robots.txt` & `/sitemap.xml` (`11` URLs) → `200`.

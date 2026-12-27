@@ -217,7 +217,7 @@ export function JsonFormatterPage() {
   }
 
   return (
-    <Layout current="json-formatter">
+    <Layout current="json-formatter" toolId="json-formatter">
       <p className="tag">{en.json.eyebrow}</p>
       <h1>{en.json.title}</h1>
       <p className="subtitle">{en.json.subtitle}</p>

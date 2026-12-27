@@ -173,7 +173,7 @@ export function TextCleanupPage() {
   }
 
   return (
-    <Layout current="text-cleanup">
+    <Layout current="text-cleanup" toolId="text-cleanup">
       <p className="tag">{en.cleanup.eyebrow}</p>
       <h1>{en.cleanup.title}</h1>
       <p className="subtitle">{en.cleanup.subtitle}</p>

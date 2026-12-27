@@ -1,37 +1,44 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-27T19:56:00Z
+- **Last Updated (UTC)**: 2026-12-27T20:36:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Last Verified Code Checkpoint**: `578e181` (CI `52160848483` **success** — **13/13** green runs) + **7-day Firebase Hosting `preview` deploy verified live!** (`live` production URL untouched).
+- **Previous Verified Checkpoint**: `1f83717` (CI `52163075350` **success** — **14/14** green runs; **Milestone 1 scalable navigation & homepage redesign** verified locally in this commit).
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
-## Active Preview Channel (7-Day Expiry)
+## Completed in This Checkpoint (Milestone 1 — Scalable Architecture & Navigation)
 
-- **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app`
-- **Version**: `a598922dbb8bd0b6`
-- **Expires**: `2027-01-03T19:47:49Z` (`2027-01-04 01:17 IST`)
-- **`live` URL (`https://privy-tools.web.app`)**: **Untouched** (last default release `2026-12-28 00:48 IST`).
+- Compact homepage (`src/pages/home.tsx`) with global `/` search, opt-in favorites/recent strip, 6 category cards, 6 featured tools, View All Tools CTA, and open-source library pills (`docs/home.png`).
+- Dedicated category & directory pages (`src/pages/toolsDirectory.tsx`, `src/pages/libraries.tsx`, 8 new HTML entries):
+  - `/tools/`, `/tools/pdf/`, `/tools/image/`, `/tools/document/` (honest empty state), `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/`.
+- Desktop mega menu (Escape & click-outside close), mobile drawer menu, breadcrumbs, related tools (`src/components/RelatedTools.tsx`), inline CSP-safe icons (`src/components/Icons.tsx`), and opt-in tool-ID-only `localStorage` preferences (`src/lib/preferences.ts`).
+- Zero inline styles; `public/sitemap.xml` (19 URLs) & `scripts/generate-seo.mjs` updated; `docs/tools.png` & `docs/libraries.png` added.
+- Added `toolId` prop across all 10 existing tool pages.
+- Fixed accessibility issues caught by axe: WCAG 2.5.3 `label-content-name-mismatch` on Save buttons, mobile menu button label, `/tools/` heading order (`h2`), and focusable horizontally scrolling code snippets on mobile `/libraries/`.
 
-## Live Preview Verification Summary (2026-12-27)
+## Latest Verified Results (2026-12-27)
 
-- **HTTP Security Headers & Caching**: `200` on all 11 routes with exact `Content-Security-Policy` (`default-src 'none'`, `connect-src 'none'`, `frame-ancestors 'none'`, `img-src 'self' blob:`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, HSTS, **`X-Robots-Tag: noindex`** (excluded from search indexing), `must-revalidate` on HTML, and `immutable` (`max-age=31536000`) on `/assets/**`.
-- **Routing & 404**: `/word-counter` → `301` → `/word-counter/`; `/this-route-does-not-exist/` → `404` serving custom `404.html` with CSP & `noindex`; `/robots.txt` & `/sitemap.xml` (`11` URLs) → `200`.
-- **Live Playwright (all 10 tools + 11 routes)**: Desktop light (`1366×900`) & mobile dark (`360×800`) — direct URLs, page refresh, navigation, 404, empty storage, zero overflow, **0 axe violations**, `POST_LOAD_NETWORK_REQUESTS []`, `EXTERNAL_REQUESTS []`, `NON_GET_REQUESTS []`, `PAGE_ERRORS []`. (Only expected console message was the single `404` from the deliberate `/missing-path/` check.)
-- **Live Lighthouse 12.8.2 mobile (5 key HTTPS routes)**:
-  - `/`, `/word-counter/`, `/json-formatter/`, `/image-resizer/`, `/pdf-merger/` — **100 Perf / 100 A11y / 100 BP**, LCP **`1,246–1,344 ms`**, CLS **`0`**, TBT **`0–55 ms`**.
-  - Preview `SEO: 61` is expected because Firebase adds `X-Robots-Tag: noindex` to preview channels (plus `connect-src 'none'` blocks Lighthouse's in-page `robots.txt` probe).
-- **Spark Quota Note**: Firebase CLI does not expose live byte-quota counters; verify live usage under Firebase Console → **Usage and billing**. Total built `dist/` is lightweight (~0.7 MB; `pdf.worker.js` lazy-loaded strictly on PDF routes).
+- `npm run lint` / `npm run check`: **PASS**
+- `npm test` (Vitest 5.1.2): **47/47 PASS**
+- `npm run build` (Vite 8.4.4 MPA): **PASS (327 ms)** — 6 standalone libraries + 20 HTML entries (19 routes + `404.html`).
+- `npm run e2e` (Playwright Chromium desktop & mobile): **22/22 PASS (20.5 s)** — zero axe violations, zero CSP errors, zero external requests, zero persistent storage by default.
+
+## Active Preview Channel (Previous `1f83717` Snapshot, 7-Day Expiry)
+
+- **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires `2027-01-03T19:47:49Z`).
+- **`live` URL (`https://privy-tools.web.app`)**: **Untouched**.
+
+## Next Expansion Plan (Stage 1 — 8 Essential Tools)
+
+1. **Batch 1 (using existing deps)**: **Image to PDF**, **Image Compressor**, **Image Cropper** (extend `@privy-tools/pdf` and `@privy-tools/image`).
+2. **Batch 2 (PDF organization)**: **PDF Page Remover**, **PDF Rotator**, **PDF Page Reorder** (drag-and-drop + keyboard move up/down).
+3. **Batch 3 (`pdfjs-dist` audit + worker)**: **PDF to Image** (JPG/PNG, resolution, selected/all pages, batch downloads) & **PDF Text Extractor** (detect/flag scanned PDFs needing OCR).
+4. **Stage 2 (7 Advanced Tools)**: **QR Code Generator**, **Add PDF Page Numbers**, plus feasibility investigation & honest implementation/blocker docs for **PDF Compressor**, **Image to Text (OCR)**, **PDF to Word**, **Word to PDF**, **Excel to PDF**.
 
 ## Pending Owner Actions
 
-1. Test **`https://privy-tools--preview-pr59yc1d.web.app`** on your Android phone (real-device responsive, touch targets, light/dark mode, and sample files).
-2. Review any feedback; only after explicit owner approval:
-   - Approve PR merge `feature/local-text-tools` → `main`
-   - Approve `live` Firebase Hosting deployment (`https://privy-tools.web.app`) and optional `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` secret for manual GitHub Actions deploys
-   - Approve first public GitHub Release tag (`v1.0.0` or `v0.2.0`).
+- None blocking Stage 1 local development. Explicit owner approval remains required before `live` Firebase Hosting deploy, PR merge to `main`, npm publishing, public GitHub releases, paid services, or external program applications.
 
 ## Exact Next Recommended Action
 
-1. Owner tests the preview URL on Android phone and reports any UX/bug findings.
-2. Address any real-device feedback on `feature/local-text-tools`, or proceed with approved `live` deployment & release.
+Begin **Stage 1 Batch 1**: implement **Image to PDF**, **Image Compressor**, and **Image Cropper** inside `@privy-tools/pdf` / `@privy-tools/image` with full unit tests, Playwright e2e + axe tests, screenshots, sitemap updates, and push the verified checkpoint.

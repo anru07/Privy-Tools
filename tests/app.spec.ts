@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("homepage renders searchable directory, filters, and passes axe", async ({
+test("homepage renders compact hub, search, mega menu, and passes axe", async ({
   page,
   context,
 }, info) => {
@@ -39,34 +39,50 @@ test("homepage renders searchable directory, filters, and passes axe", async ({
     ),
   ).toBeTruthy();
 
+  // Exactly 6 category cards and 6 featured tools on homepage
+  await expect(page.locator(".category-card")).toHaveCount(6);
+  await expect(
+    page.getByRole("region", { name: "Featured tools" }).locator(".tool-card"),
+  ).toHaveCount(6);
+
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
 
-  // Keyboard "/" focuses search input
+  // Desktop mega menu / mobile drawer menu check
+  if (info.project.name === "desktop") {
+    const catBtn = page.getByRole("button", { name: "Categories" });
+    await catBtn.click();
+    await expect(page.locator("#categories-mega-menu")).toBeVisible();
+    const megaAxe = await new AxeBuilder({ page }).analyze();
+    expect(megaAxe.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#categories-mega-menu")).toBeHidden();
+  } else {
+    const menuBtn = page.getByRole("button", { name: "Menu" });
+    await menuBtn.click();
+    await expect(page.locator("#mobile-nav-drawer")).toBeVisible();
+    const drawerAxe = await new AxeBuilder({ page }).analyze();
+    expect(drawerAxe.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#mobile-nav-drawer")).toBeHidden();
+  }
+
+  // Keyboard "/" focuses global search input
   await page.keyboard.press("/");
   const search = page.getByLabel("Search tools");
   await expect(search).toBeFocused();
 
   await search.fill("bigint");
-  await expect(page.getByText("1 tool shown")).toBeVisible();
+  await expect(page.getByText("1 tool found")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "JSON formatter & validator" }),
+    page
+      .locator(".search-results-panel")
+      .getByRole("heading", { name: "JSON formatter & validator" }),
   ).toBeVisible();
 
   await search.fill("zzzz-no-such-tool");
-  await expect(page.getByText("No matching tools found")).toBeVisible();
-  await page.getByRole("button", { name: "Reset filters" }).click();
-  await expect(page.getByText("10 tools shown")).toBeVisible();
-
-  await page.getByRole("button", { name: "PDF" }).click();
-  await expect(page.getByText("2 tools shown")).toBeVisible();
-  await page.getByRole("button", { name: "All" }).click();
-
-  // Navigate to JSON formatter via shared nav
-  await page.getByRole("link", { name: "JSON", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "JSON formatter & validator" }),
-  ).toBeVisible();
+  await expect(page.getByText(/No matching tools found/)).toBeVisible();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
 
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
@@ -132,7 +148,7 @@ test("word counter local counts, offline edits, keyboard clear and accessibility
 
 test("word counter rejects stale counts and handles a blocked clipboard", async ({
   page,
-}) => {
+}, info) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
@@ -149,6 +165,9 @@ test("word counter rejects stale counts and handles a blocked clipboard", async 
   await input.fill("hello");
   await page.getByRole("button", { name: "Copy counts" }).click();
   await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
+  if (info.project.name === "mobile") {
+    await page.getByRole("button", { name: "Menu" }).click();
+  }
   await page.getByRole("button", { name: /mode/ }).click();
   await expect(input).toHaveValue("hello");
 });
@@ -594,4 +613,81 @@ test("pdf merger and splitter process real PDFs offline and pass axe", async ({
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});
+
+test("directory, category pages, libraries page, and opt-in favorites pass axe", async ({
+  page,
+}, info) => {
+  await page.goto("/tools/");
+  await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
+  await expect(page.getByText("10 tools available")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  const dirAxe = await new AxeBuilder({ page }).analyze();
+  expect(dirAxe.violations.map((v) => v.id)).toEqual([]);
+
+  // Filter by PDF via chip
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
+  await expect(page.getByText("2 tools available")).toBeVisible();
+
+  // Category page: honest empty state on /tools/document/
+  await page.goto("/tools/document/");
+  await expect(
+    page.getByRole("heading", { name: "Document tools are on the way" }),
+  ).toBeVisible();
+  const docAxe = await new AxeBuilder({ page }).analyze();
+  expect(docAxe.violations.map((v) => v.id)).toEqual([]);
+
+  // Category page: /tools/pdf/
+  await page.goto("/tools/pdf/");
+  await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
+  await expect(page.getByText("2 tools available")).toBeVisible();
+
+  // Libraries page
+  await page.goto("/libraries/");
+  await expect(
+    page.getByRole("heading", { name: "Reusable TypeScript Libraries" }),
+  ).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `libraries-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBeTruthy();
+  const libAxe = await new AxeBuilder({ page }).analyze();
+  expect(libAxe.violations.map((v) => v.id)).toEqual([]);
+
+  // Breadcrumb, related tools, and opt-in favorite + clear local history
+  await page.goto("/word-counter/");
+  await expect(
+    page.getByRole("navigation", { name: "Breadcrumb" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Related tools" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+
+  await page.getByRole("button", { name: "Save to favorites" }).click();
+  expect(await page.evaluate(() => localStorage.length)).toBeGreaterThan(0);
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Favorites & recent tools" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Clear local history" }).click();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
 });

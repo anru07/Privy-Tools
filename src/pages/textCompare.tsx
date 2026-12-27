@@ -151,7 +151,7 @@ export function TextComparePage() {
   }
 
   return (
-    <Layout current="text-compare">
+    <Layout current="text-compare" toolId="text-compare">
       <p className="tag">{en.compare.eyebrow}</p>
       <h1>{en.compare.title}</h1>
       <p className="subtitle">{en.compare.subtitle}</p>

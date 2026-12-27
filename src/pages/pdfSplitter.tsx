@@ -192,7 +192,7 @@ export function PdfSplitterPage() {
   }
 
   return (
-    <Layout current="pdf-splitter">
+    <Layout current="pdf-splitter" toolId="pdf-splitter">
       <p className="tag">{en.pdfSplitter.eyebrow}</p>
       <h1>{en.pdfSplitter.title}</h1>
       <p className="subtitle">{en.pdfSplitter.subtitle}</p>

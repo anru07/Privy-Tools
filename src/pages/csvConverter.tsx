@@ -236,7 +236,7 @@ export function CsvConverterPage() {
   }
 
   return (
-    <Layout current="csv-converter">
+    <Layout current="csv-converter" toolId="csv-converter">
       <p className="tag">{en.csv.eyebrow}</p>
       <h1>{en.csv.title}</h1>
       <p className="subtitle">{en.csv.subtitle}</p>

@@ -22,6 +22,17 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve(import.meta.dirname, "index.html"),
+        toolsDirectory: resolve(import.meta.dirname, "tools/index.html"),
+        toolsPdf: resolve(import.meta.dirname, "tools/pdf/index.html"),
+        toolsImage: resolve(import.meta.dirname, "tools/image/index.html"),
+        toolsDocument: resolve(import.meta.dirname, "tools/document/index.html"),
+        toolsText: resolve(import.meta.dirname, "tools/text/index.html"),
+        toolsDeveloper: resolve(
+          import.meta.dirname,
+          "tools/developer/index.html",
+        ),
+        toolsPrivacy: resolve(import.meta.dirname, "tools/privacy/index.html"),
+        libraries: resolve(import.meta.dirname, "libraries/index.html"),
         wordCounter: resolve(import.meta.dirname, "word-counter/index.html"),
         jsonFormatter: resolve(import.meta.dirname, "json-formatter/index.html"),
         textCleanup: resolve(import.meta.dirname, "text-cleanup/index.html"),

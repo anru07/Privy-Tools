@@ -1,5 +1,11 @@
 # Unreleased
 
+- **Scalable Architecture, Homepage & Navigation Redesign (Phase 2 Expansion, Milestone 1)**:
+  - Compact homepage (`src/pages/home.tsx`) with privacy-first hero, global `/` keyword search panel, opt-in saved/recent strip, 6 category cards, 6 featured tools, View All Tools CTA, and open-source library pills.
+  - Added dedicated routes (`/tools/`, `/tools/pdf/`, `/tools/image/`, `/tools/document/`, `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/`) and updated `public/sitemap.xml` (19 URLs) and `scripts/generate-seo.mjs`.
+  - Added centralized typed registry (`src/data/tools.ts`), inline CSP-safe SVG icon set (`src/components/Icons.tsx`), desktop mega menu & mobile drawer (`src/components/Layout.tsx`), breadcrumbs, related tools (`src/components/RelatedTools.tsx`), and opt-in tool-ID-only local favorites/recent history (`src/lib/preferences.ts`, writes nothing unless the user opts in).
+  - Updated screenshots (`docs/home.png`, `docs/tools.png`, `docs/libraries.png`) and expanded Playwright e2e/axe suite to 22/22 passing tests (zero inline styles, WCAG 2.5.3 label-in-name, heading order, focusable mobile code snippets).
+
 - Prepare Firebase Hosting (Spark Free, `privy-tools`, `https://privy-tools.web.app`)
   without installing Firebase JS SDK or enabling any paid/backend services:
   - Add `firebase.json` (strict CSP, security headers, caching rules,

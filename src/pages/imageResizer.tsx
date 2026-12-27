@@ -206,7 +206,7 @@ export function ImageResizerPage() {
   }
 
   return (
-    <Layout current="image-resizer">
+    <Layout current="image-resizer" toolId="image-resizer">
       <p className="tag">{en.imageResizer.eyebrow}</p>
       <h1>{en.imageResizer.title}</h1>
       <p className="subtitle">{en.imageResizer.subtitle}</p>

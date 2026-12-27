@@ -1,22 +1,36 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  CATEGORIES,
+  getCategory,
+  getToolById,
+  getToolsByCategory,
+} from "../data/tools";
 import { en } from "../i18n/en";
 import { appUrl } from "../lib/paths";
 import "../styles/tokens.css";
 import "../styles/app.css";
+import { Icon } from "./Icons";
+import { RelatedTools } from "./RelatedTools";
+import { ToolMetaBar } from "./ToolCard";
+
+export type LayoutCurrent =
+  | "home"
+  | "tools"
+  | "libraries"
+  | "word-counter"
+  | "json-formatter"
+  | "text-cleanup"
+  | "text-compare"
+  | "csv-converter"
+  | "image-resizer"
+  | "image-converter"
+  | "metadata-remover"
+  | "pdf-merger"
+  | "pdf-splitter";
 
 interface LayoutProps {
-  current:
-    | "home"
-    | "word-counter"
-    | "json-formatter"
-    | "text-cleanup"
-    | "text-compare"
-    | "csv-converter"
-    | "image-resizer"
-    | "image-converter"
-    | "metadata-remover"
-    | "pdf-merger"
-    | "pdf-splitter";
+  current: LayoutCurrent;
+  toolId?: string;
   children: ReactNode;
 }
 
@@ -25,8 +39,11 @@ function getInitialDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-export function Layout({ current, children }: LayoutProps) {
+export function Layout({ current, toolId, children }: LayoutProps) {
   const [dark, setDark] = useState<boolean>(getInitialDark);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -34,16 +51,32 @@ export function Layout({ current, children }: LayoutProps) {
     root.classList.toggle("light", !dark);
   }, [dark]);
 
-  const isText =
-    current === "word-counter" ||
-    current === "text-cleanup" ||
-    current === "text-compare";
-  const isJson = current === "json-formatter" || current === "csv-converter";
-  const isImages =
-    current === "image-resizer" ||
-    current === "image-converter" ||
-    current === "metadata-remover";
-  const isPdf = current === "pdf-merger" || current === "pdf-splitter";
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMegaOpen(false);
+        setMobileOpen(false);
+      }
+    }
+    function onClickOutside(e: MouseEvent) {
+      if (
+        megaOpen &&
+        menuWrapRef.current &&
+        !menuWrapRef.current.contains(e.target as Node)
+      ) {
+        setMegaOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [megaOpen]);
+
+  const activeTool = toolId ? getToolById(toolId) : undefined;
+  const toolCategory = activeTool ? getCategory(activeTool.category) : undefined;
 
   return (
     <div className={dark ? "app-shell dark" : "app-shell light"}>
@@ -55,62 +88,177 @@ export function Layout({ current, children }: LayoutProps) {
           <img src={appUrl("/mark.svg")} width="34" height="34" alt="" />
           <span>{en.brand}</span>
         </a>
-        <div className="header-actions">
+
+        <div className="header-actions desktop-nav" ref={menuWrapRef}>
           <nav className="nav-links" aria-label={en.nav.ariaLabel}>
+            <div className="mega-trigger-wrap">
+              <button
+                type="button"
+                className="nav-link mega-trigger"
+                aria-expanded={megaOpen}
+                aria-controls="categories-mega-menu"
+                onClick={() => setMegaOpen((prev) => !prev)}
+              >
+                <span>Categories</span>
+                <Icon name="chevronDown" size={16} />
+              </button>
+              {megaOpen && (
+                <div
+                  id="categories-mega-menu"
+                  className="mega-menu"
+                  role="region"
+                  aria-label="Tool categories"
+                >
+                  <div className="mega-grid">
+                    {CATEGORIES.map((cat) => {
+                      const count = getToolsByCategory(cat.id).length;
+                      return (
+                        <a
+                          key={cat.id}
+                          className="mega-item"
+                          href={appUrl(cat.href)}
+                        >
+                          <span className="mega-icon">
+                            <Icon name={cat.icon} size={18} />
+                          </span>
+                          <span>
+                            <strong>
+                              {cat.name}{" "}
+                              <span className="mega-count">({count})</span>
+                            </strong>
+                            <small>{cat.description}</small>
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                  <div className="mega-footer">
+                    <a href={appUrl("/tools/")}>
+                      View all tools <Icon name="arrowRight" size={15} />
+                    </a>
+                    <a href={appUrl("/libraries/")}>
+                      Open-source libraries <Icon name="arrowRight" size={15} />
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
             <a
               className="nav-link"
-              href={appUrl("/")}
-              aria-current={current === "home" ? "page" : undefined}
+              href={appUrl("/tools/")}
+              aria-current={current === "tools" ? "page" : undefined}
             >
-              {en.nav.tools}
+              All tools
             </a>
             <a
               className="nav-link"
-              href={appUrl("/word-counter/")}
-              aria-current={isText ? "page" : undefined}
+              href={appUrl("/libraries/")}
+              aria-current={current === "libraries" ? "page" : undefined}
             >
-              {en.nav.text}
-            </a>
-            <a
-              className="nav-link"
-              href={appUrl("/json-formatter/")}
-              aria-current={isJson ? "page" : undefined}
-            >
-              {en.nav.json}
-            </a>
-            <a
-              className="nav-link"
-              href={appUrl("/image-resizer/")}
-              aria-current={isImages ? "page" : undefined}
-            >
-              {en.nav.images}
-            </a>
-            <a
-              className="nav-link"
-              href={appUrl("/pdf-merger/")}
-              aria-current={isPdf ? "page" : undefined}
-            >
-              {en.nav.pdf}
+              Libraries
             </a>
           </nav>
-          <button type="button" onClick={() => setDark((prev) => !prev)}>
+          <button
+            type="button"
+            onClick={() => setDark((prev) => !prev)}
+          >
             {dark ? en.theme.toLight : en.theme.toDark}
           </button>
         </div>
+
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
+          onClick={() => setMobileOpen((prev) => !prev)}
+        >
+          <Icon name={mobileOpen ? "close" : "menu"} size={20} />
+          <span>{mobileOpen ? "Close" : "Menu"}</span>
+        </button>
+
+        {mobileOpen && (
+          <nav
+            id="mobile-nav-drawer"
+            className="mobile-drawer"
+            aria-label="Mobile navigation"
+          >
+            <div className="mobile-drawer-links">
+              <a href={appUrl("/")}>Home</a>
+              <a href={appUrl("/tools/")}>All tools</a>
+              <a href={appUrl("/libraries/")}>Libraries</a>
+            </div>
+            <div className="mobile-drawer-section">
+              <span className="category-label">Categories</span>
+              <div className="mobile-cat-grid">
+                {CATEGORIES.map((cat) => (
+                  <a
+                    key={cat.id}
+                    className="mobile-cat-link"
+                    href={appUrl(cat.href)}
+                  >
+                    <Icon name={cat.icon} size={16} />
+                    <span>{cat.name}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDark((prev) => !prev)}
+            >
+              {dark ? en.theme.toLight : en.theme.toDark}
+            </button>
+          </nav>
+        )}
       </header>
+
       <main id="main-content" className="site-main">
+        {activeTool && toolCategory && (
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <a href={appUrl("/")}>Home</a>
+            <span aria-hidden="true">/</span>
+            <a href={appUrl(toolCategory.href)}>{toolCategory.name}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{activeTool.name}</span>
+          </nav>
+        )}
         {children}
+        {activeTool && (
+          <>
+            <ToolMetaBar toolId={activeTool.id} />
+            <RelatedTools toolId={activeTool.id} />
+          </>
+        )}
       </main>
+
       <footer className="site-footer">
-        <span>{en.footer.privacyNote}</span>
+        <div className="footer-note">
+          <strong>{en.brand}</strong>
+          <span>{en.footer.privacyNote}</span>
+        </div>
         <div className="footer-links">
-          <span>{en.footer.license}</span>
+          <a href={appUrl("/tools/")}>All tools</a>
+          <a href={appUrl("/libraries/")}>Libraries</a>
+          <a
+            href="https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/PRIVACY.md"
+            rel="noopener noreferrer"
+          >
+            Privacy
+          </a>
+          <a
+            href="https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/CONTRIBUTING.md"
+            rel="noopener noreferrer"
+          >
+            Docs
+          </a>
           <a
             href="https://github.com/anru07/Privy-Tools"
             rel="noopener noreferrer"
           >
-            {en.footer.sourceLabel}
+            GitHub
           </a>
+          <span>{en.footer.license}</span>
         </div>
       </footer>
     </div>

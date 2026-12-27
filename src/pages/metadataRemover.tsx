@@ -193,7 +193,7 @@ export function MetadataRemoverPage() {
   const shownEntries: MetadataEntry[] = inspection?.entries ?? [];
 
   return (
-    <Layout current="metadata-remover">
+    <Layout current="metadata-remover" toolId="metadata-remover">
       <p className="tag">{en.metadata.eyebrow}</p>
       <h1>{en.metadata.title}</h1>
       <p className="subtitle">{en.metadata.subtitle}</p>
