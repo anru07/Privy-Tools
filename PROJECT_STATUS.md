@@ -16,12 +16,17 @@ publication. The package name is provisional.
 - **2026-12-27 (Windows 11 desktop, Node v26.15.1, npm 11.21.3)**: Clean
   `npm ci` (142 packages installed, 0 known vulnerabilities reported by npm
   audit), ESLint (`npm run lint`), TypeScript (`npm run check`), 8/8 Vitest
-  unit tests (`npm test`, 17 ms), and production builds (`npm run build`:
+  unit tests (`npm test`, 17 ms), production builds (`npm run build`:
   `@privy-tools/text` ESM + declarations; Vite 8.4.4 app built in 203 ms:
   `dist/assets/counter.worker-Ddty-ZSb.js` 0.62 kB, `dist/index.html` 0.83 kB,
   `dist/assets/index-DzxBHvSj.css` 2.29 kB, `dist/assets/index-Bkmufjqv.js`
-  222.45 kB / 69.97 kB gzip) all passed. Playwright e2e was **not** re-run in
-  this verification pass. Note: `.github/workflows/checks.yml` targets Node 24
+  222.45 kB / 69.97 kB gzip), and **4/4 Playwright e2e tests** (`npm run e2e`,
+  10.7 s, desktop 1366×900 light + mobile 360×800 dark using installed
+  Playwright Chromium `chromium-1260`) all passed. Two cross-platform test
+  fixes were applied: CRLF-compatible clipboard regex (`\r?\n`) in
+  `tests/app.spec.ts` (Windows Chromium normalizes clipboard newlines) and
+  direct `node node_modules/vite/bin/vite.js preview` in
+  `playwright.config.ts`. Note: `.github/workflows/checks.yml` targets Node 24
   while this local environment uses Node 26.15.1.
 - **2026-12-21 (`d6400e3`, Node 24.24.0, npm 11.21.3)**: Clean `npm ci`,
   ESLint, `tsc`, 8 Vitest tests, production builds, `npm audit` (0 known

@@ -36,7 +36,7 @@ test("local counts, offline edits, keyboard clear and accessibility", async ({
   await page.getByRole("button", { name: "Copy counts" }).click();
   await expect(page.getByText("Counts copied")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-    /^Words: 2\nCharacters: 13/,
+    /^Words: 2\r?\nCharacters: 13/,
   );
   await context.setOffline(true);
   await input.fill("👍🏽");
