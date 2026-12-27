@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument } from "pdf-lib";
+import { degrees, EncryptedPDFError, PDFDocument } from "pdf-lib";
 
 export interface PdfInputFile {
   name: string;
@@ -579,5 +579,164 @@ export async function imagesToPdf(
       code: "UNSUPPORTED_IMAGE",
       message: "One or more images could not be embedded into the PDF.",
     };
+  }
+}
+
+/** Removes the specified 0-based pages from a PDF while keeping at least one page. */
+export async function removePdfPages(
+  bytes: Uint8Array,
+  indicesToRemove: number[],
+  limits: PdfLimits = {},
+  label = "PDF",
+): Promise<PdfOutputResult> {
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxPages = limits.maxPages ?? DEFAULT_MAX_PAGES;
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+    return { ok: false, code: "EMPTY_INPUT", message: `"${label}" is empty.` };
+  }
+  if (bytes.length > maxFileBytes) {
+    return { ok: false, code: "FILE_TOO_LARGE", message: `"${label}" exceeds the per-file size limit.` };
+  }
+  if (!isPdfHeader(bytes)) {
+    return { ok: false, code: "NOT_A_PDF", message: `"${label}" does not appear to be a valid PDF file.` };
+  }
+  let source: PDFDocument;
+  let totalPages: number;
+  try {
+    source = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = source.getPageCount();
+  } catch (err) {
+    return classifyLoadError(err, label);
+  }
+  if (totalPages > maxPages) {
+    return { ok: false, code: "TOO_MANY_PAGES", message: `PDF exceeds the ${maxPages}-page safety limit.` };
+  }
+  const removeSet = new Set(
+    indicesToRemove.filter((i) => Number.isInteger(i) && i >= 0 && i < totalPages),
+  );
+  if (removeSet.size === 0) {
+    return { ok: false, code: "INVALID_PAGE_RANGE", message: "Select at least one page to remove." };
+  }
+  const keepIndices: number[] = [];
+  for (let i = 0; i < totalPages; i++) {
+    if (!removeSet.has(i)) keepIndices.push(i);
+  }
+  if (keepIndices.length === 0) {
+    return { ok: false, code: "INVALID_PAGE_RANGE", message: "At least one page must remain in the PDF." };
+  }
+  try {
+    const outDoc = await PDFDocument.create();
+    const copied = await outDoc.copyPages(source, keepIndices);
+    for (const page of copied) outDoc.addPage(page);
+    const output = await outDoc.save();
+    return { ok: true, bytes: output, pageCount: keepIndices.length, fileCount: 1 };
+  } catch {
+    return { ok: false, code: "CORRUPT_PDF", message: `Failed to remove pages from "${label}".` };
+  }
+}
+
+export interface PageRotation {
+  pageIndex: number;
+  /** Clockwise rotation delta in degrees (multiples of 90). */
+  deltaDegrees: number;
+}
+
+/** Rotates selected pages of a PDF by multiples of 90 degrees clockwise. */
+export async function rotatePdfPages(
+  bytes: Uint8Array,
+  rotations: PageRotation[],
+  limits: PdfLimits = {},
+  label = "PDF",
+): Promise<PdfOutputResult> {
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxPages = limits.maxPages ?? DEFAULT_MAX_PAGES;
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+    return { ok: false, code: "EMPTY_INPUT", message: `"${label}" is empty.` };
+  }
+  if (bytes.length > maxFileBytes) {
+    return { ok: false, code: "FILE_TOO_LARGE", message: `"${label}" exceeds the per-file size limit.` };
+  }
+  if (!isPdfHeader(bytes)) {
+    return { ok: false, code: "NOT_A_PDF", message: `"${label}" does not appear to be a valid PDF file.` };
+  }
+  let doc: PDFDocument;
+  let totalPages: number;
+  try {
+    doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = doc.getPageCount();
+  } catch (err) {
+    return classifyLoadError(err, label);
+  }
+  if (totalPages > maxPages) {
+    return { ok: false, code: "TOO_MANY_PAGES", message: `PDF exceeds the ${maxPages}-page safety limit.` };
+  }
+  const pages = doc.getPages();
+  for (const rot of rotations) {
+    if (!Number.isInteger(rot.pageIndex) || rot.pageIndex < 0 || rot.pageIndex >= totalPages) {
+      return { ok: false, code: "INVALID_PAGE_RANGE", message: `Invalid page index ${rot.pageIndex}.` };
+    }
+    const normalized = ((Math.round(rot.deltaDegrees) % 360) + 360) % 360;
+    if (normalized % 90 !== 0) {
+      return { ok: false, code: "INVALID_PAGE_RANGE", message: "Rotation must be a multiple of 90 degrees." };
+    }
+    if (normalized !== 0) {
+      const page = pages[rot.pageIndex];
+      const current = page.getRotation().angle;
+      page.setRotation(degrees((current + normalized) % 360));
+    }
+  }
+  try {
+    const output = await doc.save();
+    return { ok: true, bytes: output, pageCount: totalPages, fileCount: 1 };
+  } catch {
+    return { ok: false, code: "CORRUPT_PDF", message: `Failed to rotate pages in "${label}".` };
+  }
+}
+
+/** Reorders all pages of a PDF according to a 0-based index array. */
+export async function reorderPdfPages(
+  bytes: Uint8Array,
+  order: number[],
+  limits: PdfLimits = {},
+  label = "PDF",
+): Promise<PdfOutputResult> {
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxPages = limits.maxPages ?? DEFAULT_MAX_PAGES;
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+    return { ok: false, code: "EMPTY_INPUT", message: `"${label}" is empty.` };
+  }
+  if (bytes.length > maxFileBytes) {
+    return { ok: false, code: "FILE_TOO_LARGE", message: `"${label}" exceeds the per-file size limit.` };
+  }
+  if (!isPdfHeader(bytes)) {
+    return { ok: false, code: "NOT_A_PDF", message: `"${label}" does not appear to be a valid PDF file.` };
+  }
+  let source: PDFDocument;
+  let totalPages: number;
+  try {
+    source = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = source.getPageCount();
+  } catch (err) {
+    return classifyLoadError(err, label);
+  }
+  if (totalPages > maxPages) {
+    return { ok: false, code: "TOO_MANY_PAGES", message: `PDF exceeds the ${maxPages}-page safety limit.` };
+  }
+  if (!Array.isArray(order) || order.length === 0 || order.length > maxPages) {
+    return { ok: false, code: "INVALID_PAGE_RANGE", message: "Provide a valid page order." };
+  }
+  for (const idx of order) {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= totalPages) {
+      return { ok: false, code: "INVALID_PAGE_RANGE", message: `Page ${idx + 1} is out of bounds.` };
+    }
+  }
+  try {
+    const outDoc = await PDFDocument.create();
+    const copied = await outDoc.copyPages(source, order);
+    for (const page of copied) outDoc.addPage(page);
+    const output = await outDoc.save();
+    return { ok: true, bytes: output, pageCount: order.length, fileCount: 1 };
+  } catch {
+    return { ok: false, code: "CORRUPT_PDF", message: `Failed to reorder pages in "${label}".` };
   }
 }

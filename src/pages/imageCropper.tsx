@@ -310,7 +310,7 @@ export function ImageCropperPage() {
             )}
           </div>
 
-          <div className="chip-row" role="group" aria-label="Aspect ratio presets">
+          <div className="chip-row chip-row-spaced" role="group" aria-label="Aspect ratio presets">
             {ASPECT_PRESETS.map((preset) => (
               <button
                 key={preset.id}

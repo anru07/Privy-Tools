@@ -353,6 +353,51 @@ export const TOOLS: ToolDefinition[] = [
       "photo",
     ],
   },
+  {
+    id: "pdf-page-remover",
+    name: "PDF page remover",
+    shortDescription:
+      "Preview PDF page thumbnails, select one or more pages to delete, and download the cleaned PDF locally.",
+    category: "pdf",
+    categories: ["pdf"],
+    status: "ready",
+    href: "/pdf-page-remover/",
+    library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-splitter", "pdf-page-reorder", "pdf-rotator"],
+    keywords: ["pdf", "remove", "delete", "pages", "drop", "clean", "thumbnail"],
+  },
+  {
+    id: "pdf-rotator",
+    name: "PDF rotator",
+    shortDescription:
+      "Rotate individual or all PDF pages by 90°, 180°, or 270° with live thumbnail previews before saving.",
+    category: "pdf",
+    categories: ["pdf"],
+    status: "ready",
+    href: "/pdf-rotator/",
+    library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-page-reorder", "pdf-page-remover", "pdf-merger"],
+    keywords: ["pdf", "rotate", "orientation", "landscape", "portrait", "90", "180"],
+  },
+  {
+    id: "pdf-page-reorder",
+    name: "PDF page reorder",
+    shortDescription:
+      "Rearrange PDF pages with thumbnail previews using keyboard-accessible move buttons and drag-and-drop.",
+    category: "pdf",
+    categories: ["pdf"],
+    status: "ready",
+    href: "/pdf-page-reorder/",
+    library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-page-remover", "pdf-rotator", "pdf-merger"],
+    keywords: ["pdf", "reorder", "rearrange", "organize", "sort", "pages", "move"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [
@@ -435,7 +480,7 @@ const cleaned = stripMetadata(bytes, { keepColorProfile: true });`,
   {
     id: "pdf",
     name: "@privy-tools/pdf",
-    version: "0.2.0",
+    version: "0.3.0",
     license: "MIT",
     deps: "peer: pdf-lib",
     summary:

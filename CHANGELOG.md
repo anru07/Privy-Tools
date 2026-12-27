@@ -1,5 +1,13 @@
 # Unreleased
 
+- **Stage 1 Expansion — Batch 2 (3 new PDF tools, 16 total verified)**:
+  - Added `pdfjs-dist` (`6.5.438`, Apache-2.0, **0 audit vulnerabilities**) via lazy-isolated `src/lib/pdfRender.ts` with preloaded local same-origin worker (`GlobalWorkerOptions.workerPort`, `blob:` thumbnails, zero CDN fetches, strict CSP intact).
+  - Extended `@privy-tools/pdf` to `0.3.0` (`removePdfPages`, `rotatePdfPages`, `reorderPdfPages`).
+  - **PDF Page Remover (`/pdf-page-remover/`)**: live thumbnails, multi-select deletion with Undo, prevents removing every page, `docs/pdf-page-remover.png`.
+  - **PDF Rotator (`/pdf-rotator/`)**: individual & bulk `-90°`/`+90°` rotation with live CSS-rotated previews, `docs/pdf-rotator.png`.
+  - **PDF Page Reorder (`/pdf-page-reorder/`)**: drag-and-drop + keyboard `Prev`/`Next` + Reverse/Reset controls with live thumbnails, `docs/pdf-page-reorder.png`.
+  - Updated `public/sitemap.xml` (25 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, unit tests (51/51 pass), and Playwright e2e + axe suite (26/26 pass, WCAG 2.5.3 label-in-name verified).
+
 - **Stage 1 Expansion — Batch 1 (3 new tools, 13 total verified)**:
   - **Image to PDF (`/image-to-pdf/`)** — `@privy-tools/pdf` `0.2.0` (`computeImagePdfLayout`, `imagesToPdf`): multiple images (WebP converted to PNG locally), Up/Down reordering, A4 / US Letter / Fit-to-image, orientation, margins, Web Worker processing.
   - **Image Compressor (`/image-compressor/`)** — `@privy-tools/image` `0.2.0` (`computeCompressionStats`): batch compression, WebP/JPEG/PNG/Auto, adjustable quality slider, before/after sizes and percentage delta badges.

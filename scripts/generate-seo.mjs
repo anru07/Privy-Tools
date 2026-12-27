@@ -50,6 +50,9 @@ const routes = [
   "/image-to-pdf/",
   "/image-compressor/",
   "/image-cropper/",
+  "/pdf-page-remover/",
+  "/pdf-rotator/",
+  "/pdf-page-reorder/",
 ];
 
 const urls = routes

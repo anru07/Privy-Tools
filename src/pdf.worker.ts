@@ -2,8 +2,12 @@ import {
   imagesToPdf,
   inspectPdf,
   mergePdfs,
+  removePdfPages,
+  reorderPdfPages,
+  rotatePdfPages,
   splitPdf,
   type ImagesToPdfOptions,
+  type PageRotation,
   type PdfImageInput,
   type PdfInputFile,
   type PdfInspectResult,
@@ -19,13 +23,37 @@ export type PdfWorkerRequest =
       action: "imagesToPdf";
       images: PdfImageInput[];
       options: ImagesToPdfOptions;
+    }
+  | {
+      id: number;
+      action: "removePages";
+      name: string;
+      bytes: Uint8Array;
+      indices: number[];
+    }
+  | {
+      id: number;
+      action: "rotatePages";
+      name: string;
+      bytes: Uint8Array;
+      rotations: PageRotation[];
+    }
+  | {
+      id: number;
+      action: "reorderPages";
+      name: string;
+      bytes: Uint8Array;
+      order: number[];
     };
 
 export type PdfWorkerResponse =
   | { id: number; action: "inspect"; result: PdfInspectResult }
   | { id: number; action: "merge"; result: PdfOutputResult }
   | { id: number; action: "split"; result: PdfOutputResult }
-  | { id: number; action: "imagesToPdf"; result: PdfOutputResult };
+  | { id: number; action: "imagesToPdf"; result: PdfOutputResult }
+  | { id: number; action: "removePages"; result: PdfOutputResult }
+  | { id: number; action: "rotatePages"; result: PdfOutputResult }
+  | { id: number; action: "reorderPages"; result: PdfOutputResult };
 
 self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
   try {
@@ -52,6 +80,33 @@ self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
       self.postMessage({
         id: data.id,
         action: "imagesToPdf",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "removePages") {
+      const result = await removePdfPages(data.bytes, data.indices, {}, data.name);
+      self.postMessage({
+        id: data.id,
+        action: "removePages",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "rotatePages") {
+      const result = await rotatePdfPages(data.bytes, data.rotations, {}, data.name);
+      self.postMessage({
+        id: data.id,
+        action: "rotatePages",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "reorderPages") {
+      const result = await reorderPdfPages(data.bytes, data.order, {}, data.name);
+      self.postMessage({
+        id: data.id,
+        action: "reorderPages",
         result,
       } satisfies PdfWorkerResponse);
       return;

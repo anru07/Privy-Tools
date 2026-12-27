@@ -55,6 +55,15 @@ export default defineConfig({
           "image-compressor/index.html",
         ),
         imageCropper: resolve(import.meta.dirname, "image-cropper/index.html"),
+        pdfPageRemover: resolve(
+          import.meta.dirname,
+          "pdf-page-remover/index.html",
+        ),
+        pdfRotator: resolve(import.meta.dirname, "pdf-rotator/index.html"),
+        pdfPageReorder: resolve(
+          import.meta.dirname,
+          "pdf-page-reorder/index.html",
+        ),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

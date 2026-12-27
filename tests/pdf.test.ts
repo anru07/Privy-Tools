@@ -7,6 +7,9 @@ import {
   isPdfHeader,
   mergePdfs,
   parsePageRanges,
+  removePdfPages,
+  reorderPdfPages,
+  rotatePdfPages,
   splitPdf,
 } from "../packages/pdf/src";
 
@@ -168,5 +171,50 @@ describe("@privy-tools/pdf", () => {
     if (check.ok) expect(check.pageCount).toBe(2);
 
     expect((await imagesToPdf([])).ok).toBe(false);
+  });
+
+  it("removes, rotates, and reorders PDF pages accurately", async () => {
+    const sample = await makeSamplePdf(3); // widths: 200, 210, 220
+
+    // Remove middle page
+    const removed = await removePdfPages(sample, [1]);
+    expect(removed.ok).toBe(true);
+    if (!removed.ok) return;
+    expect(removed.pageCount).toBe(2);
+    const removedDoc = await PDFDocument.load(removed.bytes);
+    expect(removedDoc.getPage(0).getSize().width).toBe(200);
+    expect(removedDoc.getPage(1).getSize().width).toBe(220);
+
+    // Reject removing all pages
+    expect((await removePdfPages(sample, [0, 1, 2])).ok).toBe(false);
+
+    // Rotate page 1 by 90 deg and page 2 by 180 deg
+    const rotated = await rotatePdfPages(sample, [
+      { pageIndex: 0, deltaDegrees: 90 },
+      { pageIndex: 1, deltaDegrees: 180 },
+    ]);
+    expect(rotated.ok).toBe(true);
+    if (!rotated.ok) return;
+    const rotatedDoc = await PDFDocument.load(rotated.bytes);
+    expect(rotatedDoc.getPage(0).getRotation().angle).toBe(90);
+    expect(rotatedDoc.getPage(1).getRotation().angle).toBe(180);
+    expect(rotatedDoc.getPage(2).getRotation().angle).toBe(0);
+
+    // Reject non-90 rotation
+    expect(
+      (await rotatePdfPages(sample, [{ pageIndex: 0, deltaDegrees: 45 }])).ok,
+    ).toBe(false);
+
+    // Reorder pages: [2, 0, 1]
+    const reordered = await reorderPdfPages(sample, [2, 0, 1]);
+    expect(reordered.ok).toBe(true);
+    if (!reordered.ok) return;
+    const reorderedDoc = await PDFDocument.load(reordered.bytes);
+    expect(reorderedDoc.getPage(0).getSize().width).toBe(220);
+    expect(reorderedDoc.getPage(1).getSize().width).toBe(200);
+    expect(reorderedDoc.getPage(2).getSize().width).toBe(210);
+
+    // Reject out-of-bounds reorder
+    expect((await reorderPdfPages(sample, [0, 9])).ok).toBe(false);
   });
 });

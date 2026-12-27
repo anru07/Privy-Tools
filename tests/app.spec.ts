@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("13 tools available")).toBeVisible();
+  await expect(page.getByText("16 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,7 +635,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("3 tools available")).toBeVisible();
+  await expect(page.getByText("6 tools available")).toBeVisible();
 
   // Category page: honest empty state on /tools/document/
   await page.goto("/tools/document/");
@@ -648,7 +648,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("3 tools available")).toBeVisible();
+  await expect(page.getByText("6 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -771,4 +771,103 @@ test("image to pdf, image compressor, and image cropper work offline and pass ax
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});
+
+test("pdf page remover, rotator, and reorder render local thumbnails offline and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < 3; i++) doc.addPage([200, 300]);
+  const pdfBytes = Buffer.from(await doc.save());
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  // 1) PDF Page Remover
+  await page.goto("/pdf-page-remover/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "sample.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("3 page(s) loaded locally")).toBeVisible();
+  await page.getByRole("button", { name: "Remove page 2" }).click();
+  await page.getByRole("button", { name: "Remove selected pages" }).click();
+  await expect(page.getByText("Updated PDF ready")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download PDF (2p)" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-remover-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    requests.filter(
+      (u) => !u.startsWith("blob:") && !u.includes("pdf.worker"),
+    ),
+  ).toEqual([]);
+
+  // 2) PDF Rotator
+  await context.setOffline(false);
+  await page.goto("/pdf-rotator/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "sample.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("3 page(s) loaded locally")).toBeVisible();
+  await page.getByRole("button", { name: "+90° rotate page 1 right" }).click();
+  await page.getByRole("button", { name: "Save rotated PDF" }).click();
+  await expect(page.getByText("Rotated PDF ready")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-rotator-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    requests.filter(
+      (u) => !u.startsWith("blob:") && !u.includes("pdf.worker"),
+    ),
+  ).toEqual([]);
+
+  // 3) PDF Page Reorder
+  await context.setOffline(false);
+  await page.goto("/pdf-page-reorder/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "sample.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("3 page(s) loaded locally")).toBeVisible();
+  await page.getByRole("button", { name: "Reverse order" }).click();
+  await page.getByRole("button", { name: "Save reordered PDF" }).click();
+  await expect(page.getByText("Reordered PDF ready")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-reorder-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe3 = await new AxeBuilder({ page }).analyze();
+  expect(axe3.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(
+    requests.filter(
+      (u) => !u.startsWith("blob:") && !u.includes("pdf.worker"),
+    ),
+  ).toEqual([]);
 });
