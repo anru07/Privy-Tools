@@ -1,7 +1,10 @@
 import {
+  imagesToPdf,
   inspectPdf,
   mergePdfs,
   splitPdf,
+  type ImagesToPdfOptions,
+  type PdfImageInput,
   type PdfInputFile,
   type PdfInspectResult,
   type PdfOutputResult,
@@ -10,12 +13,19 @@ import {
 export type PdfWorkerRequest =
   | { id: number; action: "inspect"; name: string; bytes: Uint8Array }
   | { id: number; action: "merge"; files: PdfInputFile[] }
-  | { id: number; action: "split"; name: string; bytes: Uint8Array; range: string };
+  | { id: number; action: "split"; name: string; bytes: Uint8Array; range: string }
+  | {
+      id: number;
+      action: "imagesToPdf";
+      images: PdfImageInput[];
+      options: ImagesToPdfOptions;
+    };
 
 export type PdfWorkerResponse =
   | { id: number; action: "inspect"; result: PdfInspectResult }
   | { id: number; action: "merge"; result: PdfOutputResult }
-  | { id: number; action: "split"; result: PdfOutputResult };
+  | { id: number; action: "split"; result: PdfOutputResult }
+  | { id: number; action: "imagesToPdf"; result: PdfOutputResult };
 
 self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
   try {
@@ -33,6 +43,15 @@ self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
       self.postMessage({
         id: data.id,
         action: "merge",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "imagesToPdf") {
+      const result = await imagesToPdf(data.images, data.options);
+      self.postMessage({
+        id: data.id,
+        action: "imagesToPdf",
         result,
       } satisfies PdfWorkerResponse);
       return;

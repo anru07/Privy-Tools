@@ -24,7 +24,8 @@ export type PdfErrorCode =
   | "TOO_MANY_PAGES"
   | "ENCRYPTED_PDF"
   | "CORRUPT_PDF"
-  | "INVALID_PAGE_RANGE";
+  | "INVALID_PAGE_RANGE"
+  | "UNSUPPORTED_IMAGE";
 
 export interface PdfFailure {
   ok: false;
@@ -405,6 +406,178 @@ export async function splitPdf(
       ok: false,
       code: "CORRUPT_PDF",
       message: `Failed to extract pages from "${label}".`,
+    };
+  }
+}
+
+export type PdfPageSize = "fit" | "a4" | "letter";
+export type PdfOrientation = "auto" | "portrait" | "landscape";
+
+export interface PdfImageInput {
+  name: string;
+  mime: "image/png" | "image/jpeg";
+  bytes: Uint8Array;
+}
+
+export interface ImagesToPdfOptions {
+  pageSize?: PdfPageSize;
+  orientation?: PdfOrientation;
+  /** Uniform margin in PDF points (72 pt = 1 in). Default: 24 pt. */
+  margin?: number;
+}
+
+export interface ImagePdfLayout {
+  pageWidth: number;
+  pageHeight: number;
+  drawX: number;
+  drawY: number;
+  drawWidth: number;
+  drawHeight: number;
+}
+
+// Standard PDF page dimensions in points (72 pt / inch)
+const PAGE_DIMENSIONS: Record<"a4" | "letter", [number, number]> = {
+  a4: [595.28, 841.89],
+  letter: [612, 792],
+};
+
+/** Computes PDF page dimensions and aspect-fit placement for one image. */
+export function computeImagePdfLayout(
+  imgWidth: number,
+  imgHeight: number,
+  options: ImagesToPdfOptions = {},
+): ImagePdfLayout {
+  const safeW = Math.max(1, Number.isFinite(imgWidth) ? imgWidth : 1);
+  const safeH = Math.max(1, Number.isFinite(imgHeight) ? imgHeight : 1);
+  const pageSize = options.pageSize ?? "a4";
+  const orientation = options.orientation ?? "auto";
+  const margin = Math.max(
+    0,
+    Math.min(144, Number.isFinite(options.margin) ? (options.margin as number) : 24),
+  );
+
+  if (pageSize === "fit") {
+    return {
+      pageWidth: safeW + margin * 2,
+      pageHeight: safeH + margin * 2,
+      drawX: margin,
+      drawY: margin,
+      drawWidth: safeW,
+      drawHeight: safeH,
+    };
+  }
+
+  const [baseW, baseH] = PAGE_DIMENSIONS[pageSize];
+  const isLandscape =
+    orientation === "landscape" ||
+    (orientation === "auto" && safeW > safeH);
+  const pageWidth = isLandscape ? baseH : baseW;
+  const pageHeight = isLandscape ? baseW : baseH;
+  const availW = Math.max(1, pageWidth - margin * 2);
+  const availH = Math.max(1, pageHeight - margin * 2);
+  const scale = Math.min(availW / safeW, availH / safeH);
+  const drawWidth = safeW * scale;
+  const drawHeight = safeH * scale;
+  return {
+    pageWidth,
+    pageHeight,
+    drawX: (pageWidth - drawWidth) / 2,
+    drawY: (pageHeight - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
+  };
+}
+
+/** Combines PNG and JPEG images into a single PDF document (one image per page). */
+export async function imagesToPdf(
+  images: PdfImageInput[],
+  options: ImagesToPdfOptions = {},
+  limits: PdfLimits = {},
+): Promise<PdfOutputResult> {
+  const maxFiles = limits.maxFiles ?? DEFAULT_MAX_FILES;
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxTotalBytes = limits.maxTotalBytes ?? DEFAULT_MAX_TOTAL_BYTES;
+
+  if (!Array.isArray(images) || images.length === 0) {
+    return {
+      ok: false,
+      code: "EMPTY_INPUT",
+      message: "Add at least one PNG, JPEG, or WebP image.",
+    };
+  }
+  if (images.length > maxFiles) {
+    return {
+      ok: false,
+      code: "TOO_MANY_FILES",
+      message: `Cannot combine more than ${maxFiles} images at once.`,
+    };
+  }
+
+  let totalBytes = 0;
+  for (const img of images) {
+    if (!(img.bytes instanceof Uint8Array) || img.bytes.length === 0) {
+      return {
+        ok: false,
+        code: "EMPTY_INPUT",
+        message: `"${img.name}" is empty.`,
+      };
+    }
+    if (img.bytes.length > maxFileBytes) {
+      return {
+        ok: false,
+        code: "FILE_TOO_LARGE",
+        message: `"${img.name}" exceeds the per-file size limit.`,
+      };
+    }
+    if (img.mime !== "image/png" && img.mime !== "image/jpeg") {
+      return {
+        ok: false,
+        code: "UNSUPPORTED_IMAGE",
+        message: `"${img.name}" must be encoded as PNG or JPEG before embedding.`,
+      };
+    }
+    totalBytes += img.bytes.length;
+    if (totalBytes > maxTotalBytes) {
+      return {
+        ok: false,
+        code: "FILE_TOO_LARGE",
+        message: "Combined image size exceeds the safe browser limit.",
+      };
+    }
+  }
+
+  try {
+    const doc = await PDFDocument.create();
+    for (const img of images) {
+      const embedded =
+        img.mime === "image/png"
+          ? await doc.embedPng(img.bytes)
+          : await doc.embedJpg(img.bytes);
+      const layout = computeImagePdfLayout(
+        embedded.width,
+        embedded.height,
+        options,
+      );
+      const page = doc.addPage([layout.pageWidth, layout.pageHeight]);
+      page.drawImage(embedded, {
+        x: layout.drawX,
+        y: layout.drawY,
+        width: layout.drawWidth,
+        height: layout.drawHeight,
+      });
+    }
+    const output = await doc.save();
+    return {
+      ok: true,
+      bytes: output,
+      pageCount: images.length,
+      fileCount: images.length,
+    };
+  } catch {
+    return {
+      ok: false,
+      code: "UNSUPPORTED_IMAGE",
+      message: "One or more images could not be embedded into the PDF.",
     };
   }
 }

@@ -47,6 +47,9 @@ const routes = [
   "/metadata-remover/",
   "/pdf-merger/",
   "/pdf-splitter/",
+  "/image-to-pdf/",
+  "/image-compressor/",
+  "/image-cropper/",
 ];
 
 const urls = routes

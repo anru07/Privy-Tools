@@ -6,41 +6,44 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 [architecture](docs/architecture.md), and the full
 [pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Status — 10/10 verified tools · Scalable Navigation Redesign Complete · Stage 1 Expansion Next
+## Phase 2 Status — 13 verified tools · Scalable Navigation Complete · Stage 1 Batch 1 Done
 
-All 10 existing tools and 6 reusable MIT libraries are live and verified with
-zero regressions. **Milestone 1 of the scalable 25+/100+ architecture redesign
-is now complete and verified locally.** **No merge to `main`, live production
-deployment, npm publication, or public release has been triggered.**
+All 10 original tools + **3 Stage 1 Batch 1 tools** (13 total) and 6 reusable
+MIT libraries are live locally and verified with zero regressions. **No merge to
+`main`, live production deployment, npm publication, or public release has been
+triggered.**
 
 ### New Scalable Navigation & Pages (Milestone 1)
 
 - Compact homepage (`/`) with global `/` search, 6 category cards, 6 featured tools, View All Tools CTA, opt-in saved/recent strip, and library pills (`docs/home.png`).
 - Dedicated routes: `/tools/` (`docs/tools.png`), `/tools/pdf/`, `/tools/image/`, `/tools/document/` (honest empty state — never lists unfinished tools as active), `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/` (`docs/libraries.png`).
 - Desktop mega menu (Escape/click-outside), mobile drawer menu, breadcrumbs, related tools, and opt-in `localStorage` preferences for tool IDs only (`src/lib/preferences.ts` — writes zero keys by default).
-- Updated `public/sitemap.xml` (19 URLs) and `scripts/generate-seo.mjs`.
+- Updated `public/sitemap.xml` (22 URLs) and `scripts/generate-seo.mjs`.
 
-### Verified Tools (10/10)
+### Verified Tools (13/13)
 
 1. **Word & character counter (`/word-counter/`)** — `@privy-tools/text` `0.2.0`
 2. **JSON formatter & validator (`/json-formatter/`)** — `@privy-tools/json` `0.1.0`
 3. **Text cleanup (`/text-cleanup/`)** — `@privy-tools/text` `0.2.0`
 4. **Text comparison (`/text-compare/`)** — `@privy-tools/text` `0.2.0`
 5. **CSV converter (`/csv-converter/`)** — `@privy-tools/csv` `0.1.0` + `@privy-tools/json` `0.1.0`
-6. **Image resizer (`/image-resizer/`)** — `@privy-tools/image` `0.1.0`
-7. **Image format converter (`/image-converter/`)** — `@privy-tools/image` `0.1.0`
+6. **Image resizer (`/image-resizer/`)** — `@privy-tools/image` `0.2.0`
+7. **Image format converter (`/image-converter/`)** — `@privy-tools/image` `0.2.0`
 8. **Metadata inspector & remover (`/metadata-remover/`)** — `@privy-tools/metadata` `0.1.0`
-9. **PDF merger (`/pdf-merger/`)** — `@privy-tools/pdf` `0.1.0` (`pdf-lib` `1.17.1`, MIT)
-10. **PDF splitter (`/pdf-splitter/`)** — `@privy-tools/pdf` `0.1.0` (`pdf-lib` `1.17.1`, MIT)
+9. **PDF merger (`/pdf-merger/`)** — `@privy-tools/pdf` `0.2.0` (`pdf-lib` `1.17.1`, MIT)
+10. **PDF splitter (`/pdf-splitter/`)** — `@privy-tools/pdf` `0.2.0` (`pdf-lib` `1.17.1`, MIT)
+11. **Image to PDF (`/image-to-pdf/`)** — `@privy-tools/pdf` `0.2.0` + `@privy-tools/image` `0.2.0` (`docs/image-to-pdf.png`)
+12. **Image compressor (`/image-compressor/`)** — `@privy-tools/image` `0.2.0` (`docs/image-compressor.png`)
+13. **Image cropper (`/image-cropper/`)** — `@privy-tools/image` `0.2.0` (`docs/image-cropper.png`)
 
 ## Local & CI Evidence (2026-12-27)
 
-- **Milestone 1 verification (local)**:
+- **Stage 1 Batch 1 verification (local)**:
   - `npm run lint` / `npm run check`: **PASS**
-  - `npm test` (Vitest 5.1.2): **47/47 PASS**
-  - `npm run build` (Vite 8.4.4 MPA): **PASS (327 ms)** — 6 standalone libraries + 20 HTML entries (19 routes + `404.html`).
-  - `npm run e2e` (Playwright Chromium desktop & mobile): **22/22 PASS (20.5 s)** — zero axe violations (fixed `label-content-name-mismatch`, `/tools/` `heading-order`, mobile `/libraries/` `scrollable-region-focusable`), strict CSP (`connect-src 'none'`, zero inline styles), offline processing, empty storage by default, opt-in favorites + clear local history.
-- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs from `d6400e3` through `1f83717`).
+  - `npm test` (Vitest 5.1.2): **50/50 PASS** (`text` 16, `json` 8, `csv` 7, `image` 7, `metadata` 5, `pdf` 7)
+  - `npm run build` (Vite 8.4.4 MPA): **PASS (409 ms)** — 6 standalone libraries + 23 HTML entries (22 routes + `404.html`).
+  - `npm run e2e` (Playwright Chromium desktop & mobile): **24/24 PASS (26.8 s)** — zero axe violations, strict CSP (`connect-src 'none'`, zero inline styles), offline processing, empty storage by default.
+- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs from `d6400e3` through `1f83717`; `529c179` pushed cleanly).
 - **Temporary Firebase Hosting preview deploy (previous `1f83717` snapshot, Spark Free — `live` untouched)**:
   - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires **`2027-01-03T19:47:49Z`** / 7 days).
   - **Live HTTP headers verified**: `200` on all 11 routes, `Content-Security-Policy` (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security: max-age=31556926; includeSubDomains; preload`, **`X-Robots-Tag: noindex`** (not indexed by search engines!), `Cache-Control: public, max-age=0, must-revalidate` (HTML) & `public, max-age=31536000, immutable` (`/assets/**`).

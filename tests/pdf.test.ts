@@ -1,6 +1,8 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
+  computeImagePdfLayout,
+  imagesToPdf,
   inspectPdf,
   isPdfHeader,
   mergePdfs,
@@ -128,5 +130,43 @@ describe("@privy-tools/pdf", () => {
       (await splitPdf(new TextEncoder().encode("%PDF-1.7"), "1")).ok,
     ).toBe(false);
     expect((await mergePdfs([])).ok).toBe(false);
+  });
+
+  it("computes PDF image layout and converts PNG bytes into a multi-page PDF", async () => {
+    const landscape = computeImagePdfLayout(1600, 900, {
+      pageSize: "a4",
+      orientation: "auto",
+      margin: 20,
+    });
+    expect(landscape.pageWidth).toBeGreaterThan(landscape.pageHeight);
+    expect(landscape.drawX).toBeGreaterThanOrEqual(20);
+    expect(landscape.drawY).toBeGreaterThanOrEqual(20);
+
+    const fit = computeImagePdfLayout(300, 200, { pageSize: "fit", margin: 10 });
+    expect(fit.pageWidth).toBe(320);
+    expect(fit.pageHeight).toBe(220);
+
+    // Valid 1x1 transparent PNG
+    const onePxPng = Uint8Array.from(
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    );
+    const out = await imagesToPdf(
+      [
+        { name: "first.png", mime: "image/png", bytes: onePxPng },
+        { name: "second.png", mime: "image/png", bytes: onePxPng },
+      ],
+      { pageSize: "letter", orientation: "portrait", margin: 24 },
+    );
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    expect(out.pageCount).toBe(2);
+    const check = await inspectPdf(out.bytes);
+    expect(check.ok).toBe(true);
+    if (check.ok) expect(check.pageCount).toBe(2);
+
+    expect((await imagesToPdf([])).ok).toBe(false);
   });
 });

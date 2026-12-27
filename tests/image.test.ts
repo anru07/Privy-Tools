@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampCropRect,
+  computeCompressionStats,
+  computePresetCrop,
   computeResizeDimensions,
   detectImageFormat,
   formatBytes,
@@ -94,5 +97,36 @@ describe("@privy-tools/image", () => {
     expect(formatBytes(512)).toBe("512 B");
     expect(formatBytes(2048)).toBe("2.0 KB");
     expect(formatBytes(1_572_864)).toBe("1.50 MB");
+  });
+
+  it("clamps crop rectangles and computes centered aspect-ratio presets", () => {
+    expect(
+      clampCropRect({ width: 1000, height: 800 }, { x: -20, y: 100, width: 2000, height: 900 }),
+    ).toEqual({ x: 0, y: 100, width: 1000, height: 700 });
+
+    expect(computePresetCrop({ width: 1600, height: 900 }, 1)).toEqual({
+      x: 350,
+      y: 0,
+      width: 900,
+      height: 900,
+    });
+    expect(computePresetCrop({ width: 800, height: 1000 }, 16 / 9)).toEqual({
+      x: 0,
+      y: 275,
+      width: 800,
+      height: 450,
+    });
+  });
+
+  it("computes compression savings accurately for smaller and larger outputs", () => {
+    const shrunk = computeCompressionStats(1000, 400);
+    expect(shrunk.smaller).toBe(true);
+    expect(shrunk.savedBytes).toBe(600);
+    expect(shrunk.savedPercent).toBe(60);
+
+    const grew = computeCompressionStats(500, 750);
+    expect(grew.smaller).toBe(false);
+    expect(grew.savedBytes).toBe(-250);
+    expect(grew.savedPercent).toBe(-50);
   });
 });

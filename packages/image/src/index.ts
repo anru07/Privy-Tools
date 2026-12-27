@@ -252,3 +252,106 @@ export function formatBytes(bytes: number): string {
 export function getExtensionForMime(mime: SupportedImageMime): string {
   return EXTENSION_BY_MIME[mime];
 }
+
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface CompressionStats {
+  originalBytes: number;
+  compressedBytes: number;
+  savedBytes: number;
+  savedPercent: number;
+  smaller: boolean;
+}
+
+/** Clamps a crop rectangle cleanly inside source image bounds with integer pixels. */
+export function clampCropRect(
+  source: ImageDimensions,
+  rect: CropRect,
+): CropRect {
+  if (
+    !Number.isFinite(source.width) ||
+    !Number.isFinite(source.height) ||
+    source.width < 1 ||
+    source.height < 1
+  ) {
+    throw new RangeError("Source image dimensions must be positive numbers");
+  }
+  const srcW = Math.round(source.width);
+  const srcH = Math.round(source.height);
+  const rawX = Number.isFinite(rect.x) ? Math.round(rect.x) : 0;
+  const rawY = Number.isFinite(rect.y) ? Math.round(rect.y) : 0;
+  const x = Math.max(0, Math.min(srcW - 1, rawX));
+  const y = Math.max(0, Math.min(srcH - 1, rawY));
+  const maxW = Math.max(1, srcW - x);
+  const maxH = Math.max(1, srcH - y);
+  const rawW = Number.isFinite(rect.width) ? Math.round(rect.width) : maxW;
+  const rawH = Number.isFinite(rect.height) ? Math.round(rect.height) : maxH;
+  return {
+    x,
+    y,
+    width: Math.max(1, Math.min(maxW, rawW)),
+    height: Math.max(1, Math.min(maxH, rawH)),
+  };
+}
+
+/** Returns the largest centered crop rectangle matching width/height aspect ratio. */
+export function computePresetCrop(
+  source: ImageDimensions,
+  aspectRatio: number,
+): CropRect {
+  if (
+    !Number.isFinite(source.width) ||
+    !Number.isFinite(source.height) ||
+    source.width < 1 ||
+    source.height < 1
+  ) {
+    throw new RangeError("Source image dimensions must be positive numbers");
+  }
+  if (!Number.isFinite(aspectRatio) || aspectRatio <= 0) {
+    throw new RangeError("Aspect ratio must be a positive number");
+  }
+  const srcW = Math.round(source.width);
+  const srcH = Math.round(source.height);
+  const srcRatio = srcW / srcH;
+
+  let width: number;
+  let height: number;
+  if (srcRatio > aspectRatio) {
+    height = srcH;
+    width = Math.max(1, Math.round(srcH * aspectRatio));
+  } else {
+    width = srcW;
+    height = Math.max(1, Math.round(srcW / aspectRatio));
+  }
+
+  return clampCropRect(source, {
+    x: Math.floor((srcW - width) / 2),
+    y: Math.floor((srcH - height) / 2),
+    width,
+    height,
+  });
+}
+
+/** Calculates byte and percentage savings between original and compressed images. */
+export function computeCompressionStats(
+  originalBytes: number,
+  compressedBytes: number,
+): CompressionStats {
+  const orig = Number.isFinite(originalBytes) && originalBytes > 0 ? originalBytes : 0;
+  const comp =
+    Number.isFinite(compressedBytes) && compressedBytes >= 0 ? compressedBytes : 0;
+  const savedBytes = orig - comp;
+  const savedPercent = orig > 0 ? (savedBytes / orig) * 100 : 0;
+  return {
+    originalBytes: orig,
+    compressedBytes: comp,
+    savedBytes,
+    savedPercent,
+    smaller: comp < orig,
+  };
+}

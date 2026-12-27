@@ -1,5 +1,11 @@
 # Unreleased
 
+- **Stage 1 Expansion — Batch 1 (3 new tools, 13 total verified)**:
+  - **Image to PDF (`/image-to-pdf/`)** — `@privy-tools/pdf` `0.2.0` (`computeImagePdfLayout`, `imagesToPdf`): multiple images (WebP converted to PNG locally), Up/Down reordering, A4 / US Letter / Fit-to-image, orientation, margins, Web Worker processing.
+  - **Image Compressor (`/image-compressor/`)** — `@privy-tools/image` `0.2.0` (`computeCompressionStats`): batch compression, WebP/JPEG/PNG/Auto, adjustable quality slider, before/after sizes and percentage delta badges.
+  - **Image Cropper (`/image-cropper/`)** — `@privy-tools/image` `0.2.0` (`clampCropRect`, `computePresetCrop`): interactive drag-selection canvas (zero inline styles, strict CSP), aspect-ratio presets (`Free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`), keyboard-accessible X/Y/W/H inputs, live preview.
+  - Updated `public/sitemap.xml` (22 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, `src/data/tools.ts`, unit tests (50/50 pass), Playwright e2e + axe suite (24/24 pass), and screenshots (`docs/image-to-pdf.png`, `docs/image-compressor.png`, `docs/image-cropper.png`).
+
 - **Scalable Architecture, Homepage & Navigation Redesign (Phase 2 Expansion, Milestone 1)**:
   - Compact homepage (`src/pages/home.tsx`) with privacy-first hero, global `/` keyword search panel, opt-in saved/recent strip, 6 category cards, 6 featured tools, View All Tools CTA, and open-source library pills.
   - Added dedicated routes (`/tools/`, `/tools/pdf/`, `/tools/image/`, `/tools/document/`, `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/`) and updated `public/sitemap.xml` (19 URLs) and `scripts/generate-seo.mjs`.

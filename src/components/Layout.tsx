@@ -26,7 +26,10 @@ export type LayoutCurrent =
   | "image-converter"
   | "metadata-remover"
   | "pdf-merger"
-  | "pdf-splitter";
+  | "pdf-splitter"
+  | "image-to-pdf"
+  | "image-compressor"
+  | "image-cropper";
 
 interface LayoutProps {
   current: LayoutCurrent;

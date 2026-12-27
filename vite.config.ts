@@ -49,6 +49,12 @@ export default defineConfig({
         ),
         pdfMerger: resolve(import.meta.dirname, "pdf-merger/index.html"),
         pdfSplitter: resolve(import.meta.dirname, "pdf-splitter/index.html"),
+        imageToPdf: resolve(import.meta.dirname, "image-to-pdf/index.html"),
+        imageCompressor: resolve(
+          import.meta.dirname,
+          "image-compressor/index.html",
+        ),
+        imageCropper: resolve(import.meta.dirname, "image-cropper/index.html"),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("10 tools available")).toBeVisible();
+  await expect(page.getByText("13 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,7 +635,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("2 tools available")).toBeVisible();
+  await expect(page.getByText("3 tools available")).toBeVisible();
 
   // Category page: honest empty state on /tools/document/
   await page.goto("/tools/document/");
@@ -648,7 +648,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("2 tools available")).toBeVisible();
+  await expect(page.getByText("3 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -690,4 +690,85 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
+});
+
+test("image to pdf, image compressor, and image cropper work offline and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  // 1) Image to PDF
+  await page.goto("/image-to-pdf/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Add images").setInputFiles([
+    { name: "one.png", mimeType: "image/png", buffer: TINY_PNG },
+    { name: "two.png", mimeType: "image/png", buffer: TINY_PNG },
+  ]);
+  await expect(page.getByText("2 image(s) queued locally")).toBeVisible();
+  await page.getByRole("button", { name: "Move two.png up" }).click();
+  await page.getByRole("button", { name: "Create PDF" }).click();
+  await expect(page.getByText("PDF ready")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `image-to-pdf-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+
+  // 2) Image Compressor
+  await context.setOffline(false);
+  await page.goto("/image-compressor/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Add images").setInputFiles([
+    { name: "photo.png", mimeType: "image/png", buffer: TINY_PNG },
+  ]);
+  await expect(page.getByText("Compressed 1 image(s) locally")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `image-compressor-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+
+  // 3) Image Cropper
+  await context.setOffline(false);
+  await page.goto("/image-cropper/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "crop.png",
+    mimeType: "image/png",
+    buffer: TINY_PNG,
+  });
+  await expect(page.getByText(/Image loaded locally/)).toBeVisible();
+  await page.getByRole("button", { name: "1:1" }).click();
+  await page.getByRole("button", { name: "Apply crop" }).click();
+  await expect(page.getByText("Cropped image ready")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Download cropped image" }),
+  ).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `image-cropper-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe3 = await new AxeBuilder({ page }).analyze();
+  expect(axe3.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
 });

@@ -138,3 +138,54 @@ export async function renderImageBlob(
     canvas.height = 0;
   }
 }
+
+export async function renderCroppedImageBlob(
+  bitmap: ImageBitmap,
+  crop: { x: number; y: number; width: number; height: number },
+  mime: SupportedImageMime,
+  quality: number,
+  jpegBackground = "#ffffff",
+): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = crop.width;
+  canvas.height = crop.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Canvas 2D rendering context is unavailable.");
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (mime === "image/jpeg") {
+    ctx.fillStyle = jpegBackground;
+    ctx.fillRect(0, 0, crop.width, crop.height);
+  }
+  ctx.drawImage(
+    bitmap,
+    crop.x,
+    crop.y,
+    crop.width,
+    crop.height,
+    0,
+    0,
+    crop.width,
+    crop.height,
+  );
+  try {
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else
+            reject(
+              new Error("Could not encode the cropped image."),
+            );
+        },
+        mime,
+        mime === "image/png" ? undefined : quality,
+      );
+    });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
