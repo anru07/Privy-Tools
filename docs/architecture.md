@@ -13,6 +13,12 @@ Web Workers, and zero-dependency utility libraries under `packages/`.
 - `/json-formatter/` (`json-formatter/index.html` →
   `src/entries/jsonFormatter.tsx`) — strict RFC 8259 JSON formatter/validator
   using `src/json.worker.ts` and `@privy-tools/json`.
+- `/text-cleanup/` (`text-cleanup/index.html` → `src/entries/textCleanup.tsx`)
+  — configurable text normalization/deduplication/sorting using
+  `src/cleanup.worker.ts` and `@privy-tools/text`.
+- `/text-compare/` (`text-compare/index.html` → `src/entries/textCompare.tsx`)
+  — bounded LCS line-by-line comparator using `src/diff.worker.ts` and
+  `@privy-tools/text`.
 
 Each route compiles to a static HTML file in `dist/` with its own title,
 description, and Open Graph metadata, requiring zero server-side rewrite rules
@@ -40,8 +46,9 @@ bounded (`500,000` UTF-16 units for the counter; `2,000,000` UTF-16 units /
 `256` nesting depth for JSON). File downloads create temporary `Blob` object
 URLs and revoke them cleanly.
 
-- `@privy-tools/text` (`packages/text/`) — framework-independent Unicode
-  grapheme/word/line/code-point/byte counter (`Intl.Segmenter` + `TextEncoder`).
+- `@privy-tools/text` (`packages/text/`) — zero-dependency Unicode
+  grapheme/word/line/code-point/byte counter (`Intl.Segmenter` + `TextEncoder`),
+  composable `cleanupText` utilities, and bounded LCS `diffLines` engine.
 - `@privy-tools/json` (`packages/json/`) — zero-dependency strict RFC 8259
   parser, validator, formatter, and minifier that preserves raw number lexemes
   and string escapes without `eval` or IEEE-754 rounding.

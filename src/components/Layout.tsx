@@ -4,7 +4,12 @@ import "../styles/tokens.css";
 import "../styles/app.css";
 
 interface LayoutProps {
-  current: "home" | "word-counter" | "json-formatter";
+  current:
+    | "home"
+    | "word-counter"
+    | "json-formatter"
+    | "text-cleanup"
+    | "text-compare";
   children: ReactNode;
 }
 
@@ -54,6 +59,20 @@ export function Layout({ current, children }: LayoutProps) {
               aria-current={current === "json-formatter" ? "page" : undefined}
             >
               {en.nav.json}
+            </a>
+            <a
+              className="nav-link"
+              href="/text-cleanup/"
+              aria-current={current === "text-cleanup" ? "page" : undefined}
+            >
+              {en.nav.cleanup}
+            </a>
+            <a
+              className="nav-link"
+              href="/text-compare/"
+              aria-current={current === "text-compare" ? "page" : undefined}
+            >
+              {en.nav.compare}
             </a>
           </nav>
           <button type="button" onClick={() => setDark((prev) => !prev)}>

@@ -1,5 +1,10 @@
 # Unreleased
 
+- Bump `@privy-tools/text` to `0.2.0` with composable `cleanupText` utilities
+  and bounded LCS `diffLines` comparator, plus unit tests (16/16 total).
+- Add `/text-cleanup/` and `/text-compare/` static routes, Web Workers, UIs,
+  Playwright e2e + axe tests, and real desktop screenshots (`docs/cleanup.png`,
+  `docs/compare.png`, updated `docs/home.png`).
 - Add professional homepage, shared navigation, skip link, footer, structured
   English strings (`src/i18n/en.ts`), responsive design tokens, and searchable
   tool directory with category chips and `/` keyboard shortcut.

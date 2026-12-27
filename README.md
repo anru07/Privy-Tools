@@ -16,8 +16,18 @@ uploads, or tracking.
   minifies strict RFC 8259 JSON with exact line/column error locations,
   duplicate-key warnings, file upload/download, and lossless arbitrary-precision
   numbers using [`@privy-tools/json`](packages/json/README.md).
+- **[Text cleanup](/text-cleanup/)** — normalizes line endings, trims lines,
+  collapses spaces/blank lines, removes duplicates, and sorts lines using
+  [`@privy-tools/text`](packages/text/README.md).
+- **[Text comparison](/text-compare/)** — compares two drafts line by line with
+  accessible `+/−` markers, case/whitespace toggles, and diff summary counts
+  using [`@privy-tools/text`](packages/text/README.md).
 
 ![JSON formatter and validator preserving large integer precision](docs/json.png)
+
+![Text cleanup removing duplicates and normalizing line endings](docs/cleanup.png)
+
+![Text comparison showing accessible line-by-line diff](docs/compare.png)
 
 ![Word and character counter with English and Malayalam example text](docs/counter.png)
 

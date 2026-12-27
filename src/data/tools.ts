@@ -69,19 +69,32 @@ export const TOOLS: ToolDefinition[] = [
     id: "text-cleanup",
     name: "Text cleanup",
     shortDescription:
-      "Trim whitespace, normalize line endings, collapse blank lines, and deduplicate lines with live diff preview.",
+      "Trim whitespace, normalize line endings, collapse blank lines, and deduplicate lines locally in a Web Worker.",
     category: "Text",
-    status: "planned",
-    keywords: ["text", "trim", "whitespace", "cleanup", "deduplicate", "lines"],
+    status: "ready",
+    href: "/text-cleanup/",
+    library: "@privy-tools/text",
+    keywords: [
+      "text",
+      "trim",
+      "whitespace",
+      "cleanup",
+      "deduplicate",
+      "sort",
+      "lines",
+      "eol",
+    ],
   },
   {
     id: "text-compare",
     name: "Text comparison",
     shortDescription:
-      "Compare two drafts side by side locally to inspect inserted, removed, and changed lines.",
+      "Compare two drafts line by line locally with accessible +/− markers, case/whitespace toggles, and diff counts.",
     category: "Text",
-    status: "planned",
-    keywords: ["diff", "compare", "text", "changes", "side by side"],
+    status: "ready",
+    href: "/text-compare/",
+    library: "@privy-tools/text",
+    keywords: ["diff", "compare", "text", "changes", "line", "side by side"],
   },
   {
     id: "csv-converter",
@@ -143,9 +156,9 @@ export const LIBRARIES = [
   {
     name: "@privy-tools/text",
     summary:
-      "Zero-dependency Unicode grapheme, word, line, code point, and UTF-8 byte counter using Intl.Segmenter.",
+      "Zero-dependency Unicode counter, text-cleanup utilities, and bounded line-by-line diff engine.",
     toolHref: "/word-counter/",
-    toolLabel: "Used in Word Counter",
+    toolLabel: "Used in Text tools",
   },
   {
     name: "@privy-tools/json",

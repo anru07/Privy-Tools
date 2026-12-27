@@ -1,19 +1,38 @@
 # @privy-tools/text
 
-MIT, ESM, no runtime dependencies. Requires Intl.Segmenter and TextEncoder.
-Build from the repository root with `npm ci && npm run build`, then run
-`npm pack ./packages/text`. Install the resulting .tgz in another project with npm.
-The package is private to prevent accidental registry publication.
+Zero-dependency, framework-independent TypeScript utilities for Unicode text
+counting, cleanup, and bounded line-by-line comparison.
+
+> Provisional package name. Kept private until publication is approved.
+
+## Example
 
 ```ts
-import { countText, type TextStats } from '@privy-tools/text'
-const result: TextStats = countText('Hello 👍🏽', 'en')
-// words 1, characters 7, nonSpace 6, codePoints 8, bytes 14, lines 1
+import { cleanupText, countText, diffLines } from "@privy-tools/text";
+
+const stats = countText("Hello, world! 👍🏽");
+// { words: 2, characters: 15, codePoints: 16, bytes: 22, lines: 1, nonSpace: 13 }
+
+const cleaned = cleanupText("  alpha  \r\n\r\n\r\nalpha\n  beta  ", {
+  trimLines: true,
+  collapseBlankLines: true,
+  deduplicateLines: true,
+});
+// cleaned.output -> "alpha\n\nbeta"
+
+const diff = diffLines("alpha\nbeta", "alpha\ngamma\nbeta");
+// diff.ok -> true, diff.stats -> { added: 1, removed: 0, unchanged: 2, totalLines: 3 }
 ```
 
-The optional locale defaults to English. Words use isWordLike. Characters are
-extended grapheme clusters. nonSpace excludes all-whitespace clusters. Empty
-input has zero lines. CRLF counts as one break. Passing a non-string throws
-TypeError. Invalid locale tags can throw RangeError. Unicode data varies by
-runtime. No normalization, DOM, persistence or network access. Bound inputs
-and call in a worker for long strings.
+## API
+
+- `countText(input, locale = "en")` — counts words, extended grapheme clusters,
+  non-whitespace characters, lines, UTF-8 bytes, and Unicode code points.
+- `cleanupText(input, options?)` — returns `{ output, stats }` with
+  configurable normalization, trimming, space collapsing, blank-line handling,
+  deduplication, and sorting.
+- `diffLines(original, modified, options?)` — returns `{ ok: true, lines, stats, unified }`
+  or `{ ok: false, error }` with `maxLines` (default `5000`) and DP matrix
+  bounds.
+
+MIT licensed.

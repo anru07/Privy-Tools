@@ -63,7 +63,7 @@ test("homepage renders searchable directory, filters, and passes axe", async ({
   await page.getByRole("button", { name: "All" }).click();
 
   // Navigate to JSON formatter via shared nav
-  await page.getByRole("link", { name: "JSON formatter", exact: true }).click();
+  await page.getByRole("link", { name: "JSON", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "JSON formatter & validator" }),
   ).toBeVisible();
@@ -225,4 +225,96 @@ test("json formatter preserves large numbers, reports errors, works offline and 
   ).toBe(0);
   expect(requests).toEqual([]);
   expect(cspViolations).toEqual([]);
+});
+
+test("text cleanup normalizes, deduplicates, works offline and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  const response = await page.goto("/text-cleanup/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  const input = page.getByLabel("Input text");
+  const output = page.getByLabel("Cleaned output");
+  await expect(input).toBeEnabled();
+  requests.length = 0;
+
+  await page.getByRole("button", { name: "Load sample" }).click();
+  await expect(output).toHaveValue("Alpha item\n\nBeta line\n\nനമസ്കാരം 🌍");
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `cleanup-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await context.setOffline(true);
+  await page.getByLabel("Remove empty lines").check();
+  await expect(output).toHaveValue("Alpha item\nBeta line\nനമസ്കാരം 🌍");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(input).toHaveValue("");
+  await expect(output).toHaveValue("");
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests).toEqual([]);
+});
+
+test("text compare computes accessible line diff, works offline and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  const response = await page.goto("/text-compare/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  const original = page.getByLabel("Original text");
+  const modified = page.getByLabel("Modified text");
+  await expect(original).toBeEnabled();
+  requests.length = 0;
+
+  await page.getByRole("button", { name: "Load sample" }).click();
+  await expect(page.getByText("Comparison updated")).toBeVisible();
+  await expect(page.locator("dd").nth(0)).toHaveText("3"); // added
+  await expect(page.locator("dd").nth(1)).toHaveText("1"); // removed
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `compare-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await context.setOffline(true);
+  await original.fill("  Hello\nWorld");
+  await modified.fill("hello\nWorld");
+  await page.getByLabel("Ignore case").check();
+  await page.getByLabel("Ignore outer whitespace").check();
+  await expect(page.locator("dd").nth(0)).toHaveText("0");
+  await expect(page.locator("dd").nth(1)).toHaveText("0");
+  await page.getByRole("button", { name: "Clear both" }).click();
+  await expect(original).toHaveValue("");
+  await expect(modified).toHaveValue("");
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests).toEqual([]);
 });

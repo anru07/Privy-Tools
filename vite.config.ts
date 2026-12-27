@@ -21,6 +21,8 @@ export default defineConfig({
         home: resolve(import.meta.dirname, "index.html"),
         wordCounter: resolve(import.meta.dirname, "word-counter/index.html"),
         jsonFormatter: resolve(import.meta.dirname, "json-formatter/index.html"),
+        textCleanup: resolve(import.meta.dirname, "text-cleanup/index.html"),
+        textCompare: resolve(import.meta.dirname, "text-compare/index.html"),
       },
     },
   },
