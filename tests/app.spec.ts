@@ -1,12 +1,86 @@
-import { test, expect } from "@playwright/test";
+import os from "node:os";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-test("local counts, offline edits, keyboard clear and accessibility", async ({
+
+test("homepage renders searchable directory, filters, and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  const cspViolations: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && msg.text().toLowerCase().includes("csp")) {
+      cspViolations.push(msg.text());
+    }
+  });
+
+  const response = await page.goto("/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  expect(
+    requests.every((url) => new URL(url).origin === "http://127.0.0.1:4173"),
+  ).toBeTruthy();
+
+  await expect(
+    page.getByRole("heading", { name: "Fast browser tools. Zero uploads." }),
+  ).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `home-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  // Keyboard "/" focuses search input
+  await page.keyboard.press("/");
+  const search = page.getByLabel("Search tools");
+  await expect(search).toBeFocused();
+
+  await search.fill("bigint");
+  await expect(page.getByText("1 tool shown")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "JSON formatter & validator" }),
+  ).toBeVisible();
+
+  await search.fill("zzzz-no-such-tool");
+  await expect(page.getByText("No matching tools found")).toBeVisible();
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page.getByText("10 tools shown")).toBeVisible();
+
+  await page.getByRole("button", { name: "PDF" }).click();
+  await expect(page.getByText("2 tools shown")).toBeVisible();
+  await page.getByRole("button", { name: "All" }).click();
+
+  // Navigate to JSON formatter via shared nav
+  await page.getByRole("link", { name: "JSON formatter", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "JSON formatter & validator" }),
+  ).toBeVisible();
+
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(cspViolations).toEqual([]);
+});
+
+test("word counter local counts, offline edits, keyboard clear and accessibility", async ({
   page,
   context,
 }, info) => {
   const requests: string[] = [];
   context.on("request", (r) => requests.push(r.url()));
-  const response = await page.goto("/");
+  const response = await page.goto("/word-counter/");
   expect(response?.headers()["content-security-policy"]).toContain(
     "connect-src 'none'",
   );
@@ -16,13 +90,15 @@ test("local counts, offline edits, keyboard clear and accessibility", async ({
     requests.every((url) => new URL(url).origin === "http://127.0.0.1:4173"),
   ).toBeTruthy();
   requests.length = 0;
+
   await page.getByText("Try an example").click();
   await expect(page.getByText("Updated")).toBeVisible();
-  if (process.env.SCREENSHOT)
+  if (process.env.SCREENSHOT) {
     await page.screenshot({
-      path: "/tmp/" + info.project.name + ".png",
+      path: path.join(os.tmpdir(), `counter-${info.project.name}.png`),
       fullPage: true,
     });
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -30,6 +106,7 @@ test("local counts, offline edits, keyboard clear and accessibility", async ({
   ).toBeTruthy();
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
+
   await input.fill("private draft");
   await expect(page.locator("dd").first()).toHaveText("2");
   await context.grantPermissions(["clipboard-write", "clipboard-read"]);
@@ -38,6 +115,7 @@ test("local counts, offline edits, keyboard clear and accessibility", async ({
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
     /^Words: 2\r?\nCharacters: 13/,
   );
+
   await context.setOffline(true);
   await input.fill("👍🏽");
   await expect(page.locator("dd").nth(4)).toHaveText("8");
@@ -52,13 +130,13 @@ test("local counts, offline edits, keyboard clear and accessibility", async ({
   expect(requests).toEqual([]);
 });
 
-test("rejects stale counts and handles a blocked clipboard", async ({
+test("word counter rejects stale counts and handles a blocked clipboard", async ({
   page,
 }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
-  await page.goto("/");
+  await page.goto("/word-counter/");
   const input = page.getByLabel("Your text");
   await input.fill("a".repeat(500000));
   await expect(page.locator("dd").nth(1)).toHaveText("500,000", {
@@ -73,4 +151,78 @@ test("rejects stale counts and handles a blocked clipboard", async ({
   await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
   await page.getByRole("button", { name: /mode/ }).click();
   await expect(input).toHaveValue("hello");
+});
+
+test("json formatter preserves large numbers, reports errors, works offline and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  const cspViolations: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  page.on("console", (msg) => {
+    if (
+      msg.type() === "error" &&
+      msg.text().toLowerCase().includes("content security policy")
+    ) {
+      cspViolations.push(msg.text());
+    }
+  });
+
+  const response = await page.goto("/json-formatter/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  const input = page.getByLabel("Input JSON");
+  const output = page.getByLabel("Formatted output");
+  await expect(input).toBeEnabled();
+  expect(
+    requests.every((url) => new URL(url).origin === "http://127.0.0.1:4173"),
+  ).toBeTruthy();
+  requests.length = 0;
+
+  await page.getByRole("button", { name: "Load sample" }).click();
+  await expect(page.getByText("Valid RFC 8259 JSON")).toBeVisible();
+  await expect(output).toHaveValue(/90071992547409931234567890/);
+  await expect(output).toHaveValue(/1\.500/);
+  await expect(page.getByText(/1 precision-risk number preserved/)).toBeVisible();
+
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `json-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  // Sort keys & minify
+  await page.getByLabel("Sort keys").check();
+  await page.getByRole("button", { name: "Minify" }).click();
+  await expect(output).toHaveValue(
+    /^\{"bigId":90071992547409931234567890,/,
+  );
+
+  // Offline duplicate key warning + error location
+  await context.setOffline(true);
+  await input.fill('{"a":1,"a":2}');
+  await expect(page.getByText(/Warnings \(1\)/)).toBeVisible();
+
+  await input.fill('{\n  "a": 1,\n}');
+  await expect(page.getByRole("alert")).toContainText("Line 3, Column 1");
+  await expect(page.getByRole("alert")).toContainText("TRAILING_COMMA");
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(input).toHaveValue("");
+  await expect(output).toHaveValue("");
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests).toEqual([]);
+  expect(cspViolations).toEqual([]);
 });

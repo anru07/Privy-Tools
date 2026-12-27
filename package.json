@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "description": "",
   "scripts": {
-    "test": "vitest run tests/text.test.ts",
-    "build": "npm run build --prefix packages/text && vite build",
+    "test": "vitest run tests/text.test.ts tests/json.test.ts",
+    "build": "npm run build --prefix packages/text && npm run build --prefix packages/json && vite build",
     "dev": "vite",
-    "lint": "eslint src packages/text/src tests",
+    "lint": "eslint src packages/text/src packages/json/src tests",
     "check": "tsc --noEmit",
     "e2e": "playwright test"
   },

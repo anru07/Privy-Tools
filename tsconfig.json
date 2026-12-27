@@ -9,5 +9,11 @@
     "types": ["node", "vite/client"],
     "skipLibCheck": true
   },
-  "include": ["src", "packages/text/src", "tests", "*.config.ts"]
+  "include": [
+    "src",
+    "packages/text/src",
+    "packages/json/src",
+    "tests",
+    "*.config.ts"
+  ]
 }

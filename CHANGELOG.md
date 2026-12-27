@@ -1,4 +1,22 @@
 # Unreleased
 
+- Add professional homepage, shared navigation, skip link, footer, structured
+  English strings (`src/i18n/en.ts`), responsive design tokens, and searchable
+  tool directory with category chips and `/` keyboard shortcut.
+- Switch to Vite multi-page static routes (`/`, `/word-counter/`,
+  `/json-formatter/`) for SEO metadata, static hosting compatibility, and
+  per-tool bundle isolation.
+- Add standalone zero-dependency `@privy-tools/json` library with strict
+  RFC 8259 parsing, exact line/column/excerpt errors, duplicate-key warnings,
+  lossless arbitrary-precision number preservation, formatting, minifying, and
+  unit tests.
+- Add JSON Formatter & Validator UI backed by `src/json.worker.ts` with file
+  picker/drag-and-drop bounds, indent/sort/minify controls, copy/download with
+  object URL cleanup, and offline support.
+- Fix cross-platform CRLF clipboard assertion in `tests/app.spec.ts`, simplify
+  Playwright `webServer` command for Windows, fix `hasText` ref-render bug in
+  the counter, and remove inline styles for strict `style-src 'self'` CSP.
+- Add real desktop screenshots for homepage and JSON formatter; verify 3 cold
+  mobile Lighthouse runs, Chrome/Edge/Chromium smoke tests, and GitHub Actions.
 - Add the Unicode counter, typed text library, example and self-hosting guide.
 - Add local privacy checks, accessibility scans, CI configuration and dependency updates.

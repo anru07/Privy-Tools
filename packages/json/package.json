@@ -1,0 +1,20 @@
+{
+  "name": "@privy-tools/json",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Strict, zero-dependency RFC 8259 JSON validator, formatter, and minifier with lossless number precision and exact error locations.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc --ignoreConfig --strict --target es2022 --module esnext --declaration --outDir dist src/index.ts"
+  }
+}

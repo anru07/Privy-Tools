@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
+
 const headers = Object.fromEntries(
   readFileSync("public/_headers", "utf8")
     .trim()
@@ -10,4 +12,16 @@ const headers = Object.fromEntries(
       return [name, rest.join(":").trim()];
     }),
 );
-export default defineConfig({ preview: { headers } });
+
+export default defineConfig({
+  preview: { headers },
+  build: {
+    rollupOptions: {
+      input: {
+        home: resolve(import.meta.dirname, "index.html"),
+        wordCounter: resolve(import.meta.dirname, "word-counter/index.html"),
+        jsonFormatter: resolve(import.meta.dirname, "json-formatter/index.html"),
+      },
+    },
+  },
+});

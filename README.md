@@ -1,34 +1,62 @@
 # Privy Tools
 
-Free browser utilities with reusable TypeScript modules. The first working
-preview counts words, grapheme clusters, non-whitespace characters, lines,
-UTF-8 bytes and Unicode code points. No account required.
+Free, privacy-first browser utilities built on small, reusable MIT-licensed
+TypeScript libraries. Every core tool processes input locally inside your tab
+with a strict `connect-src 'none'` Content-Security-Policy — no accounts,
+uploads, or tracking.
 
-![Counter with English and Malayalam example text](docs/counter.png)
+![Privy Tools homepage and searchable tool directory](docs/home.png)
+
+## Available tools
+
+- **[Word & character counter](/word-counter/)** — counts words, Unicode
+  grapheme clusters, non-whitespace characters, lines, UTF-8 bytes, and code
+  points using [`@privy-tools/text`](packages/text/README.md).
+- **[JSON formatter & validator](/json-formatter/)** — validates, formats, and
+  minifies strict RFC 8259 JSON with exact line/column error locations,
+  duplicate-key warnings, file upload/download, and lossless arbitrary-precision
+  numbers using [`@privy-tools/json`](packages/json/README.md).
+
+![JSON formatter and validator preserving large integer precision](docs/json.png)
+
+![Word and character counter with English and Malayalam example text](docs/counter.png)
 
 ## Try it locally
 
-Use Node.js 24 and npm. From the repository root run:
+Use Node.js 24 (also verified locally on Node 26) and npm. From the
+repository root run:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Choose **Try an example**, then clear
-the editor and paste 👍🏽 to see one character, two code points and eight
-bytes. Use **Copy counts** to share the summary without the text.
-The editor processes up to 500,000 UTF-16 units per draft to bound worker
-cost. It reports oversized input without truncation.
+Open the local URL printed by Vite to browse the homepage (`/`) or jump
+directly to `/word-counter/` and `/json-formatter/`.
+
+Verify checks locally:
+
+```sh
+npm run lint
+npm run check
+npm test
+npm run build
+npm run e2e
+```
 
 ## Self-host
 
-Run `npm run build` and serve the contents of dist/ at the origin root over
-HTTPS. Use the policies in public/_headers as HTTP response headers. On
-servers that ignore this file, configure equivalent headers manually. Use
-`npx vite preview` for local testing. A fresh page load needs access to
-the host. The loaded counter can keep working offline.
+Run `npm run build` and serve the contents of `dist/` at the origin root over
+HTTPS. Each tool ships as a dedicated static route (`dist/index.html`,
+`dist/word-counter/index.html`, `dist/json-formatter/index.html`) so no server
+rewrites are required. Apply the policies in `public/_headers` as HTTP response
+headers (or configure equivalent headers manually). Use `npx vite preview` for
+local production testing.
 
-See the [library example](packages/text/README.md), [privacy notes](PRIVACY.md),
+A fresh page load requires access to the host; loaded tools keep working
+offline until reload.
+
+See [architecture](docs/architecture.md), [privacy notes](PRIVACY.md),
 [security reporting](SECURITY.md), [contributing guide](CONTRIBUTING.md),
-[roadmap](ROADMAP.md) and [verified status](PROJECT_STATUS.md). MIT licensed.
+[roadmap](ROADMAP.md), [verified status](PROJECT_STATUS.md), and
+[handover guide](HANDOVER.md). MIT licensed.

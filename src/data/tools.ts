@@ -1,0 +1,178 @@
+export type ToolCategory = "All" | "Text" | "Developer" | "Image" | "PDF";
+
+export interface ToolDefinition {
+  id: string;
+  name: string;
+  shortDescription: string;
+  category: Exclude<ToolCategory, "All">;
+  status: "ready" | "planned";
+  href?: string;
+  library?: string;
+  keywords: string[];
+}
+
+export const TOOL_CATEGORIES: ToolCategory[] = [
+  "All",
+  "Text",
+  "Developer",
+  "Image",
+  "PDF",
+];
+
+export const TOOLS: ToolDefinition[] = [
+  {
+    id: "word-counter",
+    name: "Word & character counter",
+    shortDescription:
+      "Count words, Unicode grapheme clusters, lines, code points, and UTF-8 bytes locally in a Web Worker.",
+    category: "Text",
+    status: "ready",
+    href: "/word-counter/",
+    library: "@privy-tools/text",
+    keywords: [
+      "word",
+      "character",
+      "unicode",
+      "emoji",
+      "grapheme",
+      "bytes",
+      "utf-8",
+      "lines",
+      "malayalam",
+      "text",
+      "count",
+    ],
+  },
+  {
+    id: "json-formatter",
+    name: "JSON formatter & validator",
+    shortDescription:
+      "Format, minify, and strictly validate RFC 8259 JSON with exact line/column errors and lossless large numbers.",
+    category: "Developer",
+    status: "ready",
+    href: "/json-formatter/",
+    library: "@privy-tools/json",
+    keywords: [
+      "json",
+      "format",
+      "validate",
+      "minify",
+      "pretty",
+      "lint",
+      "bigint",
+      "precision",
+      "rfc 8259",
+      "developer",
+    ],
+  },
+  {
+    id: "text-cleanup",
+    name: "Text cleanup",
+    shortDescription:
+      "Trim whitespace, normalize line endings, collapse blank lines, and deduplicate lines with live diff preview.",
+    category: "Text",
+    status: "planned",
+    keywords: ["text", "trim", "whitespace", "cleanup", "deduplicate", "lines"],
+  },
+  {
+    id: "text-compare",
+    name: "Text comparison",
+    shortDescription:
+      "Compare two drafts side by side locally to inspect inserted, removed, and changed lines.",
+    category: "Text",
+    status: "planned",
+    keywords: ["diff", "compare", "text", "changes", "side by side"],
+  },
+  {
+    id: "csv-converter",
+    name: "CSV converter",
+    shortDescription:
+      "Convert safely between CSV and JSON with quoted-field handling and spreadsheet formula warnings.",
+    category: "Developer",
+    status: "planned",
+    keywords: ["csv", "json", "convert", "table", "spreadsheet"],
+  },
+  {
+    id: "image-resizer",
+    name: "Image resizer",
+    shortDescription:
+      "Resize images locally with aspect-ratio lock, orientation handling, and size limits.",
+    category: "Image",
+    status: "planned",
+    keywords: ["image", "resize", "dimensions", "photo", "scale"],
+  },
+  {
+    id: "image-converter",
+    name: "Image format converter",
+    shortDescription:
+      "Convert between PNG, JPEG, and WebP inside your browser with transparency checks.",
+    category: "Image",
+    status: "planned",
+    keywords: ["image", "convert", "png", "jpeg", "webp", "format"],
+  },
+  {
+    id: "metadata-remover",
+    name: "Metadata inspector & remover",
+    shortDescription:
+      "Inspect and strip EXIF and file metadata locally before sharing images or documents.",
+    category: "Image",
+    status: "planned",
+    keywords: ["metadata", "exif", "strip", "privacy", "remove", "image"],
+  },
+  {
+    id: "pdf-merger",
+    name: "PDF merger",
+    shortDescription:
+      "Combine multiple PDF files into one document locally without uploading pages.",
+    category: "PDF",
+    status: "planned",
+    keywords: ["pdf", "merge", "combine", "join", "document"],
+  },
+  {
+    id: "pdf-splitter",
+    name: "PDF splitter",
+    shortDescription:
+      "Extract selected page ranges from a PDF locally with clear error handling for encrypted files.",
+    category: "PDF",
+    status: "planned",
+    keywords: ["pdf", "split", "extract", "pages", "document"],
+  },
+];
+
+export const LIBRARIES = [
+  {
+    name: "@privy-tools/text",
+    summary:
+      "Zero-dependency Unicode grapheme, word, line, code point, and UTF-8 byte counter using Intl.Segmenter.",
+    toolHref: "/word-counter/",
+    toolLabel: "Used in Word Counter",
+  },
+  {
+    name: "@privy-tools/json",
+    summary:
+      "Strict RFC 8259 JSON parser, validator, formatter, and minifier with lossless raw numbers and exact error positions.",
+    toolHref: "/json-formatter/",
+    toolLabel: "Used in JSON Formatter",
+  },
+];
+
+export function filterTools(
+  query: string,
+  category: ToolCategory,
+): ToolDefinition[] {
+  const q = query.trim().toLowerCase();
+  return TOOLS.filter((tool) => {
+    if (category !== "All" && tool.category !== category) return false;
+    if (!q) return true;
+    const haystack = [
+      tool.name,
+      tool.shortDescription,
+      tool.category,
+      tool.library ?? "",
+      ...tool.keywords,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+}

@@ -1,12 +1,50 @@
-# Counter architecture
+# Architecture
 
-Vite builds a React editor and a dedicated module worker. CSS custom properties
-define both themes without a styling dependency. The editor uses a 150 ms
-debounce, checks UTF-16 length and assigns each edit a revision. Clear and
-pagehide invalidate pending counts. The worker calls the pure text module
-and returns only the revision and aggregate numbers or a failure marker.
-The UI ignores stale replies. A running task can finish after Clear.
+Privy Tools is built as a static **Vite multi-page application (MPA)** with
+strict TypeScript, React, CSS custom-property design tokens, dedicated module
+Web Workers, and zero-dependency utility libraries under `packages/`.
 
-The library uses platform Unicode boundaries and UTF-8 encoding. Its ESM and
-declarations build separately. No framework is required by a consumer.
-Use SemVer for the module and keep it private until publication is approved.
+## Static routes & lazy isolation
+
+- `/` (`index.html` → `src/entries/home.tsx`) — homepage and searchable tool
+  directory. Does not load tool workers or parsers.
+- `/word-counter/` (`word-counter/index.html` → `src/entries/wordCounter.tsx`)
+  — Unicode counter using `src/counter.worker.ts` and `@privy-tools/text`.
+- `/json-formatter/` (`json-formatter/index.html` →
+  `src/entries/jsonFormatter.tsx`) — strict RFC 8259 JSON formatter/validator
+  using `src/json.worker.ts` and `@privy-tools/json`.
+
+Each route compiles to a static HTML file in `dist/` with its own title,
+description, and Open Graph metadata, requiring zero server-side rewrite rules
+on static hosts such as GitHub Pages.
+
+## Shared UI & styling
+
+- `src/components/Layout.tsx` — shared header, accessible primary navigation,
+  skip-to-content link, light/dark theme toggle syncing `document.documentElement`,
+  and footer.
+- `src/styles/tokens.css` & `src/styles/app.css` — design tokens, high-contrast
+  light/dark themes, responsive layout, and zero inline style attributes to
+  comply with `style-src 'self'`.
+- `src/i18n/en.ts` — structured English UI strings prepared for future
+  internationalization.
+- `src/data/tools.ts` — tool registry and client-side search/category filter
+  logic (`Ready` tools link to live routes; `Planned` items render without
+  dead links).
+
+## Workers & reusable libraries
+
+Both workers assign monotonically increasing revision IDs and clear pending
+work on `Clear` and `pagehide`, ignoring stale replies. Inputs are strictly
+bounded (`500,000` UTF-16 units for the counter; `2,000,000` UTF-16 units /
+`256` nesting depth for JSON). File downloads create temporary `Blob` object
+URLs and revoke them cleanly.
+
+- `@privy-tools/text` (`packages/text/`) — framework-independent Unicode
+  grapheme/word/line/code-point/byte counter (`Intl.Segmenter` + `TextEncoder`).
+- `@privy-tools/json` (`packages/json/`) — zero-dependency strict RFC 8259
+  parser, validator, formatter, and minifier that preserves raw number lexemes
+  and string escapes without `eval` or IEEE-754 rounding.
+
+Both libraries build standalone ESM modules and TypeScript declarations with
+SemVer and remain private until publication is approved.
