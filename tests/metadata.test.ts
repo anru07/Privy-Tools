@@ -140,4 +140,30 @@ describe("@privy-tools/metadata", () => {
     const res = inspectMetadata(new Uint8Array([1, 2, 3, 4]));
     expect(res.ok).toBe(false);
   });
+
+  it("handles truncated JPEG, PNG, and WebP containers without throwing", () => {
+    // Truncated JPEG segment length
+    expect(
+      inspectMetadata(new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x50])).ok,
+    ).toBe(false);
+    // Truncated PNG chunk length
+    expect(
+      inspectMetadata(
+        new Uint8Array([
+          0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+          0x00, 0x00, 0x10, 0x00, 0x74, 0x45, 0x58, 0x74,
+        ]),
+      ).ok,
+    ).toBe(false);
+    // Truncated WebP chunk length
+    expect(
+      inspectMetadata(
+        new Uint8Array([
+          0x52, 0x49, 0x46, 0x46, 0xff, 0x00, 0x00, 0x00,
+          0x57, 0x45, 0x42, 0x50, 0x45, 0x58, 0x49, 0x46,
+          0xff, 0x00, 0x00, 0x00,
+        ]),
+      ).ok,
+    ).toBe(false);
+  });
 });

@@ -4,7 +4,17 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Zero-dependency image format detection, size/dimension validation, aspect-ratio resize calculation, and byte formatting utilities.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anru07/Privy-Tools.git",
+    "directory": "packages/image"
+  },
+  "homepage": "https://github.com/anru07/Privy-Tools/tree/main/packages/image#readme",
+  "bugs": {
+    "url": "https://github.com/anru07/Privy-Tools/issues"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -37,6 +37,7 @@ export type StripMetadataResult =
   | { ok: false; error: string };
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const MAX_METADATA_INPUT_BYTES = 50 * 1024 * 1024;
 const ASCII_DECODER = new TextDecoder("latin1");
 const UTF8_DECODER = new TextDecoder("utf-8", { fatal: false });
 
@@ -293,6 +294,7 @@ function parsePng(
   let hasGps = false;
   let removedCount = 0;
   let removedBytes = 0;
+  let seenIend = false;
   let pos = 8;
 
   while (pos + 12 <= bytes.length) {
@@ -387,7 +389,17 @@ function parsePng(
     }
 
     pos = chunkEnd;
-    if (type === "IEND") break;
+    if (type === "IEND") {
+      seenIend = true;
+      break;
+    }
+  }
+
+  if (!seenIend) {
+    return {
+      ok: false,
+      error: "Truncated or malformed PNG file (missing IEND chunk).",
+    };
   }
 
   return { ok: true, entries, hasGps, kept, removedCount, removedBytes };
@@ -514,6 +526,12 @@ export function inspectMetadata(bytes: Uint8Array): MetadataInspectionResult {
   if (!(bytes instanceof Uint8Array)) {
     return { ok: false, error: "Expected a Uint8Array." };
   }
+  if (bytes.length > MAX_METADATA_INPUT_BYTES) {
+    return {
+      ok: false,
+      error: "File exceeds the 50 MB metadata inspection limit.",
+    };
+  }
   const format = detectFormat(bytes);
   if (!format) {
     return {
@@ -545,6 +563,12 @@ export function stripMetadata(
 ): StripMetadataResult {
   if (!(bytes instanceof Uint8Array)) {
     return { ok: false, error: "Expected a Uint8Array." };
+  }
+  if (bytes.length > MAX_METADATA_INPUT_BYTES) {
+    return {
+      ok: false,
+      error: "File exceeds the 50 MB metadata stripping limit.",
+    };
   }
   const keepColorProfile = options.keepColorProfile ?? true;
   const format = detectFormat(bytes);

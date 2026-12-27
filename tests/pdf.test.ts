@@ -81,4 +81,52 @@ describe("@privy-tools/pdf", () => {
     expect(limited.ok).toBe(false);
     if (!limited.ok) expect(limited.code).toBe("TOO_MANY_PAGES");
   });
+
+  it("rejects excessive page-range expansion before allocating indices", () => {
+    const huge = parsePageRanges("1-1000000", 1_000_000, 500);
+    expect(huge.ok).toBe(false);
+    if (!huge.ok) expect(huge.code).toBe("TOO_MANY_PAGES");
+
+    const repeated = parsePageRanges(
+      Array.from({ length: 10 }, () => "1-100").join(","),
+      100,
+      500,
+    );
+    expect(repeated.ok).toBe(false);
+    if (!repeated.ok) expect(repeated.code).toBe("TOO_MANY_PAGES");
+
+    const tooLong = parsePageRanges("1,".repeat(1200) + "1", 5, 500);
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) expect(tooLong.code).toBe("INVALID_PAGE_RANGE");
+  });
+
+  it("preserves exact page dimensions when merging and splitting", async () => {
+    const a = await makeSamplePdf(2); // [200x300, 210x300]
+    const b = await makeSamplePdf(1); // [200x300]
+    const merged = await mergePdfs([
+      { name: "a.pdf", bytes: a },
+      { name: "b.pdf", bytes: b },
+    ]);
+    expect(merged.ok).toBe(true);
+    if (!merged.ok) return;
+
+    const loaded = await PDFDocument.load(merged.bytes);
+    expect(loaded.getPage(0).getSize()).toEqual({ width: 200, height: 300 });
+    expect(loaded.getPage(1).getSize()).toEqual({ width: 210, height: 300 });
+    expect(loaded.getPage(2).getSize()).toEqual({ width: 200, height: 300 });
+
+    const split = await splitPdf(merged.bytes, "2");
+    expect(split.ok).toBe(true);
+    if (!split.ok) return;
+    const splitDoc = await PDFDocument.load(split.bytes);
+    expect(splitDoc.getPage(0).getSize()).toEqual({ width: 210, height: 300 });
+  });
+
+  it("handles empty and truncated PDF headers safely", async () => {
+    expect((await inspectPdf(new Uint8Array(0))).ok).toBe(false);
+    expect(
+      (await splitPdf(new TextEncoder().encode("%PDF-1.7"), "1")).ok,
+    ).toBe(false);
+    expect((await mergePdfs([])).ok).toBe(false);
+  });
 });

@@ -4,7 +4,17 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Typed PDF inspection, page-range parsing, merge, and split utilities built on pdf-lib with strict bounds and clear encrypted/corrupt error handling.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anru07/Privy-Tools.git",
+    "directory": "packages/pdf"
+  },
+  "homepage": "https://github.com/anru07/Privy-Tools/tree/main/packages/pdf#readme",
+  "bugs": {
+    "url": "https://github.com/anru07/Privy-Tools/issues"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

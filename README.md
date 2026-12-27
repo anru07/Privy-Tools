@@ -100,7 +100,9 @@ local production testing.
 A fresh page load requires access to the host; loaded tools keep working
 offline until reload.
 
-See [architecture](docs/architecture.md), [privacy notes](PRIVACY.md),
-[security reporting](SECURITY.md), [contributing guide](CONTRIBUTING.md),
-[roadmap](ROADMAP.md), [verified status](PROJECT_STATUS.md), and
-[handover guide](HANDOVER.md). MIT licensed.
+See [architecture](docs/architecture.md),
+[release-readiness audit](docs/release-readiness.md),
+[privacy notes](PRIVACY.md), [security reporting](SECURITY.md),
+[contributing guide](CONTRIBUTING.md), [roadmap](ROADMAP.md),
+[verified status](PROJECT_STATUS.md), and [handover guide](HANDOVER.md). MIT
+licensed.

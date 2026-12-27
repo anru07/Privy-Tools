@@ -32,6 +32,18 @@ an update and cache-clearing strategy. Require owner approval for production,
 package publishing and releases. Reassess 25 and 50+ tools after support
 capacity and actual demand are clear.
 
+## Phase 2 completion update · 27 December 2026
+
+All 10 planned Phase 2 tools are now implemented as static routes on
+`feature/local-text-tools`, backed by 6 reusable MIT libraries
+(`@privy-tools/text` `0.2.0`, `@privy-tools/json` `0.1.0`,
+`@privy-tools/csv` `0.1.0`, `@privy-tools/image` `0.1.0`,
+`@privy-tools/metadata` `0.1.0`, `@privy-tools/pdf` `0.1.0` with `pdf-lib`).
+See the full [pre-release audit & release plan](docs/release-readiness.md).
+Do not begin expanding toward 25 or 50+ tools until release-readiness items
+(hosting/header choice, real-device & screen-reader checks, owner approval for
+merge/deploy/release) are resolved.
+
 ## Maintainer evidence
 
 Keep dated links to genuine issue resolutions, reviews, external projects,

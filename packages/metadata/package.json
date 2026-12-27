@@ -4,7 +4,17 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Zero-dependency binary metadata inspector and lossless stripper for JPEG, PNG, and WebP (EXIF, XMP, IPTC, COM, tEXt, iTXt, zTXt, eXIf, tIME, pHYs).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anru07/Privy-Tools.git",
+    "directory": "packages/metadata"
+  },
+  "homepage": "https://github.com/anru07/Privy-Tools/tree/main/packages/metadata#readme",
+  "bugs": {
+    "url": "https://github.com/anru07/Privy-Tools/issues"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

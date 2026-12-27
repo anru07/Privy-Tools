@@ -111,10 +111,27 @@ export function PdfMergerPage() {
     setDownloadUrl(undefined);
     setMergedPages(undefined);
     setMergedSize(undefined);
+    const MAX_FILES = 50;
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+    const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
+    if (files.length + list.length > MAX_FILES) {
+      setError(`Cannot queue more than ${MAX_FILES} PDF files at once.`);
+      return;
+    }
+    let runningBytes = files.reduce((sum, f) => sum + f.size, 0);
     const added: QueuedPdf[] = [];
     for (const file of Array.from(list)) {
       if (file.size === 0) {
         setError(`"${file.name}" is empty.`);
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setError(`"${file.name}" exceeds the 50 MB per-file limit.`);
+        return;
+      }
+      runningBytes += file.size;
+      if (runningBytes > MAX_TOTAL_BYTES) {
+        setError("Combined PDF size exceeds the 100 MB safe browser limit.");
         return;
       }
       const bytes = new Uint8Array(await file.arrayBuffer());

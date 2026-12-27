@@ -2,16 +2,17 @@
 
 Baseline `main` (`67dfce1`) had only README and MIT LICENSE. Active
 development continues on `feature/local-text-tools` (previous checkpoints:
-`d6400e3`, `b38c06b`, `97f1ea7`, `e2e6081`, `f87e8bd`, `afe8571`, `6c4c3d9`,
-`d30c50c`, `fa1c08a`). See [roadmap](ROADMAP.md) and
-[architecture](docs/architecture.md).
+`d6400e3` → `2275903`). See [roadmap](ROADMAP.md),
+[architecture](docs/architecture.md), and the full
+[pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Milestone Complete — 10 of 10 tools live · 6 standalone libraries
+## Phase 2 Status — 10/10 tools live · Release-Readiness QA Complete
 
-- **Homepage & searchable tool directory (`/`)**: streamlined navigation
-  (`All tools`, `Text`, `JSON`, `Images`, `PDF`), skip link, theme toggle
-  syncing `<html>`, search (`/` shortcut), category chips, **10 ready tools**,
-  and **6 reusable libraries**.
+All 10 Phase 2 tools and 6 reusable MIT libraries are implemented and verified
+across **Chromium, Firefox 162.0.1, and WebKit 27.2** and audited with
+**Lighthouse 12.8.2** across all 11 routes. **No merge to `main`, production
+deployment, npm publication, or public release has been triggered.**
+
 1. **Word & character counter (`/word-counter/`)** — `@privy-tools/text` `0.2.0`
 2. **JSON formatter & validator (`/json-formatter/`)** — `@privy-tools/json` `0.1.0`
 3. **Text cleanup (`/text-cleanup/`)** — `@privy-tools/text` `0.2.0`
@@ -23,61 +24,37 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 9. **PDF merger (`/pdf-merger/`)** — `@privy-tools/pdf` `0.1.0` (`pdf-lib` `1.17.1`, MIT)
 10. **PDF splitter (`/pdf-splitter/`)** — `@privy-tools/pdf` `0.1.0` (`pdf-lib` `1.17.1`, MIT)
 
-- **CSP**: `img-src 'self' blob:`, `connect-src 'none'`.
-- **MIT license unchanged**. No deployment, npm publication, or release.
-  Package names remain provisional.
+## Local & CI Evidence (2026-12-27)
 
-## Dependency review note
+- **GitHub Actions CI**: `2275903` (run `52113492103`) — **success** (**10/10** consecutive green runs from `d6400e3` through `2275903`).
+- **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (CI baseline: Node 24 LTS; local desktop verified on Node 26.15.1 / npm 11.21.3).
+- **`npm audit`**: **0 vulnerabilities** (148 packages). Note: `pdf-lib` `1.17.1` was last published on `2022-05-12`; monitor advisories via Dependabot and `npm audit`.
+- **`npm run lint` / `npm run check`**: **PASS** (strict TS, ESLint across `src`, all 6 packages, `tests`).
+- **`npm test` (Vitest 5.1.2)**: **47/47 PASS** (`text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 5, `pdf` 6).
+- **`npm run build` (Vite 8.4.4 MPA)**: **PASS (523 ms)** + **subpath build (`PRIVY_TOOLS_BASE=/Privy-Tools/`) PASS (436 ms)**.
+- **`npm run e2e` (Playwright Chromium)**: **20/20 PASS (21.3 s)** — axe, CSP (`connect-src 'none'`, `img-src 'self' blob:`), zero external requests, offline edits/processing, empty storage.
+- **Cross-browser (all 11 routes)**: **Chromium**, **Firefox 162.0.1**, **WebKit 27.2** — all **PASS**. Note: Firefox `Intl.Segmenter` (`"en"`) counts `5` words vs `6` in Chromium/WebKit on the multilingual example (`34` chars / `60` bytes identical on all 3).
+- **Standalone `npm pack` consumer test**: **6/6 PASS** (all 6 libraries installed as tarballs in isolated ESM project, `sideEffects: false`, `LICENSE`, `README.md`, `CHANGELOG.md`, `dist/index.{js,d.ts}`).
+- **Lighthouse 12.8.2 mobile (all 11 routes, local `vite preview` + CSP, no field/CrUX data)**:
+  - Performance: **99–100** across all 11 routes (`/` 100, `/json-formatter/` 100, `/text-cleanup/` 100, `/text-compare/` 100; remaining 7 routes 99).
+  - Accessibility: **100** across all 11 routes.
+  - Best Practices: **100** across all 11 routes.
+  - LCP: **1,550–1,670 ms** (< 2.5 s target). CLS: **0–0.0002** (< 0.1 target). TBT: **0–3 ms**.
+  - SEO: **92** across all 11 routes — sole deduction is `robots-txt` because Lighthouse's in-page fetch was blocked by our own `connect-src 'none'` CSP (`dist/robots.txt` is present and valid).
 
-- `react`, `react-dom`, and `pdf-lib` (`1.17.1`, MIT) are the only direct
-  runtime dependencies (`npm audit`: **0 vulnerabilities** across 148 packages).
-- `pdf-lib` `1.17.1` was last published on 2022-05-12; monitor advisories via
-  Dependabot and `npm audit`. It is strictly lazy-isolated inside
-  `pdf.worker.js` so non-PDF tools never download it.
+## Security & Robustness Fixes in This Audit
 
-## Local evidence
+- Prevented excessive allocation in `parsePageRanges()` before `maxPages` checks (`packages/pdf`).
+- Caught `pdf-lib` `getPageCount()` / `getPageIndices()` failures on truncated `%PDF-` headers (`packages/pdf`).
+- Enforced 50 MB / 100 MB / 50-file guards **before** `file.arrayBuffer()` in PDF Merger & Splitter.
+- Required `IEND` chunk in PNG metadata parsing + 50 MB input cap (`packages/metadata`).
+- Released Canvas backing stores eagerly in `finally` blocks and caught decode errors (`src/lib/imageCanvas.ts`).
+- Added subpath-safe `appUrl()` (`src/lib/paths.ts`) and build-time SEO script (`scripts/generate-seo.mjs`).
 
-- **2026-12-27 (Windows 11 desktop, Node v26.15.1, npm 11.21.3)**:
-  - `npm run lint`: PASS (all 6 packages + `src` + `tests`).
-  - `npm run check` (`tsc --noEmit`): PASS.
-  - `npm test` (Vitest 5.1.2): **43/43 PASS** (`text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 4, `pdf` 3).
-  - `npm run build` (Vite 8.4.4 MPA + 6 standalone libraries): PASS in **584 ms**.
-    Lazy workers: `counter` 0.62 kB, `cleanup` 1.37 kB, `diff` 2.10 kB,
-    `metadata` 6.79 kB, `json` 11.59 kB, `csv` 16.86 kB, `pdf` 425.66 kB.
-  - `npm run e2e` (Playwright + Chromium `chromium-1260`): **20/20 PASS**
-    (30.7 s) across desktop (`1366×900` light) and mobile (`360×800` dark):
-    all 11 routes — zero external requests, zero CSP violations, zero
-    horizontal overflow, empty `localStorage` + `sessionStorage`, zero axe
-    violations, real offline processing for every tool.
-  - Real screenshots captured and inspected in `docs/`.
-  - **Prior verified checks (2026-12-27)**:
-    - Cross-browser smoke (Word Counter): Chromium, Chrome, Edge all **PASS**.
-    - Lighthouse 12.8.2 (Word Counter baseline, 3 cold mobile runs): Median
-      Perf 100, A11y 100, BP 100, SEO 92 (`robots.txt` deferred), LCP
-      1,512 ms, CLS 0.0002, TBT 0 ms.
-- **GitHub Actions CI** (verified via GitHub API on 2026-12-27):
-  - `fa1c08a` (`52112376032`) through `d6400e3` (`50739781466`) — **9/9 success**.
+## Remaining Pre-Release Decisions (Owner Approval Required)
 
-## Known limitations
-
-- Firefox, WebKit/Safari (not installed locally), real mobile devices, and
-  manual screen-reader testing remain pending.
-- Lighthouse has only been run on the Word Counter baseline (re-run across `/`,
-  `/json-formatter/`, `/image-resizer/`, `/pdf-merger/`, etc. before launch).
-- `robots.txt`, `sitemap.xml`, and canonical URLs await public-origin selection.
-- Offline reload is unsupported (loaded pages support offline editing only).
-- Automated axe scans do not establish full WCAG 2.2 AA conformance.
-- Encrypted PDFs cannot be decrypted; digital signatures are not preserved
-  when PDF pages are copied.
-- Confirm private vulnerability reporting before public launch.
-- Local Node 26.15.1 vs CI Node 24.
-
-## Next priorities (Release Readiness & Phase 3)
-
-1. Run Lighthouse audits across `/`, `/json-formatter/`, `/csv-converter/`,
-   `/image-resizer/`, `/metadata-remover/`, and `/pdf-merger/`.
-2. Finalize pre-launch QA: cross-browser (Firefox/WebKit), real device,
-   manual keyboard/screen-reader pass, public origin selection, and
-   `robots.txt`/`sitemap.xml`/canonical URLs.
-3. Prepare first stable release notes/drafts (do **not** publish releases,
-   npm packages, or deploy without explicit owner approval).
+1. Select final static hosting platform and public origin (note GitHub Pages ignores `public/_headers`; Netlify or an isolated static host enforcing `_headers` is stronger for CSP `frame-ancestors`).
+2. Complete real-device mobile + manual screen-reader verification.
+3. Confirm GitHub private vulnerability reporting is enabled.
+4. Approve PR merge `feature/local-text-tools` → `main`, production deployment, and release tag (`v1.0.0` or `v0.2.0`).
+5. Keep npm packages `"private": true` until npm scope availability and publication are approved.

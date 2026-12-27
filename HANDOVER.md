@@ -1,50 +1,55 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-27T13:09:00Z
+- **Last Updated (UTC)**: 2026-12-27T18:30:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Last Verified Code Checkpoint**: **Phase 2 Complete — 10/10 tools live & 6 standalone libraries** (43/43 unit, 20/20 e2e, build 584 ms; previous `fa1c08a` CI green)
+- **Last Verified Code Checkpoint**: Comprehensive **Release-Readiness QA** complete across all 10 Phase 2 tools & 6 reusable libraries (47/47 unit, 20/20 Playwright e2e, Chromium/Firefox 162/WebKit 27 all 11 routes PASS, Lighthouse 12.8.2 Perf 99–100 / A11y 100 / BP 100 across all 11 routes, 6/6 `npm pack` consumer PASS, previous `2275903` CI `52113492103` success).
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`). Do not create separate cloud workspaces or parallel branches solely for device switching.
 
 ## Summary of Completed Changes in This Checkpoint
 
-- Verified GitHub Actions CI run `52112376032` for `fa1c08a`: **success** (9 consecutive green runs).
-- Audited and installed `pdf-lib` (`1.17.1`, MIT, 0 vulnerabilities across 148 packages). Noted maintenance date (2022-05-12) in `PROJECT_STATUS.md`.
-- Built `@privy-tools/pdf` (`packages/pdf/`, `0.1.0`): header validation, page-range parsing, inspection, merge, split, encrypted/corrupt error codes, size/page bounds, and 3 unit tests.
-- Built shared lazy-isolated `src/pdf.worker.ts`, `/pdf-merger/` (reorderable queue + merge), and `/pdf-splitter/` (page-range extractor).
-- Streamlined top header navigation to `All tools`, `Text`, `JSON`, `Images`, and `PDF`; fixed homepage library card metadata so `@privy-tools/pdf` displays `MIT · peer: pdf-lib`.
-- Added Playwright e2e + axe tests for real PDF merging and splitting offline (**20/20 PASS**).
-- Saved screenshots (`docs/pdf-merger.png`, `docs/pdf-splitter.png`, updated `docs/home.png`); updated `README.md`, `docs/architecture.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and `HANDOVER.md`.
+- Verified GitHub Actions run `52113492103` for `2275903`: **success** (10/10 consecutive green runs).
+- Fixed real security/robustness issues in `packages/pdf/src/index.ts`, `src/pages/{pdfMerger,pdfSplitter}.tsx`, `packages/metadata/src/index.ts`, and `src/lib/imageCanvas.ts` (pre-allocation range guard, truncated PDF `getPageCount()` catch, pre-read size guards, PNG `IEND` check, 50 MB metadata cap, Canvas backing release).
+- Added malformed-file, excessive-range-expansion, and output-fidelity tests (`tests/pdf.test.ts`, `tests/metadata.test.ts` → **47/47 PASS**).
+- Standardized Node.js 24 (`.nvmrc`, `.node-version`, `package.json` `engines`) and package publication metadata (`sideEffects: false`, `repository`, `homepage`, `bugs` across all 6 `packages/*/package.json`, keeping `"private": true`).
+- Added subpath-safe `src/lib/paths.ts` (`appUrl()`), optional `PRIVY_TOOLS_BASE` in `vite.config.ts`, `public/robots.txt`, and build-time `scripts/generate-seo.mjs` (`PRIVY_TOOLS_ORIGIN`). Verified `/Privy-Tools/` subpath build cleanly.
+- Verified **standalone `npm pack` install & ESM import of all 6 libraries**, **Chromium + Firefox 162.0.1 + WebKit 27.2 across all 11 routes**, and **Lighthouse 12.8.2 mobile audits across all 11 routes**.
+- Wrote comprehensive [docs/release-readiness.md](docs/release-readiness.md); updated `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and `HANDOVER.md`.
 
-## Current Unfinished Tasks (Post-Phase 2 Polish & Release Readiness)
+## Key Modified / Added Files
 
-- Re-run Lighthouse on `/`, `/json-formatter/`, `/text-cleanup/`, `/text-compare/`, `/csv-converter/`, `/image-resizer/`, `/image-converter/`, `/metadata-remover/`, `/pdf-merger/`, `/pdf-splitter/`.
-- Capture and update `docs/home.png` after the `MIT · peer: pdf-lib` card label fix (if desired).
-- Cross-browser testing in Firefox & WebKit/Safari, real mobile devices, and manual screen-reader verification.
-- Confirm private vulnerability reporting and public origin (`robots.txt`, `sitemap.xml`, canonical URLs).
-- Evaluate Phase 3 tools (e.g., Base64/URL/Hash utilities, local OCR, Markdown preview) based on real demand.
+- `packages/pdf/src/index.ts`, `packages/metadata/src/index.ts`, `src/lib/{imageCanvas,paths}.ts`
+- `src/pages/{pdfMerger,pdfSplitter,home}.tsx`, `src/components/Layout.tsx`
+- `tests/{pdf,metadata}.test.ts`
+- `.nvmrc`, `.node-version`, `package.json`, `packages/*/package.json`, `vite.config.ts`
+- `public/robots.txt`, `scripts/generate-seo.mjs`
+- `docs/release-readiness.md`, `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `HANDOVER.md`
+
+## Current Unfinished Tasks
+
+- Real mobile device & manual screen-reader verification.
+- Owner decisions: final static hosting platform & public origin (GitHub Pages ignores `public/_headers`; isolated Netlify/Cloudflare Pages enforces HTTP CSP), GitHub private vulnerability reporting check, PR merge to `main`, release tag, and whether to publish `@privy-tools/*` to npm.
+- Do **not** begin Phase 3 expansion (25/50+ tools) until owner reviews release-readiness items.
 
 ## Known Blockers
 
-- None blocking development.
-- Firefox and WebKit are not installed locally; Chrome, Edge, and Playwright Chromium are available.
+- None for engineering work. Only explicit owner approvals gate merge to `main`, production deployment, npm publishing, and public releases.
 
 ## Latest Verified Test and Build Results
 
 - **2026-12-27 (Windows 11 desktop, Node v26.15.1, npm 11.21.3)**:
-  - `npm audit`: **0 vulnerabilities** (148 packages).
+  - `npm audit`: **0 vulnerabilities** (148 packages)
   - `npm run lint`: PASS
   - `npm run check`: PASS
-  - `npm test`: PASS (**43/43** — `text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 4, `pdf` 3)
-  - `npm run build`: PASS (**584 ms** — 6 libraries + 11-page Vite MPA)
-  - `npm run e2e`: PASS (**20/20** in `30.7 s` — desktop light + mobile dark, axe, CSP, offline tests, zero external requests, empty storage)
-- **GitHub Actions CI**: `fa1c08a` (`52112376032`) — **success**.
-
-## Pending Approvals
-
-- Explicit owner approval required before production deployment, merging `feature/local-text-tools` → `main`, npm publication, GitHub releases, license/visibility changes, or external program applications.
+  - `npm test`: PASS (**47/47**)
+  - `npm run build`: PASS (**523 ms**); subpath `/Privy-Tools/` build PASS (**436 ms**)
+  - `npm run e2e`: PASS (**20/20** in `21.3 s`)
+  - Cross-browser (11 routes): Chromium, Firefox 162.0.1, WebKit 27.2 — **all PASS**
+  - Standalone `npm pack` consumer test: **6/6 PASS**
+  - Lighthouse 12.8.2 mobile (11 routes): Perf **99–100**, A11y **100**, BP **100**, SEO **92** (CSP blocks Lighthouse's in-page `robots.txt` probe; `dist/robots.txt` ships valid), LCP **1,550–1,670 ms**, CLS **0–0.0002**, TBT **0–3 ms**.
+- **GitHub Actions CI**: `2275903` (`52113492103`) — **success**.
 
 ## Exact Next Recommended Action
 
-1. Run a fresh `home` screenshot + Lighthouse pass across key routes (`/`, `/json-formatter/`, `/image-resizer/`, `/pdf-merger/`).
-2. Decide on public hosting (GitHub Pages initial candidate) and review `feature/local-text-tools` PR/merge readiness with the owner before any release or deployment.
+1. Review [docs/release-readiness.md](docs/release-readiness.md) with the owner.
+2. Once the owner selects hosting/origin and approves release, run `PRIVY_TOOLS_ORIGIN="https://<origin>" node scripts/generate-seo.mjs` after `npm run build`, verify live HTTP headers, and open the reviewed PR from `feature/local-text-tools` → `main`.

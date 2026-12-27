@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { en } from "../i18n/en";
+import { appUrl } from "../lib/paths";
 import "../styles/tokens.css";
 import "../styles/app.css";
 
@@ -50,43 +51,43 @@ export function Layout({ current, children }: LayoutProps) {
         {en.skipToContent}
       </a>
       <header className="site-header">
-        <a className="brand-link" href="/">
-          <img src="/mark.svg" width="34" height="34" alt="" />
+        <a className="brand-link" href={appUrl("/")}>
+          <img src={appUrl("/mark.svg")} width="34" height="34" alt="" />
           <span>{en.brand}</span>
         </a>
         <div className="header-actions">
           <nav className="nav-links" aria-label={en.nav.ariaLabel}>
             <a
               className="nav-link"
-              href="/"
+              href={appUrl("/")}
               aria-current={current === "home" ? "page" : undefined}
             >
               {en.nav.tools}
             </a>
             <a
               className="nav-link"
-              href="/word-counter/"
+              href={appUrl("/word-counter/")}
               aria-current={isText ? "page" : undefined}
             >
               {en.nav.text}
             </a>
             <a
               className="nav-link"
-              href="/json-formatter/"
+              href={appUrl("/json-formatter/")}
               aria-current={isJson ? "page" : undefined}
             >
               {en.nav.json}
             </a>
             <a
               className="nav-link"
-              href="/image-resizer/"
+              href={appUrl("/image-resizer/")}
               aria-current={isImages ? "page" : undefined}
             >
               {en.nav.images}
             </a>
             <a
               className="nav-link"
-              href="/pdf-merger/"
+              href={appUrl("/pdf-merger/")}
               aria-current={isPdf ? "page" : undefined}
             >
               {en.nav.pdf}

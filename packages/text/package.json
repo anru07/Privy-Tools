@@ -4,6 +4,17 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "sideEffects": false,
+  "description": "Zero-dependency Unicode text counting, cleanup, and bounded line-by-line diff utilities.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anru07/Privy-Tools.git",
+    "directory": "packages/text"
+  },
+  "homepage": "https://github.com/anru07/Privy-Tools/tree/main/packages/text#readme",
+  "bugs": {
+    "url": "https://github.com/anru07/Privy-Tools/issues"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

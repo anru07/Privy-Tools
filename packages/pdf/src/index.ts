@@ -48,6 +48,7 @@ const DEFAULT_MAX_FILE_BYTES = 50 * 1024 * 1024;
 const DEFAULT_MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 const DEFAULT_MAX_FILES = 50;
 const DEFAULT_MAX_PAGES = 500;
+const MAX_RANGE_SPEC_LENGTH = 2_000;
 
 /** Checks whether bytes begin with a valid PDF signature (%PDF-). */
 export function isPdfHeader(bytes: Uint8Array): boolean {
@@ -63,17 +64,32 @@ export function isPdfHeader(bytes: Uint8Array): boolean {
 
 /**
  * Parses 1-based page range expressions such as "1-3, 5, 8-10" into
- * 0-based page indices (preserving requested order while rejecting invalid tokens).
+ * 0-based page indices (enforcing maxPages before allocating indices).
  */
 export function parsePageRanges(
   spec: string,
   totalPages: number,
+  maxPages: number = DEFAULT_MAX_PAGES,
 ): PageRangeResult {
   if (!Number.isInteger(totalPages) || totalPages < 1) {
     return {
       ok: false,
       code: "INVALID_PAGE_RANGE",
       message: "Document has no valid pages to select.",
+    };
+  }
+  if (!Number.isInteger(maxPages) || maxPages < 1) {
+    return {
+      ok: false,
+      code: "INVALID_PAGE_RANGE",
+      message: "maxPages must be a positive integer.",
+    };
+  }
+  if (typeof spec !== "string") {
+    return {
+      ok: false,
+      code: "INVALID_PAGE_RANGE",
+      message: 'Enter a page selection such as "1-3, 5".',
     };
   }
   const trimmed = spec.trim();
@@ -84,9 +100,23 @@ export function parsePageRanges(
       message: 'Enter a page selection such as "1-3, 5".',
     };
   }
+  if (trimmed.length > MAX_RANGE_SPEC_LENGTH) {
+    return {
+      ok: false,
+      code: "INVALID_PAGE_RANGE",
+      message: `Page selection text is too long (max ${MAX_RANGE_SPEC_LENGTH.toLocaleString("en-US")} characters).`,
+    };
+  }
 
   const indices: number[] = [];
   const parts = trimmed.split(",");
+  if (parts.length > maxPages) {
+    return {
+      ok: false,
+      code: "TOO_MANY_PAGES",
+      message: `Selected pages exceed the ${maxPages}-page safety limit.`,
+    };
+  }
   for (const rawPart of parts) {
     const part = rawPart.trim();
     if (!part) {
@@ -114,6 +144,14 @@ export function parsePageRanges(
           message: `Range "${part}" is reversed. Start page must be less than or equal to end page.`,
         };
       }
+      const span = end - start + 1;
+      if (indices.length + span > maxPages) {
+        return {
+          ok: false,
+          code: "TOO_MANY_PAGES",
+          message: `Selected pages exceed the ${maxPages}-page safety limit.`,
+        };
+      }
       for (let p = start; p <= end; p++) {
         indices.push(p - 1);
       }
@@ -127,6 +165,13 @@ export function parsePageRanges(
           ok: false,
           code: "INVALID_PAGE_RANGE",
           message: `Page ${page} is out of bounds (document has ${totalPages} page${totalPages === 1 ? "" : "s"}).`,
+        };
+      }
+      if (indices.length + 1 > maxPages) {
+        return {
+          ok: false,
+          code: "TOO_MANY_PAGES",
+          message: `Selected pages exceed the ${maxPages}-page safety limit.`,
         };
       }
       indices.push(page - 1);
@@ -191,9 +236,10 @@ export async function inspectPdf(
   }
   try {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    const pageCount = doc.getPageCount();
     return {
       ok: true,
-      pageCount: doc.getPageCount(),
+      pageCount,
       bytes: bytes.length,
     };
   } catch (err) {
@@ -260,12 +306,13 @@ export async function mergePdfs(
 
   for (const file of files) {
     let source: PDFDocument;
+    let count: number;
     try {
       source = await PDFDocument.load(file.bytes, { updateMetadata: false });
+      count = source.getPageCount();
     } catch (err) {
       return classifyLoadError(err, file.name);
     }
-    const count = source.getPageCount();
     totalPages += count;
     if (totalPages > maxPages) {
       return {
@@ -274,19 +321,31 @@ export async function mergePdfs(
         message: `Merged PDF exceeds the ${maxPages}-page safety limit.`,
       };
     }
-    const copied = await merged.copyPages(source, source.getPageIndices());
-    for (const page of copied) {
-      merged.addPage(page);
+    try {
+      const copied = await merged.copyPages(source, source.getPageIndices());
+      for (const page of copied) {
+        merged.addPage(page);
+      }
+    } catch (err) {
+      return classifyLoadError(err, file.name);
     }
   }
 
-  const output = await merged.save();
-  return {
-    ok: true,
-    bytes: output,
-    pageCount: totalPages,
-    fileCount: files.length,
-  };
+  try {
+    const output = await merged.save();
+    return {
+      ok: true,
+      bytes: output,
+      pageCount: totalPages,
+      fileCount: files.length,
+    };
+  } catch {
+    return {
+      ok: false,
+      code: "CORRUPT_PDF",
+      message: "Failed to write the merged PDF document.",
+    };
+  }
 }
 
 /** Extracts selected pages (1-based range string) from a single PDF into a new PDF. */
@@ -317,32 +376,35 @@ export async function splitPdf(
   }
 
   let source: PDFDocument;
+  let totalPages: number;
   try {
     source = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = source.getPageCount();
   } catch (err) {
     return classifyLoadError(err, label);
   }
 
-  const range = parsePageRanges(pageRangeSpec, source.getPageCount());
+  const range = parsePageRanges(pageRangeSpec, totalPages, maxPages);
   if (!range.ok) return range;
-  if (range.indices.length > maxPages) {
+
+  try {
+    const outDoc = await PDFDocument.create();
+    const copied = await outDoc.copyPages(source, range.indices);
+    for (const page of copied) {
+      outDoc.addPage(page);
+    }
+    const output = await outDoc.save();
+    return {
+      ok: true,
+      bytes: output,
+      pageCount: range.indices.length,
+      fileCount: 1,
+    };
+  } catch {
     return {
       ok: false,
-      code: "TOO_MANY_PAGES",
-      message: `Selected pages exceed the ${maxPages}-page safety limit.`,
+      code: "CORRUPT_PDF",
+      message: `Failed to extract pages from "${label}".`,
     };
   }
-
-  const outDoc = await PDFDocument.create();
-  const copied = await outDoc.copyPages(source, range.indices);
-  for (const page of copied) {
-    outDoc.addPage(page);
-  }
-  const output = await outDoc.save();
-  return {
-    ok: true,
-    bytes: output,
-    pageCount: range.indices.length,
-    fileCount: 1,
-  };
 }

@@ -128,6 +128,17 @@ export function PdfSplitterPage() {
     setDownloadUrl(undefined);
     setOutPages(undefined);
     setOutSize(undefined);
+    const MAX_FILE_BYTES = 50 * 1024 * 1024;
+    if (file.size === 0) {
+      setError(`"${file.name}" is empty.`);
+      setStatus(en.pdfSplitter.error);
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setError(`"${file.name}" exceeds the 50 MB per-file limit.`);
+      setStatus(en.pdfSplitter.error);
+      return;
+    }
     const bytes = new Uint8Array(await file.arrayBuffer());
     bytesRef.current = bytes;
     setFileName(file.name);

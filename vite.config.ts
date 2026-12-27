@@ -13,7 +13,10 @@ const headers = Object.fromEntries(
     }),
 );
 
+const base = process.env.PRIVY_TOOLS_BASE?.trim() || "/";
+
 export default defineConfig({
+  base,
   preview: { headers },
   build: {
     rollupOptions: {

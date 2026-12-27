@@ -18,10 +18,10 @@ export interface LoadedImage {
 }
 
 function sampleHasTransparency(bitmap: ImageBitmap): boolean {
+  const canvas = document.createElement("canvas");
   try {
     const sampleW = Math.min(bitmap.width, 64);
     const sampleH = Math.min(bitmap.height, 64);
-    const canvas = document.createElement("canvas");
     canvas.width = sampleW;
     canvas.height = sampleH;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -34,6 +34,9 @@ function sampleHasTransparency(bitmap: ImageBitmap): boolean {
     return false;
   } catch {
     return false;
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
   }
 }
 
@@ -55,9 +58,16 @@ export async function decodeImageFile(file: File): Promise<LoadedImage> {
     );
   }
 
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: "from-image",
-  });
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, {
+      imageOrientation: "from-image",
+    });
+  } catch {
+    throw new Error(
+      "Could not decode this image file. It may be corrupted or truncated.",
+    );
+  }
 
   if (
     bitmap.width > DEFAULT_MAX_DIMENSION ||
@@ -109,14 +119,22 @@ export async function renderImageBlob(
   }
   ctx.drawImage(bitmap, 0, 0, width, height);
 
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("Could not encode the image in the requested format."));
-      },
-      mime,
-      mime === "image/png" ? undefined : quality,
-    );
-  });
+  try {
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else
+            reject(
+              new Error("Could not encode the image in the requested format."),
+            );
+        },
+        mime,
+        mime === "image/png" ? undefined : quality,
+      );
+    });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }

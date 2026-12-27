@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Layout } from "../components/Layout";
+import { appUrl } from "../lib/paths";
 import {
   LIBRARIES,
   TOOL_CATEGORIES,
@@ -40,10 +41,10 @@ export function HomePage() {
         <h1 id="hero-title">{en.home.title}</h1>
         <p className="subtitle">{en.home.subtitle}</p>
         <div className="hero-actions">
-          <a className="btn btn-primary" href="/word-counter/">
+          <a className="btn btn-primary" href={appUrl("/word-counter/")}>
             {en.home.ctaPrimary}
           </a>
-          <a className="btn" href="/json-formatter/">
+          <a className="btn" href={appUrl("/json-formatter/")}>
             {en.home.ctaSecondary}
           </a>
         </div>
@@ -148,7 +149,10 @@ export function HomePage() {
                       <p>{tool.shortDescription}</p>
                       <div className="tool-card-footer">
                         <span className="lib-tag">{tool.library}</span>
-                        <a className="btn btn-primary" href={tool.href}>
+                        <a
+                          className="btn btn-primary"
+                          href={appUrl(tool.href ?? "/")}
+                        >
                           {en.home.openTool}
                         </a>
                       </div>
@@ -199,7 +203,7 @@ export function HomePage() {
               <p>{lib.summary}</p>
               <div className="tool-card-footer">
                 <span className="muted-text">{lib.meta}</span>
-                <a className="btn" href={lib.toolHref}>
+                <a className="btn" href={appUrl(lib.toolHref)}>
                   {lib.toolLabel}
                 </a>
               </div>

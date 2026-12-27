@@ -1,5 +1,19 @@
 # Unreleased
 
+- Release-readiness QA audit (`docs/release-readiness.md`):
+  - Guard `parsePageRanges` against excessive allocation before enforcing
+    `maxPages`, cap spec length, catch `pdf-lib` `getPageCount()` failures on
+    truncated PDFs, and enforce PDF file size limits before `arrayBuffer()`.
+  - Require `IEND` chunk in PNG parser (`@privy-tools/metadata`), add 50 MB
+    input cap, and eagerly release Canvas backing stores (`imageCanvas.ts`).
+  - Add `.nvmrc`, `.node-version`, root `engines`, `sideEffects: false` and
+    repository metadata across all 6 packages.
+  - Add subpath-safe `appUrl()` helper (`PRIVY_TOOLS_BASE`), `public/robots.txt`,
+    and build-time `scripts/generate-seo.mjs` (`PRIVY_TOOLS_ORIGIN`).
+  - Verify standalone `npm pack` install of all 6 libraries, Chromium +
+    Firefox 162.0.1 + WebKit 27.2 across all 11 routes, Lighthouse 12.8.2 across
+    all 11 routes (99–100 Perf, 100 A11y, 100 BP), and GitHub Actions
+    `52113492103` (`2275903`).
 - Complete all 10 Phase 2 tools! Add `@privy-tools/pdf` (`0.1.0`, peer dep
   `pdf-lib` `1.17.1` MIT, 0 audit vulnerabilities), `/pdf-merger/`,
   `/pdf-splitter/`, shared `src/pdf.worker.ts` (lazy-isolated strictly to PDF
