@@ -26,13 +26,18 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-27)
 
-- **GitHub Actions CI**: `2275903` (run `52113492103`) — **success** (**10/10** consecutive green runs from `d6400e3` through `2275903`).
+- **GitHub Actions CI**: `cb9a566` (run `52152804093`) — **success** (**11/11** consecutive green runs from `d6400e3` through `cb9a566`).
+- **Firebase Hosting preparation (Spark Free, `privy-tools`, `https://privy-tools.web.app`)**:
+  - Installed official Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services added to `package.json`).
+  - Added `firebase.json` (CSP, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control`, `trailingSlash: true`), `.firebaserc`, `.gitignore` (`.firebase/`), custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, and manual-only `.github/workflows/firebase-hosting.yml` (`workflow_dispatch`, typed `DEPLOY` gate).
+  - **Local emulator verified**: `200` + security headers + `must-revalidate` + canonical tags on all 11 routes, `301` `/word-counter` → `/word-counter/`, custom `404` + CSP, immutable `/assets/**` cache, `200` on `/robots.txt` & `/sitemap.xml`.
+  - **Pending owner auth**: `firebase login` requires interactive browser OAuth to verify remote access & default Hosting site provisioning for `privy-tools`.
 - **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (CI baseline: Node 24 LTS; local desktop verified on Node 26.15.1 / npm 11.21.3).
 - **`npm audit`**: **0 vulnerabilities** (148 packages). Note: `pdf-lib` `1.17.1` was last published on `2022-05-12`; monitor advisories via Dependabot and `npm audit`.
 - **`npm run lint` / `npm run check`**: **PASS** (strict TS, ESLint across `src`, all 6 packages, `tests`).
 - **`npm test` (Vitest 5.1.2)**: **47/47 PASS** (`text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 5, `pdf` 6).
-- **`npm run build` (Vite 8.4.4 MPA)**: **PASS (523 ms)** + **subpath build (`PRIVY_TOOLS_BASE=/Privy-Tools/`) PASS (436 ms)**.
-- **`npm run e2e` (Playwright Chromium)**: **20/20 PASS (21.3 s)** — axe, CSP (`connect-src 'none'`, `img-src 'self' blob:`), zero external requests, offline edits/processing, empty storage.
+- **`npm run build` (Vite 8.4.4 MPA)**: **PASS (743 ms)** — 6 standalone libraries + 12 HTML entries (11 routes + `404.html`).
+- **`npm run e2e` (Playwright Chromium)**: **20/20 PASS (21.9 s)** — axe, CSP (`connect-src 'none'`, `img-src 'self' blob:`), zero external requests, offline edits/processing, empty storage.
 - **Cross-browser (all 11 routes)**: **Chromium**, **Firefox 162.0.1**, **WebKit 27.2** — all **PASS**. Note: Firefox `Intl.Segmenter` (`"en"`) counts `5` words vs `6` in Chromium/WebKit on the multilingual example (`34` chars / `60` bytes identical on all 3).
 - **Standalone `npm pack` consumer test**: **6/6 PASS** (all 6 libraries installed as tarballs in isolated ESM project, `sideEffects: false`, `LICENSE`, `README.md`, `CHANGELOG.md`, `dist/index.{js,d.ts}`).
 - **Lighthouse 12.8.2 mobile (all 11 routes, local `vite preview` + CSP, no field/CrUX data)**:
@@ -53,8 +58,9 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Remaining Pre-Release Decisions (Owner Approval Required)
 
-1. Select final static hosting platform and public origin (note GitHub Pages ignores `public/_headers`; Netlify or an isolated static host enforcing `_headers` is stronger for CSP `frame-ancestors`).
-2. Complete real-device mobile + manual screen-reader verification.
-3. Confirm GitHub private vulnerability reporting is enabled.
-4. Approve PR merge `feature/local-text-tools` → `main`, production deployment, and release tag (`v1.0.0` or `v0.2.0`).
-5. Keep npm packages `"private": true` until npm scope availability and publication are approved.
+1. Run interactive `firebase login` in browser and verify `privy-tools` default Hosting site provisioning (Spark Free plan, no billing).
+2. Add GitHub repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` only when ready for controlled manual deployments.
+3. Complete real-device mobile + manual screen-reader verification.
+4. Confirm GitHub private vulnerability reporting is enabled.
+5. Approve PR merge `feature/local-text-tools` → `main`, first public deployment, and release tag (`v1.0.0` or `v0.2.0`).
+6. Keep npm packages `"private": true` until npm scope availability and publication are approved.

@@ -117,25 +117,51 @@ declaration/doc checks:
 
 ---
 
-## 5. Hosting & Security Header Evaluation
+## 5. Hosting Selected — Firebase Hosting (Spark Free Plan)
 
-| Option | Free tier | Subpath? | Custom HTTP CSP / Headers (`_headers`)? | Notes |
+**Decision updated**: **Firebase Hosting (Spark Free)** has been selected over
+Netlify and GitHub Pages (`projectId: privy-tools`, primary URL:
+`https://privy-tools.web.app`, secondary URL: `https://privy-tools.firebaseapp.com`).
+
+- **Configuration**: `firebase.json` and `.firebaserc` serve static `dist/`
+  with strict HTTP security headers (`Content-Security-Policy`,
+  `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy`), immutable caching on
+  `/assets/**`, `must-revalidate` on HTML routes, `trailingSlash: true` (301
+  redirects), and custom `dist/404.html`.
+- **Zero Firebase SDK / paid services**: No Firebase JS SDK, Analytics, Auth,
+  Firestore, Cloud Functions, App Hosting, or billing account attached.
+- **Controlled deployment**: `.github/workflows/firebase-hosting.yml` uses
+  `workflow_dispatch` **only** (never auto-deploys on push/PR), requires typing
+  `DEPLOY` to confirm, runs full CI gates first, and expects secret
+  `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS`.
+- **Local emulator verification (2026-12-27)**: `firebase-tools` `16.0.1`
+  emulator confirmed `200` + CSP + `must-revalidate` + canonical tags on all 11
+  routes, `301` on `/word-counter` → `/word-counter/`, `404` + CSP on custom
+  `404.html`, immutable cache on `/assets/**`, and `200` on `/robots.txt` &
+  `/sitemap.xml`.
+- **Pending manual step**: Run `firebase login` in a browser to authenticate
+  CLI access and verify default Hosting site provisioning for `privy-tools`.
+
+| Option | Free tier | Subpath? | Custom HTTP CSP / Headers? | Status |
 | --- | --- | --- | --- | --- |
-| **GitHub Pages** | Yes (public repo) | Yes (`/Privy-Tools/`, now supported via `PRIVY_TOOLS_BASE` + `appUrl()`) | **No** — ignores `public/_headers` | Cannot enforce `frame-ancestors 'none'`, `X-Frame-Options`, `X-Content-Type-Options`, or `Referrer-Policy` via HTTP headers. `<meta>` CSP covers most directives except `frame-ancestors`. |
-| **Netlify (static)** | Yes (isolated account) | No (root origin) | **Yes** — honors `public/_headers` natively | Supports exact CSP, zero functions/DB required. Verify free-tier bandwidth/build limits before choosing. |
-| **Cloudflare Pages (separate account)** | Yes | No (root origin) | **Yes** — honors `public/_headers` natively | **CRITICAL**: Must NEVER use the owner's other production Cloudflare account/resources; use only a completely isolated account if selected. |
-| **Codeberg Pages** | Yes | Optional | Limited / no custom arbitrary headers | Good FOSS alternative if header policy trade-offs are acceptable. |
-| **Self-hosted (Caddy / nginx)** | Cost of server | Configurable | **Yes** — full control | Ideal for contributors self-hosting `dist/`. |
-
-**Recommendation**: Because **HTTP-enforced `Content-Security-Policy` (`connect-src 'none'`, `frame-ancestors 'none'`)** is a core privacy promise of Privy Tools, **Netlify (isolated free static site)** or an **isolated static host honoring `public/_headers`** provides stronger security guarantees than GitHub Pages alone. If GitHub Pages is chosen initially for simplicity, add `<meta http-equiv="Content-Security-Policy">` fallback (omitting `frame-ancestors`) and clearly document that HTTP headers are not enforced by GitHub Pages.
+| **Firebase Hosting (Spark)** | Yes | Root origin | **Yes** (`firebase.json`) | **Selected** |
+| **GitHub Pages** | Yes | Yes (`PRIVY_TOOLS_BASE`) | **No** (ignores `_headers`) | Not selected |
+| **Netlify (static)** | Yes | No | **Yes** (`public/_headers`) | Alternative |
+| **Self-hosted (Caddy / nginx)** | Cost of server | Configurable | **Yes** | Supported for self-hosters |
 
 ---
 
 ## 6. SEO Readiness Configuration
 
-- `public/robots.txt` (`User-agent: *\nAllow: /`) ships cleanly with zero hardcoded origin.
-- `scripts/generate-seo.mjs` generates `dist/sitemap.xml`, updates `dist/robots.txt` with `Sitemap:`, and injects `<link rel="canonical">` across all 11 HTML pages **only when `PRIVY_TOOLS_ORIGIN="https://..."` is supplied at build time**.
-- After choosing the final public origin, add Search Console / Bing Webmaster verification files only if desired.
+- `public/robots.txt` and `public/sitemap.xml` are configured for
+  `https://privy-tools.web.app`.
+- All 11 tool/home HTML files include `<link rel="canonical">` and
+  `<meta property="og:url">` targeting `https://privy-tools.web.app`.
+- `404.html` includes `<meta name="robots" content="noindex" />` and no
+  canonical URL.
+- `scripts/generate-seo.mjs` remains available for self-hosters overriding
+  `PRIVY_TOOLS_ORIGIN="https://..."` at build time.
 
 ---
 

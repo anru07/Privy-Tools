@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://privy-tools.web.app/sitemap.xml

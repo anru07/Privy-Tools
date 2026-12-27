@@ -38,6 +38,7 @@ export default defineConfig({
         ),
         pdfMerger: resolve(import.meta.dirname, "pdf-merger/index.html"),
         pdfSplitter: resolve(import.meta.dirname, "pdf-splitter/index.html"),
+        notFound: resolve(import.meta.dirname, "404.html"),
       },
     },
   },

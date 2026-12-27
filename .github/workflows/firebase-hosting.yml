@@ -1,0 +1,53 @@
+name: Deploy Firebase Hosting (Manual)
+
+# Controlled manual deployment ONLY. Never auto-deploys on push or PR.
+# Requires repository secret: FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Hosting channel ('live' or a preview channel name)"
+        required: true
+        default: "preview"
+        type: string
+      confirm_deploy:
+        description: "Type DEPLOY to confirm manual Firebase Hosting deployment"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-${{ github.event.inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.event.inputs.confirm_deploy == 'DEPLOY'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Generate SEO metadata for production origin
+        env:
+          PRIVY_TOOLS_ORIGIN: https://privy-tools.web.app
+        run: node scripts/generate-seo.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: Deploy static dist/ to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS }}
+          projectId: privy-tools
+          channelId: ${{ github.event.inputs.channel }}

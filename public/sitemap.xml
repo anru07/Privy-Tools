@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://privy-tools.web.app/</loc></url>
+  <url><loc>https://privy-tools.web.app/word-counter/</loc></url>
+  <url><loc>https://privy-tools.web.app/json-formatter/</loc></url>
+  <url><loc>https://privy-tools.web.app/text-cleanup/</loc></url>
+  <url><loc>https://privy-tools.web.app/text-compare/</loc></url>
+  <url><loc>https://privy-tools.web.app/csv-converter/</loc></url>
+  <url><loc>https://privy-tools.web.app/image-resizer/</loc></url>
+  <url><loc>https://privy-tools.web.app/image-converter/</loc></url>
+  <url><loc>https://privy-tools.web.app/metadata-remover/</loc></url>
+  <url><loc>https://privy-tools.web.app/pdf-merger/</loc></url>
+  <url><loc>https://privy-tools.web.app/pdf-splitter/</loc></url>
+</urlset>

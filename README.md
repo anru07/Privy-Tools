@@ -88,14 +88,21 @@ npm run build
 npm run e2e
 ```
 
-## Self-host
+## Self-host & Firebase Hosting
 
 Run `npm run build` and serve the contents of `dist/` at the origin root over
 HTTPS. Each tool ships as a dedicated static route (`dist/index.html`,
-`dist/word-counter/index.html`, `dist/json-formatter/index.html`) so no server
-rewrites are required. Apply the policies in `public/_headers` as HTTP response
-headers (or configure equivalent headers manually). Use `npx vite preview` for
-local production testing.
+`dist/word-counter/index.html`, `dist/json-formatter/index.html`, etc.) plus a
+custom `dist/404.html`, so no server rewrites are required.
+
+- **Selected public host**: **Firebase Hosting (Spark Free plan)** — configured
+  via `firebase.json` and `.firebaserc` (`privy-tools`, `https://privy-tools.web.app`)
+  with strict HTTP CSP, security headers, caching rules, trailing-slash 301
+  redirects, and custom `404.html`. Zero Firebase JS SDK, Analytics, Auth,
+  Firestore, Cloud Functions, or paid services are used.
+- **Other static hosts**: Apply the matching policies in `public/_headers` (or
+  configure equivalent HTTP response headers manually). Use `npx vite preview`
+  for local production testing.
 
 A fresh page load requires access to the host; loaded tools keep working
 offline until reload.

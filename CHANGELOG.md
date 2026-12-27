@@ -1,5 +1,17 @@
 # Unreleased
 
+- Prepare Firebase Hosting (Spark Free, `privy-tools`, `https://privy-tools.web.app`)
+  without installing Firebase JS SDK or enabling any paid/backend services:
+  - Add `firebase.json` (strict CSP, security headers, caching rules,
+    `trailingSlash: true`, `dist/` output), `.firebaserc`, and `.firebase/`
+    in `.gitignore`.
+  - Add custom `404.html` (`src/pages/notFound.tsx`, `src/entries/notFound.tsx`,
+    `noindex`) to Vite MPA build.
+  - Configure `public/robots.txt`, `public/sitemap.xml`, canonical URLs, and
+    `og:url` across all 11 routes for `https://privy-tools.web.app`.
+  - Add manual-only `.github/workflows/firebase-hosting.yml`
+    (`workflow_dispatch`, requires typing `DEPLOY`, full CI gate before deploy).
+  - Verified locally in Firebase Hosting emulator (`firebase-tools` `16.0.1`).
 - Release-readiness QA audit (`docs/release-readiness.md`):
   - Guard `parsePageRanges` against excessive allocation before enforcing
     `maxPages`, cap spec length, catch `pdf-lib` `getPageCount()` failures on
