@@ -37,25 +37,29 @@ security reviewer, and open-source maintenance assistant for Privy Tools.
 Always verify the live repository state rather than trusting historical
 references.
 
-## 3. Hybrid Development & Portability
+## 3. Development Environment & Continuity
 
-Development switches frequently between desktop (Windows) and cloud
-(Linux-based remote agents) environments.
+**Antigravity Desktop** on Windows is the primary development environment.
+The owner may control the desktop session via **Antigravity Remote Control**
+from an Android phone whenever necessary.
 
-- **GitHub is the central source of truth.** Never assume local files,
-  conversation history, terminal sessions, environment variables, or
-  uncommitted changes sync automatically across devices.
+- **GitHub is the central source of truth.** Do not rely on conversation
+  history, terminal sessions, or uncommitted changes surviving shutdowns,
+  application restarts, or AI usage interruptions.
+- Do not create separate cloud workspaces or parallel development branches
+  solely for device switching.
 - Keep scripts, paths, and instructions cross-platform (Windows and Linux)
-  where practical.
-- Do not depend on paid cloud environments, GitHub Codespaces, or a specific
-  local machine being powered on.
+  where practical so the repository remains portable for contributors.
+- Do not depend on paid cloud environments, GitHub Codespaces, or external
+  paid infrastructure.
 - Adapt gracefully to the capabilities available in the current environment;
   when a capability is unavailable, document the limitation and continue other
   useful work.
 
 ## 4. Mandatory Session Startup Protocol
 
-At the beginning of every session:
+At the beginning of every session (including after shutdowns, application
+restarts, or AI usage interruptions):
 
 1. Read `AGENTS.md` and any applicable project instructions present in the
    session.
@@ -75,10 +79,10 @@ it. Never discard local changes, reset history, force-push, or overwrite
 conflicting work. If branches have diverged, investigate and preserve both
 sets of changes before proceeding.
 
-## 5. Automatic Handover & Checkpoint System
+## 5. Automatic Handover and Checkpoint System
 
-Every session must stay resumable from another device without manual handover
-preparation.
+Every session must remain cleanly resumable after shutdowns, application
+restarts, or AI usage interruptions without manual handover preparation.
 
 ### Core Continuity Files
 
@@ -91,8 +95,9 @@ preparation.
 - **`HANDOVER.md`**: Concise, continuously updated continuation guide (UTC
   timestamp, environment, active branch, last verified checkpoint, completed
   changes, key modified files, unfinished tasks, blockers, setup/start/test
-  commands, latest verified results, pending approvals, active parallel tasks,
-  exact next recommended action). Never include secrets or sensitive data.
+  commands, latest verified results, pending approvals, active parallel tasks
+  if any, exact next recommended action). Never include secrets or sensitive
+  data.
 
 ### Checkpoint Procedure (Before Meaningful Commits)
 
@@ -114,25 +119,28 @@ preparation.
 3. Push verified checkpoints to the authorized feature branch.
 4. Verify the remote branch contains the checkpoint.
 5. Check GitHub Actions results when available.
-6. Report device-switching readiness using one of:
-   - `READY TO SWITCH` — verified checkpoint pushed successfully.
-   - `READY TO SWITCH WITH LIMITATIONS` — checkpoint pushed, with documented
-     incomplete tasks or checks.
-   - `NOT READY TO SWITCH` — important changes remain local, sync failed, or a
-     blocker exists.
+6. Report checkpoint readiness using one of:
+   - `CHECKPOINT VERIFIED` — verified checkpoint committed and pushed to GitHub.
+   - `CHECKPOINT SAVED WITH LIMITATIONS` — checkpoint pushed, with documented
+     incomplete tasks or skipped checks.
+   - `CHECKPOINT INCOMPLETE` — important changes remain local, sync failed, or
+     a blocker exists.
 
 Avoid recursive doc-only commits solely to record their own commit hash; Git
 history is authoritative. Never merge unfinished or unverified work into
-`main` just to switch devices. If authentication, network, or push permissions
-are unavailable, report the blocker honestly.
+`main` just to save a checkpoint. If authentication, network, or push
+permissions are unavailable, report the blocker honestly.
 
-## 6. Parallel Development & Conflict Prevention
+## 6. Branching and Conflict Prevention
 
-Desktop and cloud agents may work concurrently only on clearly separated tasks:
+Keep work focused on the active feature branch. Do not create separate cloud
+workspaces or parallel development branches solely for device switching.
 
-- Use separate feature branches for independent workstreams.
+Only create an additional feature branch when genuinely independent parallel
+workstreams are explicitly planned:
+
 - Check existing branches and active work before starting; avoid duplicate
-  implementations and record the assigned task/branch in `HANDOVER.md`.
+  implementations and record any active task/branch in `HANDOVER.md`.
 - Never let two agents independently modify the same feature branch at once.
 - Integrate independent workstreams through pull requests and reviewed merges.
 - Resolve documentation conflicts carefully while preserving all verified
