@@ -9,7 +9,8 @@ interface LayoutProps {
     | "word-counter"
     | "json-formatter"
     | "text-cleanup"
-    | "text-compare";
+    | "text-compare"
+    | "csv-converter";
   children: ReactNode;
 }
 
@@ -73,6 +74,13 @@ export function Layout({ current, children }: LayoutProps) {
               aria-current={current === "text-compare" ? "page" : undefined}
             >
               {en.nav.compare}
+            </a>
+            <a
+              className="nav-link"
+              href="/csv-converter/"
+              aria-current={current === "csv-converter" ? "page" : undefined}
+            >
+              {en.nav.csv}
             </a>
           </nav>
           <button type="button" onClick={() => setDark((prev) => !prev)}>

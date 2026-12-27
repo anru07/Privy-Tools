@@ -100,10 +100,12 @@ export const TOOLS: ToolDefinition[] = [
     id: "csv-converter",
     name: "CSV converter",
     shortDescription:
-      "Convert safely between CSV and JSON with quoted-field handling and spreadsheet formula warnings.",
+      "Convert RFC 4180 CSV ↔ JSON locally with quoted fields, lossless IDs, and spreadsheet formula warnings.",
     category: "Developer",
-    status: "planned",
-    keywords: ["csv", "json", "convert", "table", "spreadsheet"],
+    status: "ready",
+    href: "/csv-converter/",
+    library: "@privy-tools/csv",
+    keywords: ["csv", "tsv", "json", "convert", "table", "spreadsheet", "rfc 4180"],
   },
   {
     id: "image-resizer",
@@ -166,6 +168,13 @@ export const LIBRARIES = [
       "Strict RFC 8259 JSON parser, validator, formatter, and minifier with lossless raw numbers and exact error positions.",
     toolHref: "/json-formatter/",
     toolLabel: "Used in JSON Formatter",
+  },
+  {
+    name: "@privy-tools/csv",
+    summary:
+      "Zero-dependency RFC 4180 CSV parser, lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.",
+    toolHref: "/csv-converter/",
+    toolLabel: "Used in CSV Converter",
   },
 ];
 

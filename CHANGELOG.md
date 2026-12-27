@@ -1,5 +1,12 @@
 # Unreleased
 
+- Add standalone zero-dependency `@privy-tools/csv` library (`0.1.0`) with
+  RFC 4180 parsing, lossless CSV ↔ JSON conversion, duplicate-header and
+  ragged-row warnings, and spreadsheet formula-injection detection /
+  neutralization, plus 7 unit tests (31/31 total).
+- Add `/csv-converter/` static route, Web Worker (combining `@privy-tools/csv`
+  and `@privy-tools/json` for lossless JSON → CSV), UI, Playwright e2e + axe
+  tests (14/14 total), and screenshot (`docs/csv.png`).
 - Bump `@privy-tools/text` to `0.2.0` with composable `cleanupText` utilities
   and bounded LCS `diffLines` comparator, plus unit tests (16/16 total).
 - Add `/text-cleanup/` and `/text-compare/` static routes, Web Workers, UIs,

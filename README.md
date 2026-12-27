@@ -22,6 +22,13 @@ uploads, or tracking.
 - **[Text comparison](/text-compare/)** — compares two drafts line by line with
   accessible `+/−` markers, case/whitespace toggles, and diff summary counts
   using [`@privy-tools/text`](packages/text/README.md).
+- **[CSV converter](/csv-converter/)** — converts RFC 4180 CSV ↔ JSON locally
+  with quoted fields, delimiter selection, lossless IDs, spreadsheet
+  formula-injection warnings, and optional export neutralization using
+  [`@privy-tools/csv`](packages/csv/README.md) and
+  [`@privy-tools/json`](packages/json/README.md).
+
+![CSV converter showing RFC 4180 parsing and formula-injection warning](docs/csv.png)
 
 ![JSON formatter and validator preserving large integer precision](docs/json.png)
 

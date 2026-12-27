@@ -23,6 +23,7 @@ export default defineConfig({
         jsonFormatter: resolve(import.meta.dirname, "json-formatter/index.html"),
         textCleanup: resolve(import.meta.dirname, "text-cleanup/index.html"),
         textCompare: resolve(import.meta.dirname, "text-compare/index.html"),
+        csvConverter: resolve(import.meta.dirname, "csv-converter/index.html"),
       },
     },
   },

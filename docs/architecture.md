@@ -19,6 +19,9 @@ Web Workers, and zero-dependency utility libraries under `packages/`.
 - `/text-compare/` (`text-compare/index.html` → `src/entries/textCompare.tsx`)
   — bounded LCS line-by-line comparator using `src/diff.worker.ts` and
   `@privy-tools/text`.
+- `/csv-converter/` (`csv-converter/index.html` → `src/entries/csvConverter.tsx`)
+  — RFC 4180 CSV ↔ JSON converter using `src/csv.worker.ts`,
+  `@privy-tools/csv`, and `@privy-tools/json` (for lossless JSON → CSV).
 
 Each route compiles to a static HTML file in `dist/` with its own title,
 description, and Open Graph metadata, requiring zero server-side rewrite rules
@@ -52,6 +55,8 @@ URLs and revoke them cleanly.
 - `@privy-tools/json` (`packages/json/`) — zero-dependency strict RFC 8259
   parser, validator, formatter, and minifier that preserves raw number lexemes
   and string escapes without `eval` or IEEE-754 rounding.
+- `@privy-tools/csv` (`packages/csv/`) — zero-dependency RFC 4180 CSV parser,
+  lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.
 
 Both libraries build standalone ESM modules and TypeScript declarations with
 SemVer and remain private until publication is approved.

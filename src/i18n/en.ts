@@ -4,11 +4,12 @@ export const en = {
   skipToContent: "Skip to main content",
   nav: {
     ariaLabel: "Primary navigation",
-    tools: "All tools",
+    tools: "Tools",
     counter: "Counter",
     json: "JSON",
     cleanup: "Cleanup",
     compare: "Compare",
+    csv: "CSV",
   },
   theme: {
     toLight: "☀ Light mode",
@@ -178,5 +179,33 @@ export const en = {
     unavailable:
       "Comparison unavailable. Use a browser with Web Workers.",
     statsTitle: "Diff summary",
+  },
+  csv: {
+    eyebrow: "DEVELOPER TOOLS",
+    title: "CSV converter",
+    subtitle:
+      "Convert safely between RFC 4180 CSV and JSON with lossless IDs and spreadsheet formula-injection warnings.",
+    csvPlaceholder: "Paste CSV rows or drop a .csv/.tsv file…",
+    jsonPlaceholder: "Paste a JSON array of objects or arrays, or drop a .json file…",
+    outputPlaceholder: "Converted output will appear here.",
+    uploadLabel: "Open file",
+    loadSample: "Load sample",
+    clear: "Clear",
+    copyOutput: "Copy output",
+    copied: "Output copied",
+    downloaded: "Download started",
+    copyUnavailable: "Clipboard unavailable. Select the output manually.",
+    starting: "Starting…",
+    ready: "Ready",
+    processing: "Converting…",
+    updated: "Converted",
+    error: "Conversion error",
+    tooLarge:
+      "Input too large. Choose text or a file up to 2,000,000 characters (~2 MB).",
+    unavailable:
+      "CSV conversion unavailable. Use a browser with Web Workers.",
+    statsTitle: "CSV summary",
+    safetyNote:
+      "Cells remain strings during CSV → JSON so leading zeros and large IDs are never lost.",
   },
 } as const;

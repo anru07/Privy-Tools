@@ -318,3 +318,48 @@ test("text compare computes accessible line diff, works offline and passes axe",
   ).toBe(0);
   expect(requests).toEqual([]);
 });
+
+test("csv converter handles quoted fields, formula warnings, json-to-csv neutralization, offline and axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  const response = await page.goto("/csv-converter/");
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  const input = page.getByLabel("Input CSV");
+  const output = page.getByLabel("Output JSON");
+  await expect(input).toBeEnabled();
+  requests.length = 0;
+
+  await page.getByRole("button", { name: "Load sample" }).click();
+  await expect(output).toHaveValue(/90071992547409931234567890/);
+  await expect(output).toHaveValue(/"00701"/);
+  await expect(page.getByText(/Warnings \(1\)/)).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `csv-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "JSON → CSV" }).click();
+  await page.getByRole("button", { name: "Load sample" }).click();
+  await expect(page.getByLabel("Output CSV")).toHaveValue(/'=SUM\(A1:A2\)/);
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByLabel("Output CSV")).toHaveValue("");
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests).toEqual([]);
+});
