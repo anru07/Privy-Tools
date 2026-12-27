@@ -1,9 +1,9 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-27T19:29:00Z
+- **Last Updated (UTC)**: 2026-12-27T19:36:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Last Verified Code Checkpoint**: **Firebase Hosting Preparation complete** (`privy-tools`, Spark Free, `https://privy-tools.web.app`, local emulator verified, 47/47 unit, 20/20 e2e, build 743 ms; previous `cb9a566` CI `52152804093` success). **No public deployment triggered.**
+- **Last Verified Code Checkpoint**: `be179b6` (CI `52159977686` **success** — **12/12** green runs) + verified Firebase CLI access and default Hosting site `privy-tools` (`https://privy-tools.web.app`). **No public deployment triggered.**
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
 ## Summary of Completed Changes in This Checkpoint
@@ -19,13 +19,8 @@
 
 ## Pending Owner Actions
 
-1. Run `firebase login` locally in your browser (CLI currently shows no authorized account).
-2. Verify access and default Hosting site provisioning:
-   ```powershell
-   firebase projects:list
-   firebase hosting:sites:list --project privy-tools
-   ```
-3. Only after approval for public launch: set repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS`, approve PR merge `feature/local-text-tools` → `main`, and run the manual deploy workflow (start with a `preview` channel before `live`).
+1. Approve whether to run a first temporary **preview channel** deploy (`firebase hosting:channel:deploy preview --project privy-tools`) to inspect live HTTP CSP headers before any `live` release.
+2. When ready for GitHub Actions manual deploy, configure repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS`, approve PR merge `feature/local-text-tools` → `main`, and trigger `.github/workflows/firebase-hosting.yml` with `DEPLOY`.
 
 ## Latest Verified Test and Build Results
 
@@ -40,5 +35,5 @@
 
 ## Exact Next Recommended Action
 
-1. Owner completes `firebase login` and checks `firebase hosting:sites:list --project privy-tools`.
-2. When ready to preview on Firebase, deploy to a temporary preview channel first (`preview`), verify live HTTP headers via `curl -I`, then decide on `live` production release.
+1. Wait for explicit owner approval to deploy a temporary Firebase Hosting `preview` channel (or `live` site) and verify live HTTP security headers via `curl -I`.
+2. Proceed with real-device mobile check, PR review/merge to `main`, and first stable release tag only after owner approval.

@@ -26,12 +26,12 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-27)
 
-- **GitHub Actions CI**: `cb9a566` (run `52152804093`) — **success** (**11/11** consecutive green runs from `d6400e3` through `cb9a566`).
+- **GitHub Actions CI**: `be179b6` (run `52159977686`) — **success** (**12/12** consecutive green runs from `d6400e3` through `be179b6`).
 - **Firebase Hosting preparation (Spark Free, `privy-tools`, `https://privy-tools.web.app`)**:
   - Installed official Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services added to `package.json`).
-  - Added `firebase.json` (CSP, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control`, `trailingSlash: true`), `.firebaserc`, `.gitignore` (`.firebase/`), custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, and manual-only `.github/workflows/firebase-hosting.yml` (`workflow_dispatch`, typed `DEPLOY` gate).
+  - Added `firebase.json` (CSP, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control`, `trailingSlash: true`), `.firebaserc`, `.gitignore` (`.firebase/`, `firebase-debug*.log`), custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, and manual-only `.github/workflows/firebase-hosting.yml` (`workflow_dispatch`, typed `DEPLOY` gate).
   - **Local emulator verified**: `200` + security headers + `must-revalidate` + canonical tags on all 11 routes, `301` `/word-counter` → `/word-counter/`, custom `404` + CSP, immutable `/assets/**` cache, `200` on `/robots.txt` & `/sitemap.xml`.
-  - **Pending owner auth**: `firebase login` requires interactive browser OAuth to verify remote access & default Hosting site provisioning for `privy-tools`.
+  - **Remote project access verified (2026-12-27)**: CLI authenticated (Gemini in Firebase & CLI telemetry declined). Confirmed single isolated project `Privy Tools` (`privy-tools`, project number `713786779658`) and default Hosting site `privy-tools` → `https://privy-tools.web.app` (no App ID attached, no deployment performed).
 - **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (CI baseline: Node 24 LTS; local desktop verified on Node 26.15.1 / npm 11.21.3).
 - **`npm audit`**: **0 vulnerabilities** (148 packages). Note: `pdf-lib` `1.17.1` was last published on `2022-05-12`; monitor advisories via Dependabot and `npm audit`.
 - **`npm run lint` / `npm run check`**: **PASS** (strict TS, ESLint across `src`, all 6 packages, `tests`).
@@ -58,9 +58,9 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Remaining Pre-Release Decisions (Owner Approval Required)
 
-1. Run interactive `firebase login` in browser and verify `privy-tools` default Hosting site provisioning (Spark Free plan, no billing).
-2. Add GitHub repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` only when ready for controlled manual deployments.
+1. Approve first Firebase Hosting deployment (recommended: temporary `preview` channel first to inspect live HTTP headers via `curl -I`, then `live`).
+2. Add GitHub repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` only when ready to trigger manual GitHub Actions deployments.
 3. Complete real-device mobile + manual screen-reader verification.
 4. Confirm GitHub private vulnerability reporting is enabled.
-5. Approve PR merge `feature/local-text-tools` → `main`, first public deployment, and release tag (`v1.0.0` or `v0.2.0`).
+5. Approve PR merge `feature/local-text-tools` → `main` and release tag (`v1.0.0` or `v0.2.0`).
 6. Keep npm packages `"private": true` until npm scope availability and publication are approved.
