@@ -1,31 +1,28 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-27T13:00:00Z
+- **Last Updated (UTC)**: 2026-12-27T13:09:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Last Verified Code Checkpoint**: `@privy-tools/metadata` `0.1.0` + `/metadata-remover/` (**8/10 Phase 2 tools live**, 40/40 unit, 18/18 e2e, build 337 ms; previous `d30c50c` CI green)
+- **Last Verified Code Checkpoint**: **Phase 2 Complete — 10/10 tools live & 6 standalone libraries** (43/43 unit, 20/20 e2e, build 584 ms; previous `fa1c08a` CI green)
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`). Do not create separate cloud workspaces or parallel branches solely for device switching.
 
 ## Summary of Completed Changes in This Checkpoint
 
-- Verified GitHub Actions CI run `52111438410` for `d30c50c`: **success** (8 consecutive green runs).
-- Built zero-dependency `@privy-tools/metadata` (`packages/metadata/`, `0.1.0`): binary JPEG (`APP1` Exif/XMP + GPS pointer `0x8825`, `APP2` ICC, `APP13` IPTC, `COM`), PNG (`eXIf`, `tEXt`, `zTXt`, `iTXt`, `tIME`, `pHYs`, `iCCP`), and WebP (`EXIF`, `XMP `, `ICCP` with `RIFF` size & `VP8X` flag updates) inspector & lossless stripper, plus 4 unit tests.
-- Built `/metadata-remover/` (`src/pages/metadataRemover.tsx` + `src/metadata.worker.ts`) with GPS warning, keep-ICC toggle, re-check count after stripping, download with `URL.revokeObjectURL`, and offline support.
-- Fixed `no-useless-assignment` ESLint rule, fixed `heading-order` (`h3` → `h2`), added `.meta-size` nowrap polish, updated `package.json`, `tsconfig.json`, `vite.config.ts`, `src/i18n/en.ts`, `src/data/tools.ts`, `src/components/Layout.tsx`, `src/styles/app.css`, and `tests/app.spec.ts` (**18/18 Playwright tests PASS**).
-- Saved screenshots (`docs/home.png`, `docs/metadata.png`); updated `README.md`, `docs/architecture.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and `HANDOVER.md`.
+- Verified GitHub Actions CI run `52112376032` for `fa1c08a`: **success** (9 consecutive green runs).
+- Audited and installed `pdf-lib` (`1.17.1`, MIT, 0 vulnerabilities across 148 packages). Noted maintenance date (2022-05-12) in `PROJECT_STATUS.md`.
+- Built `@privy-tools/pdf` (`packages/pdf/`, `0.1.0`): header validation, page-range parsing, inspection, merge, split, encrypted/corrupt error codes, size/page bounds, and 3 unit tests.
+- Built shared lazy-isolated `src/pdf.worker.ts`, `/pdf-merger/` (reorderable queue + merge), and `/pdf-splitter/` (page-range extractor).
+- Streamlined top header navigation to `All tools`, `Text`, `JSON`, `Images`, and `PDF`; fixed homepage library card metadata so `@privy-tools/pdf` displays `MIT · peer: pdf-lib`.
+- Added Playwright e2e + axe tests for real PDF merging and splitting offline (**20/20 PASS**).
+- Saved screenshots (`docs/pdf-merger.png`, `docs/pdf-splitter.png`, updated `docs/home.png`); updated `README.md`, `docs/architecture.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and `HANDOVER.md`.
 
-## Key Modified / Added Files
+## Current Unfinished Tasks (Post-Phase 2 Polish & Release Readiness)
 
-- `packages/metadata/*`, `tests/metadata.test.ts`
-- `src/metadata.worker.ts`, `src/pages/metadataRemover.tsx`, `src/entries/metadataRemover.tsx`, `metadata-remover/index.html`
-- `package.json`, `tsconfig.json`, `vite.config.ts`, `src/i18n/en.ts`, `src/data/tools.ts`, `src/components/Layout.tsx`, `src/styles/app.css`, `tests/app.spec.ts`
-- `docs/{home,metadata}.png`, `README.md`, `docs/architecture.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `HANDOVER.md`
-
-## Current Unfinished Tasks
-
-- Build **PDF Merger** (`/pdf-merger/`) and **PDF Splitter** (`/pdf-splitter/`) after `pdf-lib` dependency/license review (**completes 10/10 Phase 2 tools**).
-- Run Lighthouse across all key routes; test Firefox/WebKit/real devices/screen readers before launch.
+- Re-run Lighthouse on `/`, `/json-formatter/`, `/text-cleanup/`, `/text-compare/`, `/csv-converter/`, `/image-resizer/`, `/image-converter/`, `/metadata-remover/`, `/pdf-merger/`, `/pdf-splitter/`.
+- Capture and update `docs/home.png` after the `MIT · peer: pdf-lib` card label fix (if desired).
+- Cross-browser testing in Firefox & WebKit/Safari, real mobile devices, and manual screen-reader verification.
 - Confirm private vulnerability reporting and public origin (`robots.txt`, `sitemap.xml`, canonical URLs).
+- Evaluate Phase 3 tools (e.g., Base64/URL/Hash utilities, local OCR, Markdown preview) based on real demand.
 
 ## Known Blockers
 
@@ -35,19 +32,19 @@
 ## Latest Verified Test and Build Results
 
 - **2026-12-27 (Windows 11 desktop, Node v26.15.1, npm 11.21.3)**:
+  - `npm audit`: **0 vulnerabilities** (148 packages).
   - `npm run lint`: PASS
   - `npm run check`: PASS
-  - `npm test`: PASS (**40/40** — `text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 4)
-  - `npm run build`: PASS (**337 ms** — 5 libraries + 9-page Vite MPA)
-  - `npm run e2e`: PASS (**18/18** in `27.4 s` — desktop light + mobile dark, axe, CSP, offline edits, zero external requests, empty storage)
-- **GitHub Actions CI**: `d30c50c` (`52111438410`) — **success**.
+  - `npm test`: PASS (**43/43** — `text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 4, `pdf` 3)
+  - `npm run build`: PASS (**584 ms** — 6 libraries + 11-page Vite MPA)
+  - `npm run e2e`: PASS (**20/20** in `30.7 s` — desktop light + mobile dark, axe, CSP, offline tests, zero external requests, empty storage)
+- **GitHub Actions CI**: `fa1c08a` (`52112376032`) — **success**.
 
 ## Pending Approvals
 
-- None blocking development.
-- Explicit owner approval required before production deployment, npm publication, releases, license/visibility changes, or external communications.
+- Explicit owner approval required before production deployment, merging `feature/local-text-tools` → `main`, npm publication, GitHub releases, license/visibility changes, or external program applications.
 
 ## Exact Next Recommended Action
 
-1. Audit & install `pdf-lib` (MIT license — established pure-JS PDF manipulation library), build `@privy-tools/pdf` (`packages/pdf/`) wrapper supporting PDF merging, page-range parsing/splitting, corrupt/encrypted file errors, and size/page bounds + unit tests.
-2. Add `/pdf-merger/` and `/pdf-splitter/` routes, lazy-loaded workers/pages, Playwright tests using real generated PDFs (**10/10 Phase 2 tools live!**).
+1. Run a fresh `home` screenshot + Lighthouse pass across key routes (`/`, `/json-formatter/`, `/image-resizer/`, `/pdf-merger/`).
+2. Decide on public hosting (GitHub Pages initial candidate) and review `feature/local-text-tools` PR/merge readiness with the owner before any release or deployment.

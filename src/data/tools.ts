@@ -144,27 +144,40 @@ export const TOOLS: ToolDefinition[] = [
     id: "pdf-merger",
     name: "PDF merger",
     shortDescription:
-      "Combine multiple PDF files into one document locally without uploading pages.",
+      "Combine multiple unencrypted PDF files into one document locally with reordering and page limits.",
     category: "PDF",
-    status: "planned",
+    status: "ready",
+    href: "/pdf-merger/",
+    library: "@privy-tools/pdf",
     keywords: ["pdf", "merge", "combine", "join", "document"],
   },
   {
     id: "pdf-splitter",
     name: "PDF splitter",
     shortDescription:
-      "Extract selected page ranges from a PDF locally with clear error handling for encrypted files.",
+      "Extract selected page ranges (e.g. 1-3, 5) from a PDF locally with clear encrypted/corrupt errors.",
     category: "PDF",
-    status: "planned",
+    status: "ready",
+    href: "/pdf-splitter/",
+    library: "@privy-tools/pdf",
     keywords: ["pdf", "split", "extract", "pages", "document"],
   },
 ];
 
-export const LIBRARIES = [
+export interface LibraryDefinition {
+  name: string;
+  summary: string;
+  meta: string;
+  toolHref: string;
+  toolLabel: string;
+}
+
+export const LIBRARIES: LibraryDefinition[] = [
   {
     name: "@privy-tools/text",
     summary:
       "Zero-dependency Unicode counter, text-cleanup utilities, and bounded line-by-line diff engine.",
+    meta: "MIT · 0 runtime deps",
     toolHref: "/word-counter/",
     toolLabel: "Used in Text tools",
   },
@@ -172,6 +185,7 @@ export const LIBRARIES = [
     name: "@privy-tools/json",
     summary:
       "Strict RFC 8259 JSON parser, validator, formatter, and minifier with lossless raw numbers and exact error positions.",
+    meta: "MIT · 0 runtime deps",
     toolHref: "/json-formatter/",
     toolLabel: "Used in JSON Formatter",
   },
@@ -179,6 +193,7 @@ export const LIBRARIES = [
     name: "@privy-tools/csv",
     summary:
       "Zero-dependency RFC 4180 CSV parser, lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.",
+    meta: "MIT · 0 runtime deps",
     toolHref: "/csv-converter/",
     toolLabel: "Used in CSV Converter",
   },
@@ -186,6 +201,7 @@ export const LIBRARIES = [
     name: "@privy-tools/image",
     summary:
       "Zero-dependency magic-byte image sniffing, size/dimension guards, aspect-ratio resize math, and naming helpers.",
+    meta: "MIT · 0 runtime deps",
     toolHref: "/image-resizer/",
     toolLabel: "Used in Image tools",
   },
@@ -193,8 +209,17 @@ export const LIBRARIES = [
     name: "@privy-tools/metadata",
     summary:
       "Zero-dependency binary metadata inspector and lossless stripper for JPEG, PNG, and WebP containers.",
+    meta: "MIT · 0 runtime deps",
     toolHref: "/metadata-remover/",
     toolLabel: "Used in Metadata Remover",
+  },
+  {
+    name: "@privy-tools/pdf",
+    summary:
+      "Typed PDF inspection, page-range parsing, merge, and split library built on pdf-lib (MIT) with strict bounds.",
+    meta: "MIT · peer: pdf-lib",
+    toolHref: "/pdf-merger/",
+    toolLabel: "Used in PDF tools",
   },
 ];
 

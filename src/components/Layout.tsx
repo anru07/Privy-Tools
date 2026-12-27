@@ -13,7 +13,9 @@ interface LayoutProps {
     | "csv-converter"
     | "image-resizer"
     | "image-converter"
-    | "metadata-remover";
+    | "metadata-remover"
+    | "pdf-merger"
+    | "pdf-splitter";
   children: ReactNode;
 }
 
@@ -30,6 +32,17 @@ export function Layout({ current, children }: LayoutProps) {
     root.classList.toggle("dark", dark);
     root.classList.toggle("light", !dark);
   }, [dark]);
+
+  const isText =
+    current === "word-counter" ||
+    current === "text-cleanup" ||
+    current === "text-compare";
+  const isJson = current === "json-formatter" || current === "csv-converter";
+  const isImages =
+    current === "image-resizer" ||
+    current === "image-converter" ||
+    current === "metadata-remover";
+  const isPdf = current === "pdf-merger" || current === "pdf-splitter";
 
   return (
     <div className={dark ? "app-shell dark" : "app-shell light"}>
@@ -53,58 +66,30 @@ export function Layout({ current, children }: LayoutProps) {
             <a
               className="nav-link"
               href="/word-counter/"
-              aria-current={current === "word-counter" ? "page" : undefined}
+              aria-current={isText ? "page" : undefined}
             >
-              {en.nav.counter}
+              {en.nav.text}
             </a>
             <a
               className="nav-link"
               href="/json-formatter/"
-              aria-current={current === "json-formatter" ? "page" : undefined}
+              aria-current={isJson ? "page" : undefined}
             >
               {en.nav.json}
             </a>
             <a
               className="nav-link"
-              href="/text-cleanup/"
-              aria-current={current === "text-cleanup" ? "page" : undefined}
-            >
-              {en.nav.cleanup}
-            </a>
-            <a
-              className="nav-link"
-              href="/text-compare/"
-              aria-current={current === "text-compare" ? "page" : undefined}
-            >
-              {en.nav.compare}
-            </a>
-            <a
-              className="nav-link"
-              href="/csv-converter/"
-              aria-current={current === "csv-converter" ? "page" : undefined}
-            >
-              {en.nav.csv}
-            </a>
-            <a
-              className="nav-link"
               href="/image-resizer/"
-              aria-current={current === "image-resizer" ? "page" : undefined}
+              aria-current={isImages ? "page" : undefined}
             >
-              {en.nav.resize}
+              {en.nav.images}
             </a>
             <a
               className="nav-link"
-              href="/image-converter/"
-              aria-current={current === "image-converter" ? "page" : undefined}
+              href="/pdf-merger/"
+              aria-current={isPdf ? "page" : undefined}
             >
-              {en.nav.convert}
-            </a>
-            <a
-              className="nav-link"
-              href="/metadata-remover/"
-              aria-current={current === "metadata-remover" ? "page" : undefined}
-            >
-              {en.nav.metadata}
+              {en.nav.pdf}
             </a>
           </nav>
           <button type="button" onClick={() => setDark((prev) => !prev)}>

@@ -33,6 +33,8 @@ export default defineConfig({
           import.meta.dirname,
           "metadata-remover/index.html",
         ),
+        pdfMerger: resolve(import.meta.dirname, "pdf-merger/index.html"),
+        pdfSplitter: resolve(import.meta.dirname, "pdf-splitter/index.html"),
       },
     },
   },

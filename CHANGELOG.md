@@ -1,5 +1,15 @@
 # Unreleased
 
+- Complete all 10 Phase 2 tools! Add `@privy-tools/pdf` (`0.1.0`, peer dep
+  `pdf-lib` `1.17.1` MIT, 0 audit vulnerabilities), `/pdf-merger/`,
+  `/pdf-splitter/`, shared `src/pdf.worker.ts` (lazy-isolated strictly to PDF
+  routes), 3 PDF unit tests (43/43 total), and Playwright e2e + axe tests
+  (20/20 total) with real screenshots (`docs/pdf-merger.png`,
+  `docs/pdf-splitter.png`).
+- Streamline shared header navigation to `All tools`, `Text`, `JSON`, `Images`,
+  and `PDF` so all links stay crisp on desktop and mobile.
+- Fix library metadata badge on the homepage so `@privy-tools/pdf` accurately
+  displays `MIT · peer: pdf-lib`.
 - Add standalone zero-dependency `@privy-tools/metadata` library (`0.1.0`) with
   binary JPEG/PNG/WebP metadata inspection (including Exif GPS pointer
   detection), lossless stripping with optional ICC profile preservation,

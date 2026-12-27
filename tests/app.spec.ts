@@ -522,3 +522,76 @@ test("metadata remover detects GPS/comments, strips losslessly offline and passe
   ).toBe(0);
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
 });
+
+test("pdf merger and splitter process real PDFs offline and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const makePdf = async (pages: number) => {
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < pages; i++) doc.addPage([200, 300]);
+    return Buffer.from(await doc.save());
+  };
+  const pdfA = await makePdf(2);
+  const pdfB = await makePdf(3);
+
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  // 1) PDF Merger
+  const rMerge = await page.goto("/pdf-merger/", { waitUntil: "networkidle" });
+  expect(rMerge?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  requests.length = 0;
+
+  await context.setOffline(true);
+  await page.getByLabel("Add PDF files").setInputFiles([
+    { name: "first.pdf", mimeType: "application/pdf", buffer: pdfA },
+    { name: "second.pdf", mimeType: "application/pdf", buffer: pdfB },
+  ]);
+  await expect(page.getByText("2 PDF files queued")).toBeVisible();
+  await page.getByRole("button", { name: "Merge PDFs" }).click();
+  await expect(page.getByText("Merged PDF ready")).toBeVisible();
+  await expect(page.locator("dd").nth(2)).toHaveText("5");
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-merge-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+
+  // 2) PDF Splitter
+  await context.setOffline(false);
+  await page.goto("/pdf-splitter/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "doc.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfB,
+  });
+  await expect(page.getByText("PDF loaded locally")).toBeVisible();
+  await expect(page.locator("dd").nth(1)).toHaveText("3");
+  await page.getByLabel("Pages").fill("1, 3");
+  await page.getByRole("button", { name: "Extract pages" }).click();
+  await expect(page.getByText("Split PDF ready")).toBeVisible();
+  await expect(page.locator("dd").nth(2)).toHaveText("2");
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-split-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("button", { name: "Clear" }).click();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});

@@ -850,6 +850,37 @@ details p {
   color: var(--muted);
 }
 
+.file-queue {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.file-queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  flex-wrap: wrap;
+}
+
+.file-queue-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-queue-info strong {
+  word-break: break-all;
+}
+
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;

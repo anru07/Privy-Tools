@@ -4,15 +4,11 @@ export const en = {
   skipToContent: "Skip to main content",
   nav: {
     ariaLabel: "Primary navigation",
-    tools: "Tools",
-    counter: "Counter",
+    tools: "All tools",
+    text: "Text",
     json: "JSON",
-    cleanup: "Cleanup",
-    compare: "Compare",
-    csv: "CSV",
-    resize: "Resize",
-    convert: "Convert",
-    metadata: "Metadata",
+    images: "Images",
+    pdf: "PDF",
   },
   theme: {
     toLight: "☀ Light mode",
@@ -239,5 +235,25 @@ export const en = {
     error: "Error",
     unavailable:
       "Metadata processing unavailable. Use a browser with Web Workers.",
+  },
+  pdfMerger: {
+    eyebrow: "PDF TOOLS",
+    title: "PDF merger",
+    subtitle:
+      "Combine multiple PDF files in order locally in your browser with size and page limits.",
+    starting: "Starting…",
+    ready: "Ready",
+    error: "Error",
+    unavailable: "PDF merging unavailable. Use a browser with Web Workers.",
+  },
+  pdfSplitter: {
+    eyebrow: "PDF TOOLS",
+    title: "PDF splitter",
+    subtitle:
+      "Extract selected page ranges (like 1-3, 5) from a PDF locally with zero uploads.",
+    starting: "Starting…",
+    ready: "Ready",
+    error: "Error",
+    unavailable: "PDF splitting unavailable. Use a browser with Web Workers.",
   },
 } as const;

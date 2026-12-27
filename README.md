@@ -38,6 +38,16 @@ uploads, or tracking.
   losslessly removes EXIF, GPS, XMP, IPTC, comment, and PNG text metadata
   without re-encoding pixels using
   [`@privy-tools/metadata`](packages/metadata/README.md).
+- **[PDF merger](/pdf-merger/)** — combines multiple unencrypted PDF files in
+  order with reordering and page/size bounds using
+  [`@privy-tools/pdf`](packages/pdf/README.md) (`pdf-lib`, MIT).
+- **[PDF splitter](/pdf-splitter/)** — extracts selected page ranges (such as
+  `1-3, 5`) from a PDF locally with encrypted/corrupt file errors using
+  [`@privy-tools/pdf`](packages/pdf/README.md) (`pdf-lib`, MIT).
+
+![PDF merger combining multiple documents locally](docs/pdf-merger.png)
+
+![PDF splitter extracting selected page ranges locally](docs/pdf-splitter.png)
 
 ![Metadata inspector detecting GPS pointer and JPEG comment](docs/metadata.png)
 

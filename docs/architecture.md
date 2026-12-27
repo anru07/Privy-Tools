@@ -32,6 +32,12 @@ Web Workers, and zero-dependency utility libraries under `packages/`.
 - `/metadata-remover/` (`metadata-remover/index.html` →
   `src/entries/metadataRemover.tsx`) — binary metadata inspector and lossless
   stripper using `src/metadata.worker.ts` and `@privy-tools/metadata`.
+- `/pdf-merger/` (`pdf-merger/index.html` → `src/entries/pdfMerger.tsx`) —
+  multi-file PDF merger using `src/pdf.worker.ts`, `@privy-tools/pdf`, and
+  `pdf-lib` (strictly lazy-loaded only on PDF routes).
+- `/pdf-splitter/` (`pdf-splitter/index.html` → `src/entries/pdfSplitter.tsx`)
+  — page-range extractor using `src/pdf.worker.ts`, `@privy-tools/pdf`, and
+  `pdf-lib`.
 
 Each route compiles to a static HTML file in `dist/` with its own title,
 description, and Open Graph metadata, requiring zero server-side rewrite rules
@@ -72,6 +78,9 @@ URLs and revoke them cleanly.
   filename helpers.
 - `@privy-tools/metadata` (`packages/metadata/`) — zero-dependency binary
   metadata inspector and lossless stripper for JPEG, PNG, and WebP containers.
+- `@privy-tools/pdf` (`packages/pdf/`) — typed PDF inspection, page-range
+  parsing, merge, and split wrapper built on `pdf-lib` (MIT) with strict
+  file/page bounds and clear encrypted/corrupt errors.
 
 ## CSP note for local previews
 

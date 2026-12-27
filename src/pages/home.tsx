@@ -198,7 +198,7 @@ export function HomePage() {
               <span className="lib-tag">{lib.name}</span>
               <p>{lib.summary}</p>
               <div className="tool-card-footer">
-                <span className="muted-text">MIT · 0 runtime deps</span>
+                <span className="muted-text">{lib.meta}</span>
                 <a className="btn" href={lib.toolHref}>
                   {lib.toolLabel}
                 </a>
