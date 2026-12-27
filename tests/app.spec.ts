@@ -363,3 +363,98 @@ test("csv converter handles quoted fields, formula warnings, json-to-csv neutral
   ).toBe(0);
   expect(requests).toEqual([]);
 });
+
+// Tiny valid 1x1 transparent PNG (67 bytes) for real browser decode/resize/convert testing.
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+test("image resizer and format converter process real PNG offline with transparency warnings and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  const cspViolations: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  page.on("console", (msg) => {
+    if (
+      msg.type() === "error" &&
+      msg.text().toLowerCase().includes("content security policy")
+    ) {
+      cspViolations.push(msg.text());
+    }
+  });
+
+  // 1) Image Resizer
+  const rRes = await page.goto("/image-resizer/", { waitUntil: "networkidle" });
+  expect(rRes?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  requests.length = 0;
+
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "pixel.png",
+    mimeType: "image/png",
+    buffer: TINY_PNG,
+  });
+  await expect(page.getByText("Image loaded locally")).toBeVisible();
+  await page.getByLabel("Allow upscale").check();
+  await page.getByLabel("Width (px)").fill("16");
+  await page.getByRole("button", { name: "Resize image" }).click();
+  await expect(page.getByText("Resized image ready")).toBeVisible();
+  await expect(page.locator("dd").nth(3)).toHaveText("16×16");
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `resizer-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+
+  // Reject invalid SVG file safely
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "bad.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("<svg></svg>"),
+  });
+  await expect(page.getByRole("alert")).toContainText("PNG, JPEG, and WebP");
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+
+  // 2) Image Format Converter (offline PNG -> JPEG with transparency warning)
+  await page.goto("/image-converter/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "pixel.png",
+    mimeType: "image/png",
+    buffer: TINY_PNG,
+  });
+  await expect(page.getByText("Image loaded locally")).toBeVisible();
+  await page.getByLabel("Target format").selectOption("image/jpeg");
+  await page.getByRole("button", { name: "Convert image" }).click();
+  await expect(page.getByText("Converted image ready")).toBeVisible();
+  await expect(page.getByText(/does not support transparency/)).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `converter-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("button", { name: "Clear" }).click();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+  expect(cspViolations).toEqual([]);
+});

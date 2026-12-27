@@ -27,6 +27,17 @@ uploads, or tracking.
   formula-injection warnings, and optional export neutralization using
   [`@privy-tools/csv`](packages/csv/README.md) and
   [`@privy-tools/json`](packages/json/README.md).
+- **[Image resizer](/image-resizer/)** — resizes PNG, JPEG, and WebP images
+  locally with magic-byte checks, aspect-ratio lock, orientation handling, and
+  pixel bounds using [`@privy-tools/image`](packages/image/README.md).
+- **[Image format converter](/image-converter/)** — converts PNG, JPEG, and
+  WebP images locally with quality controls and automatic transparency warnings
+  when exporting to JPEG using
+  [`@privy-tools/image`](packages/image/README.md).
+
+![Image resizer with aspect-ratio lock and local preview](docs/resizer.png)
+
+![Image format converter warning about transparency when converting to JPEG](docs/converter.png)
 
 ![CSV converter showing RFC 4180 parsing and formula-injection warning](docs/csv.png)
 

@@ -764,6 +764,70 @@ details p {
   }
 }
 
+.drop-placeholder {
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-4);
+  margin-top: var(--space-4);
+  text-align: center;
+  background: var(--surface-subtle);
+}
+
+.drop-placeholder p {
+  margin: 0 0 var(--space-2);
+}
+
+.num-input {
+  width: 96px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.preview-box {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.preview-box figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.preview-box img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 6px;
+  align-self: center;
+  background-image: linear-gradient(45deg, #d8dfd9 25%, transparent 25%),
+    linear-gradient(-45deg, #d8dfd9 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d8dfd9 75%),
+    linear-gradient(-45deg, transparent 75%, #d8dfd9 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;

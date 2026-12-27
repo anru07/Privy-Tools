@@ -10,7 +10,9 @@ interface LayoutProps {
     | "json-formatter"
     | "text-cleanup"
     | "text-compare"
-    | "csv-converter";
+    | "csv-converter"
+    | "image-resizer"
+    | "image-converter";
   children: ReactNode;
 }
 
@@ -81,6 +83,20 @@ export function Layout({ current, children }: LayoutProps) {
               aria-current={current === "csv-converter" ? "page" : undefined}
             >
               {en.nav.csv}
+            </a>
+            <a
+              className="nav-link"
+              href="/image-resizer/"
+              aria-current={current === "image-resizer" ? "page" : undefined}
+            >
+              {en.nav.resize}
+            </a>
+            <a
+              className="nav-link"
+              href="/image-converter/"
+              aria-current={current === "image-converter" ? "page" : undefined}
+            >
+              {en.nav.convert}
             </a>
           </nav>
           <button type="button" onClick={() => setDark((prev) => !prev)}>

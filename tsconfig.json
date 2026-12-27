@@ -14,6 +14,7 @@
     "packages/text/src",
     "packages/json/src",
     "packages/csv/src",
+    "packages/image/src",
     "tests",
     "*.config.ts"
   ]

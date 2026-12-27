@@ -111,19 +111,23 @@ export const TOOLS: ToolDefinition[] = [
     id: "image-resizer",
     name: "Image resizer",
     shortDescription:
-      "Resize images locally with aspect-ratio lock, orientation handling, and size limits.",
+      "Resize PNG, JPEG, and WebP images locally with aspect-ratio lock, orientation handling, and pixel limits.",
     category: "Image",
-    status: "planned",
-    keywords: ["image", "resize", "dimensions", "photo", "scale"],
+    status: "ready",
+    href: "/image-resizer/",
+    library: "@privy-tools/image",
+    keywords: ["image", "resize", "dimensions", "photo", "scale", "png", "jpeg", "webp"],
   },
   {
     id: "image-converter",
     name: "Image format converter",
     shortDescription:
-      "Convert between PNG, JPEG, and WebP inside your browser with transparency checks.",
+      "Convert between PNG, JPEG, and WebP locally with quality sliders and transparency warnings.",
     category: "Image",
-    status: "planned",
-    keywords: ["image", "convert", "png", "jpeg", "webp", "format"],
+    status: "ready",
+    href: "/image-converter/",
+    library: "@privy-tools/image",
+    keywords: ["image", "convert", "png", "jpeg", "webp", "format", "transparency"],
   },
   {
     id: "metadata-remover",
@@ -175,6 +179,13 @@ export const LIBRARIES = [
       "Zero-dependency RFC 4180 CSV parser, lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.",
     toolHref: "/csv-converter/",
     toolLabel: "Used in CSV Converter",
+  },
+  {
+    name: "@privy-tools/image",
+    summary:
+      "Zero-dependency magic-byte image sniffing, size/dimension guards, aspect-ratio resize math, and naming helpers.",
+    toolHref: "/image-resizer/",
+    toolLabel: "Used in Image tools",
   },
 ];
 

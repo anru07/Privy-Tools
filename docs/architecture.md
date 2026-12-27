@@ -22,6 +22,13 @@ Web Workers, and zero-dependency utility libraries under `packages/`.
 - `/csv-converter/` (`csv-converter/index.html` → `src/entries/csvConverter.tsx`)
   — RFC 4180 CSV ↔ JSON converter using `src/csv.worker.ts`,
   `@privy-tools/csv`, and `@privy-tools/json` (for lossless JSON → CSV).
+- `/image-resizer/` (`image-resizer/index.html` → `src/entries/imageResizer.tsx`)
+  — browser-native Canvas resizer using `src/lib/imageCanvas.ts` and
+  `@privy-tools/image` (magic-byte sniffing, bounds, aspect-ratio math).
+- `/image-converter/` (`image-converter/index.html` →
+  `src/entries/imageConverter.tsx`) — PNG/JPEG/WebP converter with alpha
+  sampling and JPEG transparency warnings using `src/lib/imageCanvas.ts` and
+  `@privy-tools/image`.
 
 Each route compiles to a static HTML file in `dist/` with its own title,
 description, and Open Graph metadata, requiring zero server-side rewrite rules
@@ -57,6 +64,15 @@ URLs and revoke them cleanly.
   and string escapes without `eval` or IEEE-754 rounding.
 - `@privy-tools/csv` (`packages/csv/`) — zero-dependency RFC 4180 CSV parser,
   lossless CSV ↔ JSON converter, and spreadsheet formula-injection detector.
+- `@privy-tools/image` (`packages/image/`) — zero-dependency image magic-byte
+  sniffing, file/dimension guards, aspect-ratio resize calculation, and safe
+  filename helpers.
+
+## CSP note for local previews
+
+`public/_headers` uses `img-src 'self' blob:` so raster image tools can render
+local in-memory `blob:` previews with zero external origins. Every created
+object URL is revoked on Clear, replacement, unmount, and `pagehide`.
 
 Both libraries build standalone ESM modules and TypeScript declarations with
 SemVer and remain private until publication is approved.

@@ -1,5 +1,14 @@
 # Unreleased
 
+- Add standalone zero-dependency `@privy-tools/image` library (`0.1.0`) with
+  PNG/JPEG/WebP magic-byte detection, file/dimension bounds, aspect-ratio
+  resize math, filename sanitization, byte formatting, and 5 unit tests (36/36
+  total).
+- Add `/image-resizer/` and `/image-converter/` static routes using
+  browser-native `createImageBitmap` + `<canvas>`, EXIF orientation support,
+  transparency detection/warnings, and strict `URL.revokeObjectURL` cleanup.
+- Update CSP in `public/_headers` from `img-src 'self'` to `img-src 'self' blob:`
+  for strictly local in-memory image previews.
 - Add standalone zero-dependency `@privy-tools/csv` library (`0.1.0`) with
   RFC 4180 parsing, lossless CSV ↔ JSON conversion, duplicate-header and
   ragged-row warnings, and spreadsheet formula-injection detection /

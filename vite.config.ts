@@ -24,6 +24,11 @@ export default defineConfig({
         textCleanup: resolve(import.meta.dirname, "text-cleanup/index.html"),
         textCompare: resolve(import.meta.dirname, "text-compare/index.html"),
         csvConverter: resolve(import.meta.dirname, "csv-converter/index.html"),
+        imageResizer: resolve(import.meta.dirname, "image-resizer/index.html"),
+        imageConverter: resolve(
+          import.meta.dirname,
+          "image-converter/index.html",
+        ),
       },
     },
   },

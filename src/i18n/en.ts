@@ -10,6 +10,8 @@ export const en = {
     cleanup: "Cleanup",
     compare: "Compare",
     csv: "CSV",
+    resize: "Resize",
+    convert: "Convert",
   },
   theme: {
     toLight: "☀ Light mode",
@@ -207,5 +209,23 @@ export const en = {
     statsTitle: "CSV summary",
     safetyNote:
       "Cells remain strings during CSV → JSON so leading zeros and large IDs are never lost.",
+  },
+  imageResizer: {
+    eyebrow: "IMAGE TOOLS",
+    title: "Image resizer",
+    subtitle:
+      "Resize PNG, JPEG, and WebP images locally with aspect-ratio lock, safe pixel limits, and zero uploads.",
+    ready: "Ready",
+    loading: "Loading…",
+    error: "Error",
+  },
+  imageConverter: {
+    eyebrow: "IMAGE TOOLS",
+    title: "Image format converter",
+    subtitle:
+      "Convert between PNG, JPEG, and WebP locally with quality controls and transparency warnings.",
+    ready: "Ready",
+    loading: "Loading…",
+    error: "Error",
   },
 } as const;

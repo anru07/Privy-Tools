@@ -1,0 +1,20 @@
+{
+  "name": "@privy-tools/image",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency image format detection, size/dimension validation, aspect-ratio resize calculation, and byte formatting utilities.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc --ignoreConfig --strict --target es2022 --module esnext --declaration --outDir dist src/index.ts"
+  }
+}
