@@ -26,12 +26,24 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-27)
 
-- **GitHub Actions CI**: `be179b6` (run `52159977686`) — **success** (**12/12** consecutive green runs from `d6400e3` through `be179b6`).
-- **Firebase Hosting preparation (Spark Free, `privy-tools`, `https://privy-tools.web.app`)**:
+- **GitHub Actions CI**: `578e181` (run `52160848483`) — **success** (**13/13** consecutive green runs from `d6400e3` through `578e181`).
+- **Temporary Firebase Hosting preview deploy (2026-12-27, Spark Free — `live` untouched)**:
+  - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires **`2027-01-03T19:47:49Z`** / 7 days).
+  - **Live HTTP headers verified**: `200` on all 11 routes, `Content-Security-Policy` (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security: max-age=31556926; includeSubDomains; preload`, **`X-Robots-Tag: noindex`** (not indexed by search engines!), `Cache-Control: public, max-age=0, must-revalidate` (HTML) & `public, max-age=31536000, immutable` (`/assets/**`).
+  - **Routing & SEO files verified**: `/word-counter` → `301` → `/word-counter/`, `/this-route-does-not-exist/` → `404` serving custom `404.html` with CSP + `noindex`, `/robots.txt` & `/sitemap.xml` (`11` URLs) → `200`.
+  - **Live Playwright verification (all 10 tools + 11 routes)**: desktop (`1366×900` light) & mobile (`360×800` dark) — direct URLs, page refresh, navigation, 404, empty storage, zero horizontal overflow, **zero axe violations**, `POST_LOAD_NETWORK_REQUESTS []`, `EXTERNAL_REQUESTS []`, `NON_GET_REQUESTS []`, `PAGE_ERRORS []`. (Only expected console message was the single `404` from the deliberate `/missing-path/` check.)
+  - **Live Lighthouse 12.8.2 mobile (5 key HTTPS preview routes)**:
+    - `/` : **100** Perf / **100** A11y / **100** BP / `61`* SEO | LCP `1,318 ms` | CLS `0` | TBT `22 ms`
+    - `/word-counter/` : **100** / **100** / **100** / `61`* | LCP `1,246 ms` | CLS `0` | TBT `55 ms`
+    - `/json-formatter/` : **100** / **100** / **100** / `61`* | LCP `1,293 ms` | CLS `0` | TBT `1 ms`
+    - `/image-resizer/` : **100** / **100** / **100** / `61`* | LCP `1,287 ms` | CLS `0` | TBT `0 ms`
+    - `/pdf-merger/` : **100** / **100** / **100** / `61`* | LCP `1,344 ms` | CLS `0` | TBT `0 ms`
+    - \* `SEO: 61` is expected on the **preview** channel because Firebase sends `X-Robots-Tag: noindex` to block indexing (plus `connect-src 'none'` blocks Lighthouse's in-page `robots.txt` probe).
+  - **Spark quota note**: CLI does not expose live byte-quota counters; check the Firebase Console **Usage and billing** tab directly. Built `dist/` payload is lightweight (~0.7 MB total, `pdf.worker.js` lazy-loaded strictly on PDF routes). No billing account attached.
+- **Firebase Hosting preparation (`privy-tools`, `https://privy-tools.web.app`)**:
   - Installed official Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services added to `package.json`).
-  - Added `firebase.json` (CSP, `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control`, `trailingSlash: true`), `.firebaserc`, `.gitignore` (`.firebase/`, `firebase-debug*.log`), custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, and manual-only `.github/workflows/firebase-hosting.yml` (`workflow_dispatch`, typed `DEPLOY` gate).
-  - **Local emulator verified**: `200` + security headers + `must-revalidate` + canonical tags on all 11 routes, `301` `/word-counter` → `/word-counter/`, custom `404` + CSP, immutable `/assets/**` cache, `200` on `/robots.txt` & `/sitemap.xml`.
-  - **Remote project access verified (2026-12-27)**: CLI authenticated (Gemini in Firebase & CLI telemetry declined). Confirmed single isolated project `Privy Tools` (`privy-tools`, project number `713786779658`) and default Hosting site `privy-tools` → `https://privy-tools.web.app` (no App ID attached, no deployment performed).
+  - `firebase.json`, `.firebaserc`, `.gitignore`, custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, manual-only `.github/workflows/firebase-hosting.yml`.
+  - Remote project access verified (`privy-tools`, project number `713786779658`, single isolated project, `live` channel untouched).
 - **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (CI baseline: Node 24 LTS; local desktop verified on Node 26.15.1 / npm 11.21.3).
 - **`npm audit`**: **0 vulnerabilities** (148 packages). Note: `pdf-lib` `1.17.1` was last published on `2022-05-12`; monitor advisories via Dependabot and `npm audit`.
 - **`npm run lint` / `npm run check`**: **PASS** (strict TS, ESLint across `src`, all 6 packages, `tests`).
