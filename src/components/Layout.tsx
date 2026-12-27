@@ -12,7 +12,8 @@ interface LayoutProps {
     | "text-compare"
     | "csv-converter"
     | "image-resizer"
-    | "image-converter";
+    | "image-converter"
+    | "metadata-remover";
   children: ReactNode;
 }
 
@@ -97,6 +98,13 @@ export function Layout({ current, children }: LayoutProps) {
               aria-current={current === "image-converter" ? "page" : undefined}
             >
               {en.nav.convert}
+            </a>
+            <a
+              className="nav-link"
+              href="/metadata-remover/"
+              aria-current={current === "metadata-remover" ? "page" : undefined}
+            >
+              {en.nav.metadata}
             </a>
           </nav>
           <button type="button" onClick={() => setDark((prev) => !prev)}>

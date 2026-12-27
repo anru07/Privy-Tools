@@ -1,5 +1,12 @@
 # Unreleased
 
+- Add standalone zero-dependency `@privy-tools/metadata` library (`0.1.0`) with
+  binary JPEG/PNG/WebP metadata inspection (including Exif GPS pointer
+  detection), lossless stripping with optional ICC profile preservation,
+  WebP `RIFF`/`VP8X` updates, and 4 unit tests (40/40 total).
+- Add `/metadata-remover/` static route, Web Worker, UI, Playwright e2e + axe
+  tests (18/18 total, fixed heading-order & size column wrap), and screenshot
+  (`docs/metadata.png`).
 - Add standalone zero-dependency `@privy-tools/image` library (`0.1.0`) with
   PNG/JPEG/WebP magic-byte detection, file/dimension bounds, aspect-ratio
   resize math, filename sanitization, byte formatting, and 5 unit tests (36/36

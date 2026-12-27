@@ -29,6 +29,10 @@ export default defineConfig({
           import.meta.dirname,
           "image-converter/index.html",
         ),
+        metadataRemover: resolve(
+          import.meta.dirname,
+          "metadata-remover/index.html",
+        ),
       },
     },
   },

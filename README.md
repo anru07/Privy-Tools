@@ -34,6 +34,12 @@ uploads, or tracking.
   WebP images locally with quality controls and automatic transparency warnings
   when exporting to JPEG using
   [`@privy-tools/image`](packages/image/README.md).
+- **[Metadata inspector & remover](/metadata-remover/)** — inspects and
+  losslessly removes EXIF, GPS, XMP, IPTC, comment, and PNG text metadata
+  without re-encoding pixels using
+  [`@privy-tools/metadata`](packages/metadata/README.md).
+
+![Metadata inspector detecting GPS pointer and JPEG comment](docs/metadata.png)
 
 ![Image resizer with aspect-ratio lock and local preview](docs/resizer.png)
 

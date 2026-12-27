@@ -29,6 +29,9 @@ Web Workers, and zero-dependency utility libraries under `packages/`.
   `src/entries/imageConverter.tsx`) — PNG/JPEG/WebP converter with alpha
   sampling and JPEG transparency warnings using `src/lib/imageCanvas.ts` and
   `@privy-tools/image`.
+- `/metadata-remover/` (`metadata-remover/index.html` →
+  `src/entries/metadataRemover.tsx`) — binary metadata inspector and lossless
+  stripper using `src/metadata.worker.ts` and `@privy-tools/metadata`.
 
 Each route compiles to a static HTML file in `dist/` with its own title,
 description, and Open Graph metadata, requiring zero server-side rewrite rules
@@ -67,6 +70,8 @@ URLs and revoke them cleanly.
 - `@privy-tools/image` (`packages/image/`) — zero-dependency image magic-byte
   sniffing, file/dimension guards, aspect-ratio resize calculation, and safe
   filename helpers.
+- `@privy-tools/metadata` (`packages/metadata/`) — zero-dependency binary
+  metadata inspector and lossless stripper for JPEG, PNG, and WebP containers.
 
 ## CSP note for local previews
 

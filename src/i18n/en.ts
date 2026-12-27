@@ -12,6 +12,7 @@ export const en = {
     csv: "CSV",
     resize: "Resize",
     convert: "Convert",
+    metadata: "Metadata",
   },
   theme: {
     toLight: "☀ Light mode",
@@ -227,5 +228,16 @@ export const en = {
     ready: "Ready",
     loading: "Loading…",
     error: "Error",
+  },
+  metadata: {
+    eyebrow: "PRIVACY & IMAGE TOOLS",
+    title: "Metadata inspector & remover",
+    subtitle:
+      "Inspect and losslessly remove EXIF, GPS, XMP, IPTC, comment, and PNG text metadata without re-encoding pixels.",
+    starting: "Starting…",
+    ready: "Ready",
+    error: "Error",
+    unavailable:
+      "Metadata processing unavailable. Use a browser with Web Workers.",
   },
 } as const;

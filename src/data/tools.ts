@@ -133,10 +133,12 @@ export const TOOLS: ToolDefinition[] = [
     id: "metadata-remover",
     name: "Metadata inspector & remover",
     shortDescription:
-      "Inspect and strip EXIF and file metadata locally before sharing images or documents.",
+      "Inspect and losslessly strip EXIF, GPS, XMP, IPTC, comments, and PNG text chunks locally inside a Web Worker.",
     category: "Image",
-    status: "planned",
-    keywords: ["metadata", "exif", "strip", "privacy", "remove", "image"],
+    status: "ready",
+    href: "/metadata-remover/",
+    library: "@privy-tools/metadata",
+    keywords: ["metadata", "exif", "gps", "xmp", "strip", "privacy", "remove", "image"],
   },
   {
     id: "pdf-merger",
@@ -186,6 +188,13 @@ export const LIBRARIES = [
       "Zero-dependency magic-byte image sniffing, size/dimension guards, aspect-ratio resize math, and naming helpers.",
     toolHref: "/image-resizer/",
     toolLabel: "Used in Image tools",
+  },
+  {
+    name: "@privy-tools/metadata",
+    summary:
+      "Zero-dependency binary metadata inspector and lossless stripper for JPEG, PNG, and WebP containers.",
+    toolHref: "/metadata-remover/",
+    toolLabel: "Used in Metadata Remover",
   },
 ];
 

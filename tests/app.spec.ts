@@ -458,3 +458,67 @@ test("image resizer and format converter process real PNG offline with transpare
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
   expect(cspViolations).toEqual([]);
 });
+
+function buildJpegWithGps(): Buffer {
+  const soi = [0xff, 0xd8];
+  const exif = [
+    0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
+    0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x01, 0x00,
+    0x25, 0x88, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+  ];
+  const app1Len = exif.length + 2;
+  const app1 = [0xff, 0xe1, (app1Len >> 8) & 0xff, app1Len & 0xff, ...exif];
+  const comment = Array.from(Buffer.from("private test note"));
+  const comLen = comment.length + 2;
+  const com = [0xff, 0xfe, (comLen >> 8) & 0xff, comLen & 0xff, ...comment];
+  const sos = [0xff, 0xda, 0x00, 0x03, 0x00, 0xaa, 0xbb, 0xff, 0xd9];
+  return Buffer.from([...soi, ...app1, ...com, ...sos]);
+}
+
+test("metadata remover detects GPS/comments, strips losslessly offline and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  const response = await page.goto("/metadata-remover/", {
+    waitUntil: "networkidle",
+  });
+  expect(response?.headers()["content-security-policy"]).toContain(
+    "connect-src 'none'",
+  );
+  requests.length = 0;
+
+  await context.setOffline(true);
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "sample.jpg",
+    mimeType: "image/jpeg",
+    buffer: buildJpegWithGps(),
+  });
+  await expect(page.getByText("Metadata inspected")).toBeVisible();
+  await expect(page.getByText(/GPS location tag detected/)).toBeVisible();
+  await expect(page.getByText("private test note")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `metadata-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  await page.getByRole("button", { name: "Remove metadata" }).click();
+  await expect(page.getByText("Metadata removed losslessly")).toBeVisible();
+  await expect(page.getByText(/Remaining chunks after re-check: 0/)).toBeVisible();
+  await page.getByRole("button", { name: "Clear" }).click();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});
