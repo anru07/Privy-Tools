@@ -1,16 +1,16 @@
 # Privy Tools
 
 Free, privacy-first browser utilities built on small, reusable MIT-licensed
-TypeScript libraries. Every core tool processes input locally inside your tab
-with a strict `connect-src 'none'` Content-Security-Policy — no accounts,
-uploads, or tracking. The self-hosted OCR route (`/image-to-text/`) narrows its
-route-scoped CSP to `'wasm-unsafe-eval'` and `connect-src 'self'` only so it
-can load local WebAssembly language assets on user request with zero third-party
-CDN calls.
+TypeScript libraries. All 26 tools process your files locally inside your tab
+with zero uploads, accounts, or tracking. The 25 core tool and directory routes
+enforce a strict `connect-src 'none'` Content-Security-Policy; the self-hosted
+OCR route (`/image-to-text/`) uses a route-scoped `connect-src 'self'` and
+`'wasm-unsafe-eval'` policy strictly to load local same-origin WebAssembly
+language assets on user request with zero third-party CDN calls.
 
 ![Privy Tools compact homepage with search, categories, and 6 featured tools](docs/home.png)
 
-## Browse by Category & Libraries
+## Browse by Category, Libraries & Info
 
 - **`/tools/`** — searchable and filterable directory of all 26 verified tools
 - **`/tools/pdf/`** — PDF Tools (13 tools)
@@ -20,6 +20,7 @@ CDN calls.
 - **`/tools/developer/`** — Developer Tools (4 tools)
 - **`/tools/privacy/`** — Privacy Tools (2 tools)
 - **`/libraries/`** — showcase of all 7 standalone MIT TypeScript libraries
+- **`/about/`** & **`/privacy/`** — project mission, CSP tiers, and verification steps
 
 ![All Privy Tools searchable directory](docs/tools.png)
 

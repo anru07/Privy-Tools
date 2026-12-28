@@ -63,6 +63,8 @@ const routes = [
   "/pdf-to-word/",
   "/word-to-pdf/",
   "/excel-to-pdf/",
+  "/about/",
+  "/privacy/",
 ];
 
 const urls = routes

@@ -16,7 +16,7 @@ export const en = {
   },
   footer: {
     privacyNote:
-      "Core tools run locally in your browser with a strict Content-Security-Policy (connect-src 'none'). No accounts, uploads, or tracking.",
+      "All 26 tools process your files locally in your browser with zero uploads. 25 core routes enforce connect-src 'none'; self-hosted OCR (/image-to-text/) uses connect-src 'self' only to fetch local WASM language assets on demand.",
     license: "MIT License",
     sourceLabel: "Source on GitHub",
   },

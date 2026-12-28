@@ -7,12 +7,6 @@ import {
 } from "react";
 import { formatBytes } from "../../packages/image/src";
 import { Layout } from "../components/Layout";
-import { pdfLinesToDocx } from "../lib/officeConvert";
-import {
-  disposePdfRenderWorker,
-  extractPdfStructuredLines,
-  preloadPdfRenderWorker,
-} from "../lib/pdfRender";
 import { appUrl } from "../lib/paths";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -54,13 +48,12 @@ export function PdfToWordPage() {
   }
 
   useEffect(() => {
-    preloadPdfRenderWorker();
     const onPageHide = () => clearAll();
     window.addEventListener("pagehide", onPageHide);
     return () => {
       window.removeEventListener("pagehide", onPageHide);
       if (downloadRef.current) URL.revokeObjectURL(downloadRef.current);
-      disposePdfRenderWorker();
+      void import("../lib/pdfRender").then((m) => m.disposePdfRenderWorker());
     };
   }, []);
 
@@ -77,8 +70,14 @@ export function PdfToWordPage() {
       return;
     }
     setBusy(true);
-    setStatus("Reconstructing editable DOCX locally…");
+    setStatus("Loading local PDF & DOCX engine…");
     try {
+      const [{ extractPdfStructuredLines }, { pdfLinesToDocx }] =
+        await Promise.all([
+          import("../lib/pdfRender"),
+          import("../lib/officeConvert"),
+        ]);
+      setStatus("Reconstructing editable DOCX locally…");
       const bytes = new Uint8Array(await file.arrayBuffer());
       const extracted = await extractPdfStructuredLines(bytes);
       const docxRes = await pdfLinesToDocx(extracted.lines, {

@@ -1,4 +1,3 @@
-import readXlsxFile from "read-excel-file/browser";
 import {
   type ChangeEvent,
   type DragEvent,
@@ -8,7 +7,8 @@ import {
 } from "react";
 import { formatBytes } from "../../packages/image/src";
 import { Layout } from "../components/Layout";
-import { rowsToPdf } from "../lib/officeConvert";
+import type { UnicodeDetection } from "../lib/officeConvert";
+import { inspectZipSafety } from "../lib/zipGuard";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
@@ -24,6 +24,10 @@ export function ExcelToPdfPage() {
   const [sheets, setSheets] = useState<string[]>([]);
   const [selectedSheet, setSelectedSheet] = useState("");
   const [rows, setRows] = useState<string[][]>([]);
+  const [unicodeInfo, setUnicodeInfo] = useState<UnicodeDetection>({
+    nonWinAnsiCount: 0,
+    scripts: [],
+  });
 
   const [paperSize, setPaperSize] = useState<"a4" | "letter">("a4");
   const [orientation, setOrientation] = useState<"landscape" | "portrait">("landscape");
@@ -32,7 +36,7 @@ export function ExcelToPdfPage() {
   const [headerRow, setHeaderRow] = useState(true);
 
   const [pageCount, setPageCount] = useState(0);
-  const [replacedChars, setReplacedChars] = useState(0);
+  const [exportMode, setExportMode] = useState<"vector" | "shaped-image" | "">("");
   const [outputSize, setOutputSize] = useState<number>();
   const [downloadUrl, setDownloadUrl] = useState<string>();
   const [status, setStatus] = useState("Ready — .xlsx files stay on your device");
@@ -48,7 +52,7 @@ export function ExcelToPdfPage() {
     setDownloadUrl(undefined);
     setOutputSize(undefined);
     setPageCount(0);
-    setReplacedChars(0);
+    setExportMode("");
   }
 
   function clearAll() {
@@ -58,6 +62,7 @@ export function ExcelToPdfPage() {
     setSheets([]);
     setSelectedSheet("");
     setRows([]);
+    setUnicodeInfo({ nonWinAnsiCount: 0, scripts: [] });
     setError("");
     setBusy(false);
     setStatus("Ready — .xlsx files stay on your device");
@@ -87,6 +92,16 @@ export function ExcelToPdfPage() {
     setBusy(true);
     setStatus("Reading workbook locally…");
     try {
+      const zipCheck = inspectZipSafety(new Uint8Array(await next.arrayBuffer()));
+      if (!zipCheck.ok) {
+        setError(zipCheck.reason ?? "Unsafe or invalid .xlsx archive.");
+        setStatus("Blocked unsafe archive");
+        return;
+      }
+      const [{ default: readXlsxFile }, { detectRowsUnicode }] = await Promise.all([
+        import("read-excel-file/browser"),
+        import("../lib/officeConvert"),
+      ]);
       const parsed = await readXlsxFile(next);
       if (parsed.length === 0) {
         setError("No sheets found in this workbook.");
@@ -98,12 +113,19 @@ export function ExcelToPdfPage() {
         names.push(s.sheet);
         map[s.sheet] = s.data.map((r) => r.map(cellToString));
       }
+      const firstRows = map[names[0]];
+      const uni = detectRowsUnicode(firstRows, names[0]);
       setFile(next);
       setWorkbookData(map);
       setSheets(names);
       setSelectedSheet(names[0]);
-      setRows(map[names[0]]);
-      setStatus(`Loaded ${map[names[0]].length} row(s) from "${names[0]}"`);
+      setRows(firstRows);
+      setUnicodeInfo(uni);
+      setStatus(
+        uni.nonWinAnsiCount > 0
+          ? `Loaded ${firstRows.length} row(s) — Unicode scripts detected (${uni.scripts.join(", ") || "non-Latin"})`
+          : `Loaded ${firstRows.length} row(s) from "${names[0]}"`,
+      );
     } catch {
       setError("Could not read this .xlsx file. Only valid Excel OOXML workbooks are supported.");
       setStatus("Could not load workbook");
@@ -117,6 +139,9 @@ export function ExcelToPdfPage() {
     clearOutput();
     const nextRows = workbookData[name] ?? [];
     setRows(nextRows);
+    void import("../lib/officeConvert").then(({ detectRowsUnicode }) => {
+      setUnicodeInfo(detectRowsUnicode(nextRows, name));
+    });
     setStatus(`Loaded ${nextRows.length} row(s) from "${name}"`);
   }
 
@@ -124,16 +149,33 @@ export function ExcelToPdfPage() {
     if (rows.length === 0) return;
     setBusy(true);
     setError("");
-    setStatus("Building table PDF…");
+    const useShapedUnicode = unicodeInfo.nonWinAnsiCount > 0;
+    setStatus(
+      useShapedUnicode
+        ? "Rendering shaped Unicode table PDF locally…"
+        : "Building table PDF…",
+    );
     try {
-      const res = await rowsToPdf(rows, {
-        paperSize,
-        orientation,
-        margin,
-        fontSize,
-        headerRow,
-        title: selectedSheet || undefined,
-      });
+      const { rowsToPdf, rowsToShapedPdf } = await import(
+        "../lib/officeConvert"
+      );
+      const res = useShapedUnicode
+        ? await rowsToShapedPdf(rows, {
+            paperSize,
+            orientation,
+            margin,
+            fontSize,
+            headerRow,
+            title: selectedSheet || undefined,
+          })
+        : await rowsToPdf(rows, {
+            paperSize,
+            orientation,
+            margin,
+            fontSize,
+            headerRow,
+            title: selectedSheet || undefined,
+          });
       const copy = new Uint8Array(res.bytes.byteLength);
       copy.set(res.bytes);
       const blob = new Blob([copy], { type: "application/pdf" });
@@ -143,8 +185,12 @@ export function ExcelToPdfPage() {
       setDownloadUrl(url);
       setPageCount(res.pageCount);
       setOutputSize(blob.size);
-      setReplacedChars(res.replacedChars);
-      setStatus("PDF ready");
+      setExportMode(useShapedUnicode ? "shaped-image" : "vector");
+      setStatus(
+        useShapedUnicode
+          ? "Shaped Unicode PDF ready (image-based — zero ? replacements)"
+          : "Vector PDF ready",
+      );
     } catch {
       setError("Failed to generate PDF from this spreadsheet.");
       setStatus("Export failed");
@@ -152,6 +198,12 @@ export function ExcelToPdfPage() {
       setBusy(false);
     }
   }
+
+  const hasUnicode = unicodeInfo.nonWinAnsiCount > 0;
+  const scriptLabel =
+    unicodeInfo.scripts.length > 0
+      ? unicodeInfo.scripts.join(", ")
+      : "non-Latin Unicode";
 
   return (
     <Layout current="excel-to-pdf" toolId="excel-to-pdf">
@@ -297,10 +349,24 @@ export function ExcelToPdfPage() {
             </div>
           )}
 
-          {replacedChars > 0 && (
+          {hasUnicode && (
             <div className="callout callout-warn" role="status">
-              {replacedChars} character(s) outside standard Helvetica Latin-1
-              encoding were substituted with <code>?</code>.
+              <strong>Unicode script detected ({scriptLabel}):</strong>{" "}
+              {unicodeInfo.nonWinAnsiCount} character(s) require complex-script
+              shaping beyond standard Helvetica Latin-1. Nothing is replaced
+              with <code>?</code>:
+              <ul>
+                <li>
+                  <strong>Selectable Unicode PDF (recommended):</strong> click{" "}
+                  <em>Print / Save as PDF</em> below to use your browser&apos;s
+                  native shaping engine.
+                </li>
+                <li>
+                  <strong>Instant .pdf download:</strong> click{" "}
+                  <em>Download shaped PDF (image-based)</em> for accurately
+                  shaped 2× DPI pages (non-selectable text).
+                </li>
+              </ul>
             </div>
           )}
 
@@ -316,23 +382,43 @@ export function ExcelToPdfPage() {
               </p>
             </div>
           ) : (
-            <div className="diff-view mt-4" tabIndex={0} aria-label="Sheet table preview">
-              <table className="diff-table">
-                <tbody>
-                  {rows.slice(0, 50).map((r, ri) => (
-                    <tr key={ri} className="diff-row">
-                      {r.map((c, ci) =>
-                        headerRow && ri === 0 ? (
-                          <th key={ci}>{c}</th>
-                        ) : (
-                          <td key={ci}>{c}</td>
-                        ),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <div className="diff-view mt-4 no-print" tabIndex={0} aria-label="Sheet table preview">
+                <table className="diff-table">
+                  <tbody>
+                    {rows.slice(0, 50).map((r, ri) => (
+                      <tr key={ri} className="diff-row">
+                        {r.map((c, ci) =>
+                          headerRow && ri === 0 ? (
+                            <th key={ci}>{c}</th>
+                          ) : (
+                            <td key={ci}>{c}</td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="print-only" aria-hidden="true">
+                {selectedSheet && <h2>{selectedSheet}</h2>}
+                <table>
+                  <tbody>
+                    {rows.slice(0, 1000).map((r, ri) => (
+                      <tr key={ri}>
+                        {r.map((c, ci) =>
+                          headerRow && ri === 0 ? (
+                            <th key={ci}>{c}</th>
+                          ) : (
+                            <td key={ci}>{c}</td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           <div className="toolbar mt-4">
@@ -342,8 +428,21 @@ export function ExcelToPdfPage() {
               disabled={busy || rows.length === 0}
               onClick={() => void exportPdf()}
             >
-              {busy ? "Exporting…" : "Convert to PDF"}
+              {busy
+                ? "Exporting…"
+                : hasUnicode
+                  ? "Download shaped PDF (image-based)"
+                  : "Convert to PDF"}
             </button>
+            {rows.length > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => window.print()}
+              >
+                Print / Save as PDF (selectable Unicode)
+              </button>
+            )}
             <button type="button" disabled={!file && !error} onClick={clearAll}>
               Clear
             </button>
@@ -360,6 +459,18 @@ export function ExcelToPdfPage() {
             <div>
               <dt>Rows</dt>
               <dd>{rows.length || "—"}</dd>
+            </div>
+            <div>
+              <dt>Mode</dt>
+              <dd>
+                {exportMode === "shaped-image"
+                  ? "Shaped Unicode (img)"
+                  : exportMode === "vector"
+                    ? "Vector"
+                    : hasUnicode
+                      ? "Unicode"
+                      : "—"}
+              </dd>
             </div>
             <div>
               <dt>PDF pages</dt>

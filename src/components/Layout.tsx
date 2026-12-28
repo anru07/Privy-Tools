@@ -17,6 +17,8 @@ export type LayoutCurrent =
   | "home"
   | "tools"
   | "libraries"
+  | "about"
+  | "privacy"
   | "word-counter"
   | "json-formatter"
   | "text-cleanup"
@@ -256,12 +258,8 @@ export function Layout({ current, toolId, children }: LayoutProps) {
         <div className="footer-links">
           <a href={appUrl("/tools/")}>All tools</a>
           <a href={appUrl("/libraries/")}>Libraries</a>
-          <a
-            href="https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/PRIVACY.md"
-            rel="noopener noreferrer"
-          >
-            Privacy
-          </a>
+          <a href={appUrl("/about/")}>About</a>
+          <a href={appUrl("/privacy/")}>Privacy</a>
           <a
             href="https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/CONTRIBUTING.md"
             rel="noopener noreferrer"

@@ -117,6 +117,8 @@ export default defineConfig({
         pdfToWord: resolve(import.meta.dirname, "pdf-to-word/index.html"),
         wordToPdf: resolve(import.meta.dirname, "word-to-pdf/index.html"),
         excelToPdf: resolve(import.meta.dirname, "excel-to-pdf/index.html"),
+        about: resolve(import.meta.dirname, "about/index.html"),
+        privacy: resolve(import.meta.dirname, "privacy/index.html"),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

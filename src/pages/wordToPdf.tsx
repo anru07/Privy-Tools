@@ -1,4 +1,3 @@
-import mammoth from "mammoth";
 import {
   type ChangeEvent,
   type DragEvent,
@@ -8,20 +7,21 @@ import {
 } from "react";
 import { formatBytes } from "../../packages/image/src";
 import { Layout } from "../components/Layout";
-import {
-  docxBlocksToPdf,
-  parseSafeDocxBlocks,
-  type DocBlock,
-} from "../lib/officeConvert";
+import type { DocBlock, UnicodeDetection } from "../lib/officeConvert";
+import { inspectZipSafety } from "../lib/zipGuard";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export function WordToPdfPage() {
   const [fileName, setFileName] = useState("");
   const [blocks, setBlocks] = useState<DocBlock[]>([]);
+  const [unicodeInfo, setUnicodeInfo] = useState<UnicodeDetection>({
+    nonWinAnsiCount: 0,
+    scripts: [],
+  });
   const [paperSize, setPaperSize] = useState<"a4" | "letter">("a4");
   const [margin, setMargin] = useState(44);
-  const [replacedChars, setReplacedChars] = useState(0);
+  const [exportMode, setExportMode] = useState<"vector" | "shaped-image" | "">("");
   const [pageCount, setPageCount] = useState(0);
   const [outputSize, setOutputSize] = useState<number>();
   const [downloadUrl, setDownloadUrl] = useState<string>();
@@ -38,13 +38,14 @@ export function WordToPdfPage() {
     setDownloadUrl(undefined);
     setOutputSize(undefined);
     setPageCount(0);
-    setReplacedChars(0);
+    setExportMode("");
   }
 
   function clearAll() {
     clearOutput();
     setFileName("");
     setBlocks([]);
+    setUnicodeInfo({ nonWinAnsiCount: 0, scripts: [] });
     setError("");
     setBusy(false);
     setStatus("Ready — .docx files stay on your device");
@@ -75,11 +76,28 @@ export function WordToPdfPage() {
     setStatus("Reading .docx locally…");
     try {
       const arrayBuffer = await file.arrayBuffer();
+      const zipCheck = inspectZipSafety(new Uint8Array(arrayBuffer));
+      if (!zipCheck.ok) {
+        setError(zipCheck.reason ?? "Unsafe or invalid .docx archive.");
+        setStatus("Blocked unsafe archive");
+        return;
+      }
+      const [{ default: mammoth }, { detectBlocksUnicode, parseSafeDocxBlocks }] =
+        await Promise.all([
+          import("mammoth"),
+          import("../lib/officeConvert"),
+        ]);
       const res = await mammoth.convertToHtml({ arrayBuffer });
       const parsed = parseSafeDocxBlocks(res.value);
+      const uni = detectBlocksUnicode(parsed);
       setFileName(file.name);
       setBlocks(parsed);
-      setStatus(`Loaded ${parsed.length} content block(s) — preview ready`);
+      setUnicodeInfo(uni);
+      setStatus(
+        uni.nonWinAnsiCount > 0
+          ? `Loaded ${parsed.length} block(s) — Unicode scripts detected (${uni.scripts.join(", ") || "non-Latin"})`
+          : `Loaded ${parsed.length} content block(s) — preview ready`,
+      );
     } catch {
       setError("Could not read this .docx file. Only valid OOXML Word files are supported.");
       setStatus("Could not load .docx");
@@ -92,9 +110,19 @@ export function WordToPdfPage() {
     if (blocks.length === 0) return;
     setBusy(true);
     setError("");
-    setStatus("Generating vector PDF…");
+    const useShapedUnicode = unicodeInfo.nonWinAnsiCount > 0;
+    setStatus(
+      useShapedUnicode
+        ? "Rendering shaped Unicode PDF locally…"
+        : "Generating vector PDF…",
+    );
     try {
-      const res = await docxBlocksToPdf(blocks, { paperSize, margin });
+      const { docxBlocksToPdf, docxBlocksToShapedPdf } = await import(
+        "../lib/officeConvert"
+      );
+      const res = useShapedUnicode
+        ? await docxBlocksToShapedPdf(blocks, { paperSize, margin })
+        : await docxBlocksToPdf(blocks, { paperSize, margin });
       const copy = new Uint8Array(res.bytes.byteLength);
       copy.set(res.bytes);
       const blob = new Blob([copy], { type: "application/pdf" });
@@ -104,8 +132,12 @@ export function WordToPdfPage() {
       setDownloadUrl(url);
       setPageCount(res.pageCount);
       setOutputSize(blob.size);
-      setReplacedChars(res.replacedChars);
-      setStatus("PDF ready");
+      setExportMode(useShapedUnicode ? "shaped-image" : "vector");
+      setStatus(
+        useShapedUnicode
+          ? "Shaped Unicode PDF ready (image-based — zero ? replacements)"
+          : "Vector PDF ready",
+      );
     } catch {
       setError("Failed to generate PDF from this document.");
       setStatus("Export failed");
@@ -113,6 +145,12 @@ export function WordToPdfPage() {
       setBusy(false);
     }
   }
+
+  const hasUnicode = unicodeInfo.nonWinAnsiCount > 0;
+  const scriptLabel =
+    unicodeInfo.scripts.length > 0
+      ? unicodeInfo.scripts.join(", ")
+      : "non-Latin Unicode";
 
   return (
     <Layout current="word-to-pdf" toolId="word-to-pdf">
@@ -202,11 +240,24 @@ export function WordToPdfPage() {
             </div>
           )}
 
-          {replacedChars > 0 && (
+          {hasUnicode && (
             <div className="callout callout-warn" role="status">
-              {replacedChars} character(s) outside standard Helvetica Latin-1
-              encoding were substituted with <code>?</code>. For Unicode
-              scripts, use your browser&apos;s Print-to-PDF dialog.
+              <strong>Unicode script detected ({scriptLabel}):</strong>{" "}
+              {unicodeInfo.nonWinAnsiCount} character(s) require complex-script
+              shaping beyond standard Helvetica Latin-1. Nothing is replaced
+              with <code>?</code>:
+              <ul>
+                <li>
+                  <strong>Selectable Unicode PDF (recommended):</strong> click{" "}
+                  <em>Print / Save as PDF</em> below to use your browser&apos;s
+                  native shaping engine.
+                </li>
+                <li>
+                  <strong>Instant .pdf download:</strong> click{" "}
+                  <em>Download shaped PDF (image-based)</em> for accurately
+                  shaped 2× DPI pages (non-selectable text).
+                </li>
+              </ul>
             </div>
           )}
 
@@ -222,30 +273,60 @@ export function WordToPdfPage() {
               </p>
             </div>
           ) : (
-            <div className="code-snippet mt-4" tabIndex={0} aria-label="Document preview">
-              {blocks.slice(0, 40).map((b, i) => {
-                if (b.kind === "heading") return <h3 key={i}>{b.text}</h3>;
-                if (b.kind === "listItem") return <p key={i}>• {b.text}</p>;
-                if (b.kind === "table") {
-                  return (
-                    <div key={i} className="diff-view">
-                      <table className="diff-table">
+            <>
+              <div className="code-snippet mt-4 no-print" tabIndex={0} aria-label="Document preview">
+                {blocks.slice(0, 40).map((b, i) => {
+                  if (b.kind === "heading") {
+                    return b.level <= 2 ? (
+                      <h2 key={i}>{b.text}</h2>
+                    ) : (
+                      <h3 key={i}>{b.text}</h3>
+                    );
+                  }
+                  if (b.kind === "listItem") return <p key={i}>• {b.text}</p>;
+                  if (b.kind === "table") {
+                    return (
+                      <div key={i} className="diff-view">
+                        <table className="diff-table">
+                          <tbody>
+                            {b.rows.map((r, ri) => (
+                              <tr key={ri} className="diff-row">
+                                {r.map((c, ci) => (
+                                  <td key={ci}>{c}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  }
+                  return <p key={i}>{b.text}</p>;
+                })}
+              </div>
+              <div className="print-only" aria-hidden="true">
+                {blocks.slice(0, 500).map((b, i) => {
+                  if (b.kind === "heading") return <h2 key={i}>{b.text}</h2>;
+                  if (b.kind === "listItem") return <p key={i}>• {b.text}</p>;
+                  if (b.kind === "table") {
+                    return (
+                      <table key={i}>
                         <tbody>
                           {b.rows.map((r, ri) => (
-                            <tr key={ri} className="diff-row">
-                              {r.map((c, ci) => (
-                                <td key={ci}>{c}</td>
-                              ))}
+                            <tr key={ri}>
+                              {r.map((c, ci) =>
+                                ri === 0 ? <th key={ci}>{c}</th> : <td key={ci}>{c}</td>,
+                              )}
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                    </div>
-                  );
-                }
-                return <p key={i}>{b.text}</p>;
-              })}
-            </div>
+                    );
+                  }
+                  return <p key={i}>{b.text}</p>;
+                })}
+              </div>
+            </>
           )}
 
           <div className="toolbar mt-4">
@@ -255,8 +336,21 @@ export function WordToPdfPage() {
               disabled={busy || blocks.length === 0}
               onClick={() => void exportPdf()}
             >
-              {busy ? "Exporting…" : "Convert to PDF"}
+              {busy
+                ? "Exporting…"
+                : hasUnicode
+                  ? "Download shaped PDF (image-based)"
+                  : "Convert to PDF"}
             </button>
+            {blocks.length > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => window.print()}
+              >
+                Print / Save as PDF (selectable Unicode)
+              </button>
+            )}
             <button
               type="button"
               disabled={!fileName && !error}
@@ -273,6 +367,18 @@ export function WordToPdfPage() {
             <div>
               <dt>Blocks</dt>
               <dd>{blocks.length || "—"}</dd>
+            </div>
+            <div>
+              <dt>Mode</dt>
+              <dd>
+                {exportMode === "shaped-image"
+                  ? "Shaped Unicode (img)"
+                  : exportMode === "vector"
+                    ? "Vector"
+                    : hasUnicode
+                      ? "Unicode"
+                      : "—"}
+              </dd>
             </div>
             <div>
               <dt>PDF pages</dt>

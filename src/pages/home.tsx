@@ -142,8 +142,8 @@ export function HomePage() {
           </a>
         </div>
         <ul className="trust-list">
-          <li>Strict connect-src &apos;none&apos; privacy headers</li>
-          <li>No sign-in, ads, or persistent draft storage</li>
+          <li>25 core tools enforce connect-src &apos;none&apos;; OCR fetches same-origin assets only</li>
+          <li>No sign-in, ads, uploads, or persistent draft storage</li>
           <li>Standalone MIT-licensed TypeScript libraries</li>
         </ul>
       </section>

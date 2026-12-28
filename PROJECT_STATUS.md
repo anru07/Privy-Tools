@@ -1,27 +1,28 @@
-# Verified checkpoint · 2026-12-28
+# Verified checkpoint · 2026-12-28 (Phase 3 Final Release Readiness)
 
 Baseline `main` (`67dfce1`) had only README and MIT LICENSE. Active
 development continues on `feature/local-text-tools` (previous checkpoints:
-`d6400e3` → `b41e0a4`). See [roadmap](ROADMAP.md),
+`d6400e3` → `3238077`). See [roadmap](ROADMAP.md),
 [architecture](docs/architecture.md),
-[Stage 2 feasibility & scope limits](docs/stage2-feasibility.md), and the
+[Stage 2 feasibility & scope limits](docs/stage2-feasibility.md),
+[launch & SEO guide](docs/launch-seo-guide.md), and the
 [pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Status — 26 verified tools · 7 MIT Libraries · Self-Hosted OCR & Office Tools Live
+## Phase 3 Status — Release-Ready Locally · 26 Verified Tools · 37 Static Routes · 7 MIT Libraries
 
-All 10 original tools + **all 8 Stage 1 Essential Tools** + **all 7 Stage 2
-tools** + **Photo & Signature Resizer** (**26 total**) and **7 reusable MIT
-libraries** are implemented and verified locally with honest conversion scope
-notes in [`docs/stage2-feasibility.md`](docs/stage2-feasibility.md). **No
-merge to `main`, live production deployment, updated preview deployment, npm
-publication, or public release has been triggered.**
+All **26 tools**, **7 standalone MIT libraries**, dedicated **`/about/`** &
+**`/privacy/`** pages, Unicode shaping for Word/Excel → PDF, ZIP-bomb guards,
+lazy-loaded Office bundles, cross-browser checks, 3-language OCR verification,
+SEO metadata audit, and Lighthouse 12 mobile audits are complete and verified
+locally. **No merge to `main`, live production deployment, updated Phase 3
+preview deployment, npm publication, or public release has been triggered.**
 
 ### Scalable Navigation, Homepage Featured Refresh & Pages
 
-- Compact homepage (`/`) updated to feature the 6 highest-demand verified tools: **Image resizer**, **PDF merger**, **Image to PDF**, **Image compressor**, **PDF compressor**, and **Image to text (OCR)**, plus global `/` search, 6 category cards, View All Tools CTA, opt-in saved/recent strip, and 7 library pills (`docs/home.png`).
-- Dedicated routes: `/tools/` (`docs/tools.png`), `/tools/pdf/` (13), `/tools/image/` (9), `/tools/document/` (5), `/tools/text/` (5), `/tools/developer/` (4), `/tools/privacy/` (2), `/libraries/` (`docs/libraries.png`).
+- Compact homepage (`/`) features the 6 highest-demand verified tools: **Image resizer**, **PDF merger**, **Image to PDF**, **Image compressor**, **PDF compressor**, and **Image to text (OCR)**, plus global `/` search, 6 category cards, View All Tools CTA, opt-in saved/recent strip, and 7 library pills (`docs/home.png`).
+- **37 static HTML routes** (`dist/*/index.html` + `404.html`): `/tools/`, `/tools/pdf/` (13), `/tools/image/` (9), `/tools/document/` (5), `/tools/text/` (5), `/tools/developer/` (4), `/tools/privacy/` (2), `/libraries/`, **`/about/`**, **`/privacy/`**, and all 26 tool routes.
 - Desktop mega menu (Escape/click-outside), mobile drawer menu, breadcrumbs, related tools, and opt-in `localStorage` preferences for tool IDs only (`src/lib/preferences.ts` — writes zero keys by default).
-- Updated `public/sitemap.xml` (**35 URLs**) and `scripts/generate-seo.mjs`.
+- Updated `public/sitemap.xml` (**37 URLs**) and `scripts/generate-seo.mjs`.
 
 ### Verified Tools (26/26)
 
@@ -52,17 +53,36 @@ publication, or public release has been triggered.**
 25. **Word to PDF (`.docx`) (`/word-to-pdf/`)** — `mammoth` `1.13.1` (BSD-2-Clause) + `pdf-lib` (`docs/word-to-pdf.png`; safe `DOMParser` preview, vector PDF export, WinAnsi substitution warning)
 26. **Excel to PDF (`.xlsx`) (`/excel-to-pdf/`)** — `read-excel-file` `9.3.32` (MIT) + `pdf-lib` (`docs/excel-to-pdf.png`; single-pass workbook load, sheet selector, paper/margin/scaling/repeat-header options)
 
-## Local & CI Evidence (2026-12-28)
+## Local & CI Evidence (2026-12-28 — Phase 3 Final Release Readiness)
 
-- **GitHub Actions CI**: **23/23 consecutive green runs**, including `c7210b7` (run `52236402335` — **success**), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`).
+- **GitHub Actions CI**: **24/24 consecutive green runs**, including `3238077` (`52238951290`), `c7210b7` (`52236402335`), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`) — all **success**.
 - **Standalone `npm pack` consumer test (7/7 PASS)**: Re-verified all 7 tarballs (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.3.0`, `metadata@0.1.0`, `pdf@0.5.0`, `qr@0.1.0`) — isolated install, `LICENSE`/`README.md`/`CHANGELOG.md`/`dist/index.{js,d.ts}`, `sideEffects: false`, and live API checks all pass.
-- **Static security scan (`src/`)**: **0 matches** for `style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, or `innerHTML`.
+- **Static security scan (`src/`)**: **0 unsafe matches** (`style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, `innerHTML`).
 - **`npm audit`**: **0 vulnerabilities** (`227` packages).
-- **Local verification suite (current 26-tool tree)**:
+- **Local verification suite (Phase 3 tree)**:
   - `npm run lint` / `npm run check`: **PASS**
-  - `npm test` (Vitest 5.1.2): **59/59 PASS** (`text` 16, `json` 8, `csv` 7, `image` 8, `metadata` 5, `pdf` 10, `qr` 2, `office` 3)
-  - `npm run build` (Vite 8.4.4 MPA): **PASS (1.16 s)** — 7 standalone libraries + 7 self-hosted OCR assets (**18.07 MB** in gitignored `public/ocr/`) + **36 HTML entries** (35 routes + `404.html`). Heavy chunks stay isolated (`officeConvert.js` 660 kB, `wordToPdf.js` 313 kB, `excelToPdf.js` 61 kB, `pdfRender.js` 445 kB); homepage `5.55 kB`.
-  - `npm run e2e` (Playwright Chromium desktop & mobile): Full run **36/38 PASS (47.2 s)** — only the new Office test failed on `fetch(a.href)` being blocked by `connect-src 'none'`. Switched the test to Playwright's `download` event + `readFileSync` (CSP untouched); targeted re-run `npx playwright test -g "pdf to word, word to pdf"`: **2/2 PASS (7.8 s)**. *(Full `npm run e2e` not re-run after that 1-test edit.)*
+  - `npm test` (Vitest 5.1.2): **61/61 PASS** (`text` 16, `json` 8, `csv` 7, `image` 8, `metadata` 5, `pdf` 10, `qr` 2, `office` 5 — includes Malayalam/Hindi/Arabic/Emoji detection, even-length heading fix, and ZIP-bomb guard).
+  - `npm run build` (Vite 8.4.4 MPA): **PASS (1.64 s)** — 7 standalone libraries + 7 OCR assets (**18.07 MB** in gitignored `public/ocr/`) + **38 HTML entries** (`37` routes + `404.html`). Lazy chunks: `wordToPdf.js` `315.25 → 8.93 kB`, `excelToPdf.js` `63.75 → 10.17 kB`, `pdfToWord.js` `5.93 kB`, `about.js` `2.77 kB`, `privacy.js` `3.91 kB`, `home.js` `5.60 kB`.
+  - **Playwright Chromium (desktop & mobile)**: Full suite **38/38 PASS (2.0 m)** before lazy Office edit; targeted re-run after lazy edit (`pdf to word, word to pdf`): **2/2 PASS (9.0 s)** verifying zero external requests, zero axe violations, zero storage.
+  - **Cross-browser verification (10 key/new routes)**: **Chromium PASS, Firefox PASS, WebKit PASS** (`0` errors, `0` external requests, `0` overflow, `0` storage).
+  - **Self-hosted OCR 3-language exact verification** (clean synthetic PNGs, `0` CDN calls):
+    - English (`eng`): `"PRIVY TOOLS 2026"` (**95%**, `2,536 ms`)
+    - Malayalam (`mal`): `"കേരളം മലയാളം"` (**94%**, `1,961 ms`)
+    - Hindi (`hin`): `"नमस्ते भारत"` (**92%**, `2,015 ms`)
+  - **SEO audit (`dist/`)**: **37/37 unique titles & descriptions**, exact canonicals & OG tags, `sitemap.xml` (37 URLs), `robots.txt`, `404.html` (`noindex`), **0 issues**.
+- **Lighthouse 12 mobile (11 Phase 3 routes, `vite preview` + CSP, lab data only)**:
+  - `/` : **99** Perf / **100** A11y / **100** BP / `92`* SEO | LCP `1,721 ms` | CLS `0` | TBT `32 ms`
+  - `/about/` : **98** / **100** / **100** / `92`* | LCP `1,884 ms` | CLS `0` | TBT `98 ms`
+  - `/privacy/` : **96** / **100** / **100** / `92`* | LCP `1,828 ms` | CLS `0` | TBT `184 ms`
+  - `/image-resizer/` : **99** / **100** / **100** / `92`* | LCP `1,727 ms` | CLS `0` | TBT `0 ms`
+  - `/image-compressor/` : **99** / **100** / **100** / `92`* | LCP `1,752 ms` | CLS `0` | TBT `0 ms`
+  - `/pdf-compressor/` : **95** / **100** / **100** / `92`* | LCP `2,316 ms` | CLS `0.0398` | TBT `0 ms`
+  - `/photo-signature-resizer/` : **99** / **100** / **100** / `92`* | LCP `1,711 ms` | CLS `0` | TBT `0 ms`
+  - `/image-to-text/` : **99** / **100** / **100** / **100** SEO | LCP `1,719 ms` | CLS `0` | TBT `0 ms`
+  - `/pdf-to-word/` : `82` → **99** / **100** / **100** / `92`* | LCP `3,619 → 1,709 ms` | CLS `0` | TBT `0 ms`
+  - `/word-to-pdf/` : `84` → **99** / **100** / **100** / `92`* | LCP `3,461 → 1,887 ms` | CLS `0` | TBT `15 ms`
+  - `/excel-to-pdf/` : `89` → **99** / **100** / **100** / `92`* | LCP `3,021 → 1,898 ms` | CLS `0` | TBT `7 ms`
+  - \* `SEO: 92` locally on `connect-src 'none'` routes is expected because Lighthouse's in-page `robots.txt` probe is blocked by `connect-src 'none'` (`dist/robots.txt` is valid; `/image-to-text/` scores `100`).
 - **CSP & Self-Hosted OCR Architecture**:
   - Default `/**` (34 routes): strict `connect-src 'none'`, `script-src 'self'`, `worker-src 'self'`, `img-src 'self' blob:`, `frame-ancestors 'none'`.
   - Route-scoped `/image-to-text/**` and `/ocr/**`: `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:` (configured identically in `firebase.json`, `public/_headers`, and `vite.config.ts`).

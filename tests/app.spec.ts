@@ -1202,9 +1202,15 @@ test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", a
   });
   const pdfBytes = Buffer.from(await doc.save());
 
-  // 1) PDF to Word (.docx)
+  // 1) PDF to Word (.docx) — lazy chunks load strictly from same origin on file select
+  const officeExternal: string[] = [];
+  page.on("request", (req) => {
+    const u = req.url();
+    if (!u.startsWith("blob:") && !u.startsWith("data:") && !u.startsWith("http://127.0.0.1")) {
+      officeExternal.push(u);
+    }
+  });
   await page.goto("/pdf-to-word/", { waitUntil: "networkidle" });
-  await context.setOffline(true);
   await page.getByLabel("Choose PDF").setInputFiles({
     name: "report.pdf",
     mimeType: "application/pdf",
@@ -1230,9 +1236,7 @@ test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", a
   const docxBytes = readFileSync(docxPath!);
 
   // 2) Word to PDF (.docx -> .pdf round-trip)
-  await context.setOffline(false);
   await page.goto("/word-to-pdf/", { waitUntil: "networkidle" });
-  await context.setOffline(true);
   await page.getByLabel("Choose .docx").setInputFiles({
     name: "report.docx",
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -1240,7 +1244,7 @@ test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", a
   });
   await expect(page.getByText(/preview ready/)).toBeVisible();
   await page.getByRole("button", { name: "Convert to PDF" }).click();
-  await expect(page.getByText("PDF ready")).toBeVisible();
+  await expect(page.getByText("Vector PDF ready")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
@@ -1252,7 +1256,6 @@ test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", a
   expect(axe2.violations.map((v) => v.id)).toEqual([]);
 
   // 3) Excel to PDF page accessibility & zero-storage check
-  await context.setOffline(false);
   await page.goto("/excel-to-pdf/", { waitUntil: "networkidle" });
   if (process.env.SCREENSHOT) {
     await page.screenshot({
@@ -1262,7 +1265,10 @@ test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", a
   }
   const axe3 = await new AxeBuilder({ page }).analyze();
   expect(axe3.violations.map((v) => v.id)).toEqual([]);
+  expect(officeExternal).toEqual([]);
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
+  // Keep context clean in case of future steps
+  void context;
 });

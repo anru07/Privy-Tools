@@ -1484,6 +1484,82 @@ progress {
   transform: rotate(270deg);
 }
 
+/* Native Unicode Print-to-PDF target (preserves HarfBuzz/DirectWrite/CoreText shaping + selectable text) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .breadcrumb,
+  .tag,
+  .subtitle,
+  .callout,
+  .toolbar,
+  .options-grid,
+  .row,
+  .stats-aside,
+  .tool-meta-bar,
+  .related-section,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .app-shell,
+  .site-main,
+  .grid,
+  .editor-panel {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Malayalam", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+    color: #000000;
+  }
+
+  .print-only h2,
+  .print-only h3 {
+    color: #000000;
+    margin: 12pt 0 6pt;
+    break-after: avoid;
+  }
+
+  .print-only p {
+    margin: 0 0 6pt;
+    line-height: 1.45;
+  }
+
+  .print-only table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 8pt 0;
+  }
+
+  .print-only th,
+  .print-only td {
+    border: 0.5pt solid #888;
+    padding: 4pt 6pt;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .print-only th {
+    background: #eeeeee;
+  }
+}
+
 .pdf-thumb-actions {
   display: flex;
   flex-wrap: wrap;

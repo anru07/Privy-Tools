@@ -204,7 +204,7 @@ export const TOOLS: ToolDefinition[] = [
     id: "image-resizer",
     name: "Image resizer",
     shortDescription:
-      "Resize PNG, JPEG, and WebP images locally with aspect-ratio lock, orientation handling, and pixel limits.",
+      "Resize PNG, JPEG, and WebP locally by pixels, %, presets, or 2×/3×/4× conventional upscaling with fit/fill/stretch and batch export.",
     category: "image",
     categories: ["image"],
     status: "ready",
@@ -306,7 +306,7 @@ export const TOOLS: ToolDefinition[] = [
     id: "image-compressor",
     name: "Image compressor",
     shortDescription:
-      "Batch compress PNG, JPEG, and WebP images locally with quality controls and before/after size comparison.",
+      "Batch compress PNG, JPEG, and WebP by quality or target size (20 KB–1 MB presets or custom) with honest limit reporting.",
     category: "image",
     categories: ["image"],
     status: "ready",
@@ -522,7 +522,7 @@ export const TOOLS: ToolDefinition[] = [
     id: "word-to-pdf",
     name: "Word to PDF (.docx)",
     shortDescription:
-      "Preview .docx documents safely and export headings, paragraphs, lists, and simple tables to a paginated vector PDF locally.",
+      "Preview .docx documents safely with ZIP-bomb checks and export vector or shaped Unicode PDFs (Malayalam, Hindi, Arabic, CJK) locally.",
     category: "document",
     categories: ["document", "pdf"],
     status: "ready",
@@ -537,7 +537,7 @@ export const TOOLS: ToolDefinition[] = [
     id: "excel-to-pdf",
     name: "Excel to PDF (.xlsx)",
     shortDescription:
-      "Convert Excel spreadsheets (.xlsx) into crisp PDF tables with sheet selection, paper size, orientation, margins, and scaling.",
+      "Convert Excel (.xlsx) sheets to PDF tables with sheet selection, layout controls, ZIP-bomb checks, and shaped Unicode support.",
     category: "document",
     categories: ["document", "pdf"],
     status: "ready",

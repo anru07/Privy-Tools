@@ -1,5 +1,16 @@
 # Unreleased
 
+- **Phase 3 — Final Release Readiness Audit & Hardening (26 verified tools · 37 static routes · 7 MIT libraries)**:
+  - **Zero-`?` Unicode support in Word to PDF & Excel to PDF**: Added `detectUnicodeScripts`, `detectBlocksUnicode`, `detectRowsUnicode`, `docxBlocksToShapedPdf`, and `rowsToShapedPdf` (2× DPI native browser Canvas shaping via HarfBuzz/DirectWrite/CoreText) plus clean `@media print` Print-to-PDF target (`window.print()`) for selectable shaped Malayalam, Hindi, Tamil, Telugu, Kannada, Bengali, Arabic, Cyrillic, Greek, CJK, and Emoji text. Pure Latin/WinAnsi exports remain instant selectable vector PDFs.
+  - **ZIP-bomb / decompression guard (`src/lib/zipGuard.ts`)**: Inspects OOXML ZIP central directories before calling `mammoth` or `read-excel-file` (blocks >2,000 entries, >100 MB decompressed, ZIP64 overflows, or >120× compression ratio bombs).
+  - **PDF to Word reconstruction improvements**: Fixed even-length font-size median calculation (2-line heading+body regression fixed), lowered Heading 1 ratio to `1.2`, added numbered-list detection and smart continuation-line paragraph merging.
+  - **WCAG `heading-order` fix in Word to PDF preview**: Rendered heading level 1/2 blocks as `<h2>` (not `<h3>`) directly under page `<h1>`.
+  - **On-demand lazy loading for Office tools**: Switched `mammoth`, `read-excel-file/browser`, `officeConvert`, and `pdfRender` to dynamic `import()` on user action (`wordToPdf.js`: `315.25 → 8.93 kB`, `excelToPdf.js`: `63.75 → 10.17 kB`), boosting Lighthouse 12 mobile Performance from `82–89` → **`99`** across all 3 Office routes.
+  - **Dedicated `/about/` and `/privacy/` static routes** + honest privacy copy update (`src/i18n/en.ts`, `src/pages/home.tsx`, `PRIVACY.md`, `Layout.tsx` footer) distinguishing 25 `connect-src 'none'` routes from self-hosted OCR's same-origin `connect-src 'self'`.
+  - **SEO & launch prep**: Verified **37/37 unique `<title>`, `<meta name="description">`, canonical, and Open Graph tags**, valid `sitemap.xml` (37 URLs), `robots.txt`, `404.html` (`noindex`), and added [`docs/launch-seo-guide.md`](docs/launch-seo-guide.md).
+  - **Mobile overflow fix (`3238077`)**: Fixed `/image-to-text/` language `<select>` overflow at `360px` (`409px → 360px`) verified live on preview.
+  - **OCR 3-language exact verification**: Verified English (`95%`), Malayalam (`94%`), and Hindi (`92%`) exact recognition locally with zero third-party CDN requests.
+
 - **Office Conversion Suite + Homepage Featured Refresh (26 verified tools total)**:
   - Added audited dependencies: `docx` `9.21.0` (MIT), `read-excel-file` `9.3.32` (MIT), `mammoth` `1.13.1` (BSD-2-Clause) — `npm audit`: **0 vulnerabilities** (`227` packages).
   - Created `src/lib/officeConvert.ts` (`sanitizeWinAnsi`, `pdfLinesToDocx`, `parseSafeDocxBlocks` via `DOMParser` with zero `dangerouslySetInnerHTML`, `rowsToPdf`, `docxBlocksToPdf`) and added baseline-grouped `extractPdfStructuredLines` in `src/lib/pdfRender.ts`.
