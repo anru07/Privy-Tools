@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   clampCropRect,
   computeCompressionStats,
+  computeFitPlacement,
   computePresetCrop,
   computeResizeDimensions,
+  computeScaledDimensions,
   detectImageFormat,
   formatBytes,
   makeOutputFilename,
+  parseTargetBytes,
   validateImageCandidate,
 } from "../packages/image/src";
 
@@ -128,5 +131,37 @@ describe("@privy-tools/image", () => {
     expect(grew.smaller).toBe(false);
     expect(grew.savedBytes).toBe(-250);
     expect(grew.savedPercent).toBe(-50);
+  });
+
+  it("computes scaled dimensions, fit/fill/stretch placements, and target bytes", () => {
+    const doubled = computeScaledDimensions({ width: 400, height: 300 }, 2);
+    expect(doubled).toEqual({
+      width: 800,
+      height: 600,
+      upscaled: true,
+      clamped: false,
+    });
+
+    const half = computeScaledDimensions({ width: 1000, height: 500 }, 0.5);
+    expect(half.width).toBe(500);
+    expect(half.height).toBe(250);
+
+    const fill = computeFitPlacement({ width: 1600, height: 800 }, 400, 400, "fill");
+    expect(fill.outputWidth).toBe(400);
+    expect(fill.outputHeight).toBe(400);
+    expect(fill.sw).toBe(800);
+    expect(fill.sx).toBe(400);
+
+    const fit = computeFitPlacement({ width: 1600, height: 800 }, 400, 400, "fit");
+    expect(fit.outputWidth).toBe(400);
+    expect(fit.outputHeight).toBe(200);
+
+    const stretch = computeFitPlacement({ width: 1600, height: 800 }, 300, 300, "stretch");
+    expect(stretch.outputWidth).toBe(300);
+    expect(stretch.outputHeight).toBe(300);
+
+    expect(parseTargetBytes(50, "KB")).toBe(51_200);
+    expect(parseTargetBytes(1, "MB")).toBe(1_048_576);
+    expect(parseTargetBytes(-5, "KB")).toBe(null);
   });
 });

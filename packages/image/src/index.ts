@@ -355,3 +355,140 @@ export function computeCompressionStats(
     smaller: comp < orig,
   };
 }
+
+export type ResizeFitMode = "fit" | "fill" | "stretch";
+
+export interface DrawPlacement {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+  outputWidth: number;
+  outputHeight: number;
+}
+
+export const TARGET_SIZE_PRESETS_KB = [20, 50, 100, 200, 500, 1024] as const;
+
+export const COMMON_DIMENSION_PRESETS: ReadonlyArray<{
+  label: string;
+  width: number;
+  height: number;
+}> = [
+  { label: "Full HD (1920×1080)", width: 1920, height: 1080 },
+  { label: "HD (1280×720)", width: 1280, height: 720 },
+  { label: "Square (1080×1080)", width: 1080, height: 1080 },
+  { label: "Web (800×600)", width: 800, height: 600 },
+];
+
+/** Scales source dimensions by a multiplier (e.g. 0.5 for 50%, 2 for 2x upscale) with safe caps. */
+export function computeScaledDimensions(
+  source: ImageDimensions,
+  scaleFactor: number,
+  options: { maxDimension?: number; maxPixels?: number } = {},
+): ResizeResult {
+  if (!Number.isFinite(scaleFactor) || scaleFactor <= 0) {
+    throw new RangeError("Scale factor must be a positive number");
+  }
+  return computeResizeDimensions(source, {
+    width: Math.max(1, Math.round(source.width * scaleFactor)),
+    height: Math.max(1, Math.round(source.height * scaleFactor)),
+    lockAspectRatio: true,
+    allowUpscale: scaleFactor > 1,
+    maxDimension: options.maxDimension ?? DEFAULT_MAX_DIMENSION,
+    maxPixels: options.maxPixels ?? DEFAULT_MAX_PIXELS,
+  });
+}
+
+/**
+ * Computes source and destination Canvas drawImage rectangles for fit, fill (cover),
+ * or stretch resize modes.
+ */
+export function computeFitPlacement(
+  source: ImageDimensions,
+  targetWidth: number,
+  targetHeight: number,
+  mode: ResizeFitMode,
+): DrawPlacement {
+  const srcW = Math.max(1, Math.round(source.width));
+  const srcH = Math.max(1, Math.round(source.height));
+  const dstW = Math.max(1, Math.min(DEFAULT_MAX_DIMENSION, Math.round(targetWidth)));
+  const dstH = Math.max(1, Math.min(DEFAULT_MAX_DIMENSION, Math.round(targetHeight)));
+
+  if (mode === "stretch") {
+    return {
+      sx: 0,
+      sy: 0,
+      sw: srcW,
+      sh: srcH,
+      dx: 0,
+      dy: 0,
+      dw: dstW,
+      dh: dstH,
+      outputWidth: dstW,
+      outputHeight: dstH,
+    };
+  }
+
+  if (mode === "fit") {
+    const scale = Math.min(dstW / srcW, dstH / srcH);
+    const outW = Math.max(1, Math.round(srcW * scale));
+    const outH = Math.max(1, Math.round(srcH * scale));
+    return {
+      sx: 0,
+      sy: 0,
+      sw: srcW,
+      sh: srcH,
+      dx: 0,
+      dy: 0,
+      dw: outW,
+      dh: outH,
+      outputWidth: outW,
+      outputHeight: outH,
+    };
+  }
+
+  // mode === "fill" (center-cropped cover)
+  const srcRatio = srcW / srcH;
+  const dstRatio = dstW / dstH;
+  if (srcRatio > dstRatio) {
+    const cropW = Math.max(1, Math.round(srcH * dstRatio));
+    const sx = Math.floor((srcW - cropW) / 2);
+    return {
+      sx,
+      sy: 0,
+      sw: cropW,
+      sh: srcH,
+      dx: 0,
+      dy: 0,
+      dw: dstW,
+      dh: dstH,
+      outputWidth: dstW,
+      outputHeight: dstH,
+    };
+  }
+  const cropH = Math.max(1, Math.round(srcW / dstRatio));
+  const sy = Math.floor((srcH - cropH) / 2);
+  return {
+    sx: 0,
+    sy,
+    sw: srcW,
+    sh: cropH,
+    dx: 0,
+    dy: 0,
+    dw: dstW,
+    dh: dstH,
+    outputWidth: dstW,
+    outputHeight: dstH,
+  };
+}
+
+/** Converts a KB or MB numeric target into integer bytes. */
+export function parseTargetBytes(value: number, unit: "KB" | "MB"): number | null {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const bytes = unit === "MB" ? value * 1024 * 1024 : value * 1024;
+  return Math.max(1024, Math.round(bytes));
+}

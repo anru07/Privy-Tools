@@ -473,6 +473,21 @@ export const TOOLS: ToolDefinition[] = [
     related: ["pdf-merger", "pdf-splitter", "image-compressor"],
     keywords: ["pdf", "compress", "reduce size", "shrink", "optimize", "scanned", "lossless"],
   },
+  {
+    id: "photo-signature-resizer",
+    name: "Photo & signature resizer",
+    shortDescription:
+      "Crop and resize application photos and signatures to your own editable pixel dimensions and max KB limit locally.",
+    category: "image",
+    categories: ["image"],
+    status: "ready",
+    href: "/photo-signature-resizer/",
+    library: "@privy-tools/image",
+    icon: "image",
+    featured: false,
+    related: ["image-resizer", "image-compressor", "image-cropper"],
+    keywords: ["photo", "signature", "passport", "application", "kb", "resize", "crop", "id"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [
@@ -525,7 +540,7 @@ const res = csvToJson("id,note\\n007,=SUM(A1:A2)");`,
   {
     id: "image",
     name: "@privy-tools/image",
-    version: "0.2.0",
+    version: "0.3.0",
     license: "MIT",
     deps: "0 runtime deps",
     summary:

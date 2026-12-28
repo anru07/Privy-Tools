@@ -1,9 +1,9 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-28T05:36:00Z
+- **Last Updated (UTC)**: 2026-12-28T05:42:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Previous Verified Checkpoint**: `3b13e63` (20 tools verified + live 7-day preview `https://privy-tools--preview-pr59yc1d.web.app`). **PDF Compressor (`/pdf-compressor/`, 21st verified tool)** committed in this checkpoint (`@privy-tools/pdf` `0.5.0`, 55/55 unit tests, 10.38 kB chunk, Playwright offline + axe PASS).
+- **Previous Verified Checkpoint**: `937e60a` (PDF Compressor pushed — 21 tools). **Milestone B (22 verified tools, `@privy-tools/image` `0.3.0`, upgraded Image Resizer & Compressor + Photo & Signature Resizer)** verified locally in this commit.
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
 ## Active 7-Day Firebase Hosting Preview (20-Tool Redesign)

@@ -9,11 +9,17 @@ import {
   computeCompressionStats,
   formatBytes,
   makeOutputFilename,
+  parseTargetBytes,
+  TARGET_SIZE_PRESETS_KB,
   type CompressionStats,
   type SupportedImageMime,
 } from "../../packages/image/src";
 import { Layout } from "../components/Layout";
-import { decodeImageFile, renderImageBlob } from "../lib/imageCanvas";
+import {
+  compressImageToTargetBytes,
+  decodeImageFile,
+  renderImageBlob,
+} from "../lib/imageCanvas";
 
 interface BatchEntry {
   uid: number;
@@ -22,19 +28,28 @@ interface BatchEntry {
   originalMime: SupportedImageMime;
   width: number;
   height: number;
+  outWidth?: number;
+  outHeight?: number;
   previewUrl: string;
   compressedUrl?: string;
   compressedName?: string;
   stats?: CompressionStats;
+  targetNote?: string;
   warning?: string;
   error?: string;
 }
 
 type FormatChoice = "auto" | SupportedImageMime;
+type CompressMode = "quality" | "target";
 
 export function ImageCompressorPage() {
+  const [compressMode, setCompressMode] = useState<CompressMode>("quality");
   const [format, setFormat] = useState<FormatChoice>("image/webp");
   const [quality, setQuality] = useState(0.75);
+  const [targetValue, setTargetValue] = useState("100");
+  const [targetUnit, setTargetUnit] = useState<"KB" | "MB">("KB");
+  const [allowDownscale, setAllowDownscale] = useState(true);
+
   const [entries, setEntries] = useState<BatchEntry[]>([]);
   const [status, setStatus] = useState("Ready — images stay on your device");
   const [error, setError] = useState("");
@@ -72,6 +87,79 @@ export function ImageCompressorPage() {
     };
   }, []);
 
+  async function encodeOne(file: File, uid: number): Promise<BatchEntry> {
+    const loaded = await decodeImageFile(file);
+    try {
+      const targetMime: SupportedImageMime =
+        format === "auto"
+          ? loaded.mime === "image/png" && !loaded.hasTransparency
+            ? "image/webp"
+            : loaded.mime
+          : format;
+      const warning =
+        loaded.hasTransparency && targetMime === "image/jpeg"
+          ? "Transparency filled with white for JPEG."
+          : undefined;
+
+      if (compressMode === "target") {
+        const maxBytes = parseTargetBytes(Number(targetValue), targetUnit);
+        if (!maxBytes) {
+          throw new Error("Enter a valid positive target file size.");
+        }
+        const res = await compressImageToTargetBytes(
+          loaded.bitmap,
+          targetMime,
+          maxBytes,
+          { allowDownscale },
+        );
+        const note = res.reachedTarget
+          ? `Hit ≤${formatBytes(maxBytes)} (q${Math.round(res.quality * 100)}%${res.scaledDown ? `, ${res.width}×${res.height}` : ""})`
+          : `Could not reach ${formatBytes(maxBytes)} under current constraints`;
+        return {
+          uid,
+          name: loaded.name,
+          originalSize: loaded.size,
+          originalMime: loaded.mime,
+          width: loaded.width,
+          height: loaded.height,
+          outWidth: res.width,
+          outHeight: res.height,
+          previewUrl: loaded.previewUrl,
+          compressedUrl: URL.createObjectURL(res.blob),
+          compressedName: makeOutputFilename(loaded.name, targetMime, "compressed"),
+          stats: computeCompressionStats(loaded.size, res.blob.size),
+          targetNote: note,
+          warning,
+        };
+      }
+
+      const blob = await renderImageBlob(
+        loaded.bitmap,
+        loaded.width,
+        loaded.height,
+        targetMime,
+        quality,
+      );
+      return {
+        uid,
+        name: loaded.name,
+        originalSize: loaded.size,
+        originalMime: loaded.mime,
+        width: loaded.width,
+        height: loaded.height,
+        outWidth: loaded.width,
+        outHeight: loaded.height,
+        previewUrl: loaded.previewUrl,
+        compressedUrl: URL.createObjectURL(blob),
+        compressedName: makeOutputFilename(loaded.name, targetMime, "compressed"),
+        stats: computeCompressionStats(loaded.size, blob.size),
+        warning,
+      };
+    } finally {
+      loaded.bitmap.close();
+    }
+  }
+
   async function processFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
     setError("");
@@ -83,47 +171,7 @@ export function ImageCompressorPage() {
       const uid = ++uidRef.current;
       filesByUid.current.set(uid, file);
       try {
-        const loaded = await decodeImageFile(file);
-        try {
-          const targetMime: SupportedImageMime =
-            format === "auto"
-              ? loaded.mime === "image/png" && !loaded.hasTransparency
-                ? "image/webp"
-                : loaded.mime
-              : format;
-          const warning =
-            loaded.hasTransparency && targetMime === "image/jpeg"
-              ? "Transparency filled with white for JPEG."
-              : undefined;
-          const blob = await renderImageBlob(
-            loaded.bitmap,
-            loaded.width,
-            loaded.height,
-            targetMime,
-            quality,
-          );
-          const compressedUrl = URL.createObjectURL(blob);
-          const stats = computeCompressionStats(loaded.size, blob.size);
-          batch.push({
-            uid,
-            name: loaded.name,
-            originalSize: loaded.size,
-            originalMime: loaded.mime,
-            width: loaded.width,
-            height: loaded.height,
-            previewUrl: loaded.previewUrl,
-            compressedUrl,
-            compressedName: makeOutputFilename(
-              loaded.name,
-              targetMime,
-              "compressed",
-            ),
-            stats,
-            warning,
-          });
-        } finally {
-          loaded.bitmap.close();
-        }
+        batch.push(await encodeOne(file, uid));
       } catch (err) {
         filesByUid.current.delete(uid);
         setError(
@@ -153,43 +201,9 @@ export function ImageCompressorPage() {
         updated.push(entry);
         continue;
       }
-      if (entry.compressedUrl) URL.revokeObjectURL(entry.compressedUrl);
+      revokeEntry(entry);
       try {
-        const loaded = await decodeImageFile(file);
-        try {
-          URL.revokeObjectURL(loaded.previewUrl);
-          const targetMime: SupportedImageMime =
-            format === "auto"
-              ? loaded.mime === "image/png" && !loaded.hasTransparency
-                ? "image/webp"
-                : loaded.mime
-              : format;
-          const warning =
-            loaded.hasTransparency && targetMime === "image/jpeg"
-              ? "Transparency filled with white for JPEG."
-              : undefined;
-          const blob = await renderImageBlob(
-            loaded.bitmap,
-            loaded.width,
-            loaded.height,
-            targetMime,
-            quality,
-          );
-          updated.push({
-            ...entry,
-            compressedUrl: URL.createObjectURL(blob),
-            compressedName: makeOutputFilename(
-              entry.name,
-              targetMime,
-              "compressed",
-            ),
-            stats: computeCompressionStats(entry.originalSize, blob.size),
-            warning,
-            error: undefined,
-          });
-        } finally {
-          loaded.bitmap.close();
-        }
+        updated.push(await encodeOne(file, entry.uid));
       } catch (err) {
         updated.push({
           ...entry,
@@ -236,9 +250,9 @@ export function ImageCompressorPage() {
       <p className="tag">LOCAL BATCH COMPRESSION</p>
       <h1>Image compressor</h1>
       <p className="subtitle">
-        Shrink PNG, JPEG, and WebP file sizes directly in your browser with
-        adjustable quality and exact before/after comparisons. Batch-process
-        multiple photos without uploading a single byte.
+        Shrink PNG, JPEG, and WebP sizes locally using adjustable quality or an
+        exact target file size (20 KB – 1 MB+). Batch-process photos with zero
+        uploads.
       </p>
 
       <div className="grid">
@@ -283,20 +297,97 @@ export function ImageCompressorPage() {
                 <option value="auto">Auto</option>
               </select>
             </label>
-            {format !== "image/png" && (
-              <label className="range-field">
-                <span>Quality: {Math.round(quality * 100)}%</span>
-                <input
-                  type="range"
-                  min={0.1}
-                  max={1}
-                  step={0.05}
-                  value={quality}
-                  onChange={(e) => setQuality(Number(e.currentTarget.value))}
-                />
-              </label>
-            )}
           </div>
+
+          <div className="chip-row chip-row-spaced" role="group" aria-label="Compression mode">
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={compressMode === "quality"}
+              onClick={() => setCompressMode("quality")}
+            >
+              By quality
+            </button>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={compressMode === "target"}
+              onClick={() => setCompressMode("target")}
+            >
+              By target size (KB / MB)
+            </button>
+          </div>
+
+          {compressMode === "quality" ? (
+            format !== "image/png" && (
+              <div className="options-grid mt-3">
+                <label className="range-field">
+                  <span>Quality: {Math.round(quality * 100)}%</span>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1}
+                    step={0.05}
+                    value={quality}
+                    onChange={(e) => setQuality(Number(e.currentTarget.value))}
+                  />
+                </label>
+              </div>
+            )
+          ) : (
+            <div className="mt-3">
+              <div className="chip-row" role="group" aria-label="Target file size presets">
+                {TARGET_SIZE_PRESETS_KB.map((kb) => (
+                  <button
+                    key={kb}
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      if (kb >= 1024) {
+                        setTargetValue("1");
+                        setTargetUnit("MB");
+                      } else {
+                        setTargetValue(String(kb));
+                        setTargetUnit("KB");
+                      }
+                    }}
+                  >
+                    {kb >= 1024 ? "1 MB" : `${kb} KB`}
+                  </button>
+                ))}
+              </div>
+              <div className="options-grid mt-3">
+                <label className="inline-field">
+                  <span>Max size</span>
+                  <input
+                    type="number"
+                    className="num-input"
+                    min={1}
+                    value={targetValue}
+                    onChange={(e) => setTargetValue(e.currentTarget.value)}
+                  />
+                </label>
+                <label className="inline-field">
+                  <span>Unit</span>
+                  <select
+                    value={targetUnit}
+                    onChange={(e) => setTargetUnit(e.currentTarget.value as "KB" | "MB")}
+                  >
+                    <option value="KB">KB</option>
+                    <option value="MB">MB</option>
+                  </select>
+                </label>
+                <label className="inline-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={allowDownscale}
+                    onChange={(e) => setAllowDownscale(e.currentTarget.checked)}
+                  />
+                  <span>Allow dimension downscaling to hit target</span>
+                </label>
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="callout callout-error" role="alert">
@@ -311,8 +402,9 @@ export function ImageCompressorPage() {
                 or click &ldquo;Add images&rdquo;.
               </p>
               <p className="muted-text">
-                Tip: WebP and JPEG respond strongly to the quality slider. PNG
-                is lossless so quality does not shrink PNG output.
+                WebP and JPEG respond strongly to quality &amp; target-size
+                optimization. PNG is lossless unless dimension downscaling is
+                allowed.
               </p>
             </div>
           ) : (
@@ -332,6 +424,7 @@ export function ImageCompressorPage() {
                         {entry.stats
                           ? formatBytes(entry.stats.compressedBytes)
                           : "—"}
+                        {entry.targetNote ? ` · ${entry.targetNote}` : ""}
                         {entry.warning ? ` · ${entry.warning}` : ""}
                       </span>
                       {entry.error && (

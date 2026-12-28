@@ -58,6 +58,7 @@ const routes = [
   "/pdf-page-numbers/",
   "/qr-code-generator/",
   "/pdf-compressor/",
+  "/photo-signature-resizer/",
 ];
 
 const urls = routes

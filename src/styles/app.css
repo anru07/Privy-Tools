@@ -1360,6 +1360,11 @@ details p {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
+  flex: 1 1 220px;
+}
+
+.file-queue-info {
+  min-width: 0;
   flex: 1;
 }
 

@@ -81,6 +81,10 @@ export default defineConfig({
           import.meta.dirname,
           "pdf-compressor/index.html",
         ),
+        photoSignatureResizer: resolve(
+          import.meta.dirname,
+          "photo-signature-resizer/index.html",
+        ),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

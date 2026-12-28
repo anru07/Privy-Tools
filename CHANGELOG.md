@@ -1,5 +1,11 @@
 # Unreleased
 
+- **Image Suite Upgrades + Photo & Signature Resizer (22nd verified tool)**:
+  - Extended `@privy-tools/image` to `0.3.0` (`computeScaledDimensions`, `computeFitPlacement`, `parseTargetBytes`, `TARGET_SIZE_PRESETS_KB`, `COMMON_DIMENSION_PRESETS`).
+  - Upgraded **Image Resizer (`/image-resizer/`)**: percentage scaling, `2×/3×/4×` conventional upscaling (clearly distinguished from AI super-resolution), common dimension presets, `fit`/`fill`/`stretch` modes with clear explanations, batch resizing, removed duplicate status announcement.
+  - Upgraded **Image Compressor (`/image-compressor/`)**: target file size mode (`20 KB`–`1 MB` presets + custom KB/MB) using iterative binary-search quality + optional dimension downscaling solver with honest unreachable-target messages; fixed mobile `.queue-lead` flex wrapping.
+  - Added **Photo & Signature Resizer (`/photo-signature-resizer/`)**: fully editable width/height/max-KB/format limits, editable starting templates (`Passport-style 3.5×4.5`, `Square 1:1`, `Signature 3:1`), drag crop canvas, limit compliance check (`docs/photo-signature-resizer.png`).
+
 - **PDF Compressor (`/pdf-compressor/`, 21st verified tool)**:
   - Extended `@privy-tools/pdf` to `0.5.0` (`optimizePdfLossless`, `computePdfCompressionStats` in zero-dep `stats.ts`). `pdfCompressor` chunk optimized from **428 kB → 10.38 kB**.
   - Lossless object-stream optimization (preserves text, links & vectors, optional metadata strip) and explicit opt-in Scanned-PDF mode (JPEG quality slider, 1×–2× scale, cancellation, explicit warning before rasterizing text/links).

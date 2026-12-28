@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("21 tools available")).toBeVisible();
+  await expect(page.getByText("22 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -1074,4 +1074,51 @@ test("pdf compressor handles lossless and scanned-mode guard offline and passes 
   expect(
     requests.filter((u) => !u.startsWith("blob:") && !u.includes("pdf.worker")),
   ).toEqual([]);
+});
+
+test("photo & signature resizer and target-size image compressor work offline and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  await page.goto("/photo-signature-resizer/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "portrait.png",
+    mimeType: "image/png",
+    buffer: TINY_PNG,
+  });
+  await expect(page.getByText(/Image loaded locally/)).toBeVisible();
+  await page.getByRole("button", { name: "Signature (3:1)" }).click();
+  await page.getByRole("button", { name: "Resize & compress" }).click();
+  await expect(page.getByText("Fits limit")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `photo-sig-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+
+  // Image Compressor target size mode (20 KB preset)
+  await context.setOffline(false);
+  await page.goto("/image-compressor/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "By target size (KB / MB)" }).click();
+  await page.getByRole("button", { name: "20 KB" }).click();
+  await page.getByLabel("Add images").setInputFiles([
+    { name: "photo.png", mimeType: "image/png", buffer: TINY_PNG },
+  ]);
+  await expect(page.getByText(/Hit ≤/)).toBeVisible();
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
 });
