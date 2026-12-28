@@ -1,4 +1,4 @@
-import { degrees, EncryptedPDFError, PDFDocument } from "pdf-lib";
+import { degrees, EncryptedPDFError, PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
 export interface PdfInputFile {
   name: string;
@@ -611,5 +611,107 @@ export async function reorderPdfPages(
     return { ok: true, bytes: output, pageCount: order.length, fileCount: 1 };
   } catch {
     return { ok: false, code: "CORRUPT_PDF", message: `Failed to reorder pages in "${label}".` };
+  }
+}
+
+export type PageNumberPosition =
+  | "bottom-center"
+  | "bottom-right"
+  | "bottom-left"
+  | "top-center"
+  | "top-right"
+  | "top-left";
+
+export type PageNumberFormat = "n" | "n-of-total" | "page-n" | "page-n-of-total";
+
+export interface PageNumberOptions {
+  position?: PageNumberPosition;
+  format?: PageNumberFormat;
+  startNumber?: number;
+  skipFirstPage?: boolean;
+  fontSize?: number;
+  margin?: number;
+}
+
+/** Stamps crisp vector page numbers onto PDF pages using Helvetica. */
+export async function addPdfPageNumbers(
+  bytes: Uint8Array,
+  options: PageNumberOptions = {},
+  limits: PdfLimits = {},
+  label = "PDF",
+): Promise<PdfOutputResult> {
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxPages = limits.maxPages ?? DEFAULT_MAX_PAGES;
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+    return { ok: false, code: "EMPTY_INPUT", message: `"${label}" is empty.` };
+  }
+  if (bytes.length > maxFileBytes) {
+    return { ok: false, code: "FILE_TOO_LARGE", message: `"${label}" exceeds the per-file size limit.` };
+  }
+  if (!isPdfHeader(bytes)) {
+    return { ok: false, code: "NOT_A_PDF", message: `"${label}" does not appear to be a valid PDF file.` };
+  }
+  let doc: PDFDocument;
+  let totalPages: number;
+  try {
+    doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = doc.getPageCount();
+  } catch (err) {
+    return classifyLoadError(err, label);
+  }
+  if (totalPages > maxPages) {
+    return { ok: false, code: "TOO_MANY_PAGES", message: `PDF exceeds the ${maxPages}-page safety limit.` };
+  }
+
+  const position = options.position ?? "bottom-center";
+  const format = options.format ?? "page-n-of-total";
+  const startNumber =
+    Number.isInteger(options.startNumber) && (options.startNumber as number) >= 0
+      ? (options.startNumber as number)
+      : 1;
+  const skipFirst = Boolean(options.skipFirstPage);
+  const fontSize = Math.max(8, Math.min(32, options.fontSize ?? 11));
+  const margin = Math.max(12, Math.min(72, options.margin ?? 24));
+
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pages = doc.getPages();
+  const displayTotal = startNumber + totalPages - 1;
+
+  for (let i = 0; i < totalPages; i++) {
+    if (skipFirst && i === 0) continue;
+    const page = pages[i];
+    const { width, height } = page.getSize();
+    const num = startNumber + i;
+    const text =
+      format === "n"
+        ? String(num)
+        : format === "n-of-total"
+          ? `${num} / ${displayTotal}`
+          : format === "page-n"
+            ? `Page ${num}`
+            : `Page ${num} of ${displayTotal}`;
+    const textW = font.widthOfTextAtSize(text, fontSize);
+    const x = position.endsWith("left")
+      ? margin
+      : position.endsWith("right")
+        ? Math.max(margin, width - margin - textW)
+        : Math.max(margin, (width - textW) / 2);
+    const y = position.startsWith("top")
+      ? Math.max(margin, height - margin - fontSize)
+      : margin;
+    page.drawText(text, {
+      x,
+      y,
+      size: fontSize,
+      font,
+      color: rgb(0.16, 0.16, 0.16),
+    });
+  }
+
+  try {
+    const output = await doc.save();
+    return { ok: true, bytes: output, pageCount: totalPages, fileCount: 1 };
+  } catch {
+    return { ok: false, code: "CORRUPT_PDF", message: `Failed to add page numbers to "${label}".` };
   }
 }

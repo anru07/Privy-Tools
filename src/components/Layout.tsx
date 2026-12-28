@@ -34,7 +34,9 @@ export type LayoutCurrent =
   | "pdf-rotator"
   | "pdf-page-reorder"
   | "pdf-to-image"
-  | "pdf-text-extractor";
+  | "pdf-text-extractor"
+  | "pdf-page-numbers"
+  | "qr-code-generator";
 
 interface LayoutProps {
   current: LayoutCurrent;

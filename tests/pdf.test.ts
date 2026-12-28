@@ -1,6 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import {
+  addPdfPageNumbers,
   computeImagePdfLayout,
   imagesToPdf,
   inspectPdf,
@@ -216,5 +217,23 @@ describe("@privy-tools/pdf", () => {
 
     // Reject out-of-bounds reorder
     expect((await reorderPdfPages(sample, [0, 9])).ok).toBe(false);
+  });
+
+  it("stamps vector page numbers with skip-first-page option", async () => {
+    const sample = await makeSamplePdf(3);
+    const numbered = await addPdfPageNumbers(sample, {
+      position: "bottom-center",
+      format: "page-n-of-total",
+      startNumber: 1,
+      skipFirstPage: true,
+      fontSize: 12,
+      margin: 24,
+    });
+    expect(numbered.ok).toBe(true);
+    if (!numbered.ok) return;
+    expect(numbered.pageCount).toBe(3);
+    expect(numbered.bytes.byteLength).toBeGreaterThan(sample.byteLength);
+
+    expect((await addPdfPageNumbers(new Uint8Array(0))).ok).toBe(false);
   });
 });

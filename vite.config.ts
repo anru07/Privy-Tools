@@ -69,6 +69,14 @@ export default defineConfig({
           import.meta.dirname,
           "pdf-text-extractor/index.html",
         ),
+        pdfPageNumbers: resolve(
+          import.meta.dirname,
+          "pdf-page-numbers/index.html",
+        ),
+        qrCodeGenerator: resolve(
+          import.meta.dirname,
+          "qr-code-generator/index.html",
+        ),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

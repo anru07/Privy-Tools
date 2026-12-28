@@ -55,6 +55,8 @@ const routes = [
   "/pdf-page-reorder/",
   "/pdf-to-image/",
   "/pdf-text-extractor/",
+  "/pdf-page-numbers/",
+  "/qr-code-generator/",
 ];
 
 const urls = routes

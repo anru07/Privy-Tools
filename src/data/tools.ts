@@ -428,6 +428,36 @@ export const TOOLS: ToolDefinition[] = [
     related: ["pdf-to-image", "word-counter", "text-cleanup"],
     keywords: ["pdf", "text", "extract", "copy", "txt", "scanned", "ocr", "document"],
   },
+  {
+    id: "pdf-page-numbers",
+    name: "Add PDF page numbers",
+    shortDescription:
+      "Stamp clean vector page numbers onto any PDF with 6 position presets, custom formats, and cover-page skipping.",
+    category: "pdf",
+    categories: ["pdf"],
+    status: "ready",
+    href: "/pdf-page-numbers/",
+    library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-merger", "pdf-page-reorder", "pdf-rotator"],
+    keywords: ["pdf", "page numbers", "footer", "header", "stamp", "paginate", "number"],
+  },
+  {
+    id: "qr-code-generator",
+    name: "QR code generator",
+    shortDescription:
+      "Create crisp QR codes for URLs, text, and Wi-Fi networks locally with PNG and vector SVG downloads.",
+    category: "developer",
+    categories: ["developer", "privacy"],
+    status: "ready",
+    href: "/qr-code-generator/",
+    library: "@privy-tools/qr",
+    icon: "developer",
+    featured: false,
+    related: ["json-formatter", "text-cleanup", "metadata-remover"],
+    keywords: ["qr", "qrcode", "barcode", "wifi", "url", "svg", "png", "generator"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [
@@ -510,7 +540,7 @@ const cleaned = stripMetadata(bytes, { keepColorProfile: true });`,
   {
     id: "pdf",
     name: "@privy-tools/pdf",
-    version: "0.3.0",
+    version: "0.4.0",
     license: "MIT",
     deps: "peer: pdf-lib",
     summary:
@@ -521,6 +551,22 @@ const cleaned = stripMetadata(bytes, { keepColorProfile: true });`,
 const pages = parsePageRanges("1-3, 5", 8, 500);`,
     toolHref: "/tools/pdf/",
     toolLabel: "Browse PDF tools",
+  },
+  {
+    id: "qr",
+    name: "@privy-tools/qr",
+    version: "0.1.0",
+    license: "MIT",
+    deps: "peer: qrcode",
+    summary:
+      "Typed QR code SVG generator and Wi-Fi payload formatter with validation and length bounds (built on MIT qrcode).",
+    sourceUrl: "https://github.com/anru07/Privy-Tools/tree/feature/local-text-tools/packages/qr",
+    readmeUrl: "https://github.com/anru07/Privy-Tools/blob/feature/local-text-tools/packages/qr/README.md",
+    exampleCode: `import { generateQrSvg, buildWifiPayload } from "@privy-tools/qr";
+const wifi = buildWifiPayload({ ssid: "Home", password: "secret" });
+const res = await generateQrSvg(wifi, { width: 320 });`,
+    toolHref: "/qr-code-generator/",
+    toolLabel: "Open QR Code Generator",
   },
 ];
 

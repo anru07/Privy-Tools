@@ -1,5 +1,13 @@
 # Unreleased
 
+- **Stage 2 Expansion — 2 new tools + `@privy-tools/qr` + honest feasibility report (20 total verified)**:
+  - Created standalone MIT library **`@privy-tools/qr` `0.1.0`** (`packages/qr/`, peer: `qrcode` `1.5.4` MIT, **0 audit vulnerabilities**): `generateQrSvg`, `buildWifiPayload`, `isHexColor`, README, LICENSE, CHANGELOG, unit tests.
+  - Extended **`@privy-tools/pdf` to `0.4.0`**: `addPdfPageNumbers` (vector Helvetica, 6 positions, 4 formats, start number, skip first page).
+  - **Add PDF Page Numbers (`/pdf-page-numbers/`)**: isolated Web Worker processing (`docs/pdf-page-numbers.png`).
+  - **QR Code Generator (`/qr-code-generator/`)**: URL/Text + Wi-Fi network modes, error correction, size, margin, foreground/background colors, strict CSP `<canvas>` preview, PNG + vector SVG downloads (`docs/qr-code-generator.png`).
+  - Published **`docs/stage2-feasibility.md`** honestly documenting browser-only trade-offs and blockers for PDF Compressor, Image to Text (OCR), PDF to Word, Word to PDF, and Excel to PDF (explicitly rejecting fake image-in-DOCX conversion).
+  - Updated `public/sitemap.xml` (29 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, `package.json`, unit tests (**54/54 pass**), and Playwright e2e + axe suite (**30/30 pass**).
+
 - **Stage 1 Expansion COMPLETE — Batch 3 (2 new tools, 18 total verified)**:
   - Extracted zero-dependency `packages/pdf/src/pageRanges.ts` (re-exported from `@privy-tools/pdf`), shrinking `pdfToImage` chunk from **427 kB → 8.96 kB** (**98% smaller!**).
   - **PDF to Image (`/pdf-to-image/`)**: selected/all pages via `parsePageRanges`, PNG or JPEG (quality slider), 1×–3× resolution presets, progress & cancellation, preview grid, individual and batch downloads (`docs/pdf-to-image.png`).

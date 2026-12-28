@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("18 tools available")).toBeVisible();
+  await expect(page.getByText("20 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,7 +635,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("8 tools available")).toBeVisible();
+  await expect(page.getByText("9 tools available")).toBeVisible();
 
   // Category page: /tools/document/ now contains PDF text extractor
   await page.goto("/tools/document/");
@@ -647,7 +647,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("8 tools available")).toBeVisible();
+  await expect(page.getByText("9 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -962,4 +962,66 @@ test("pdf to image and pdf text extractor work offline with scanned detection an
   expect(
     requests.filter((u) => !u.startsWith("blob:") && !u.includes("pdf.worker")),
   ).toEqual([]);
+});
+
+test("pdf page numbers and qr code generator work offline and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < 3; i++) doc.addPage([250, 350]);
+  const pdfBytes = Buffer.from(await doc.save());
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  // 1) Add PDF Page Numbers
+  await page.goto("/pdf-page-numbers/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("3 page(s) loaded locally")).toBeVisible();
+  await page.getByLabel("Skip first page").check();
+  await page.getByRole("button", { name: "Add page numbers" }).click();
+  await expect(page.getByText("Numbered PDF ready")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Download numbered PDF" }),
+  ).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-page-numbers-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+
+  // 2) QR Code Generator
+  await context.setOffline(false);
+  await page.goto("/qr-code-generator/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await expect(page.getByText("QR code ready")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download PNG" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download SVG" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `qr-generator-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("button", { name: "Wi-Fi network" }).click();
+  await page.getByLabel("Network name").fill("PrivyGuest");
+  await expect(page.getByText("QR code ready")).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
 });

@@ -1,4 +1,5 @@
 import {
+  addPdfPageNumbers,
   imagesToPdf,
   inspectPdf,
   mergePdfs,
@@ -7,6 +8,7 @@ import {
   rotatePdfPages,
   splitPdf,
   type ImagesToPdfOptions,
+  type PageNumberOptions,
   type PageRotation,
   type PdfImageInput,
   type PdfInputFile,
@@ -44,6 +46,13 @@ export type PdfWorkerRequest =
       name: string;
       bytes: Uint8Array;
       order: number[];
+    }
+  | {
+      id: number;
+      action: "pageNumbers";
+      name: string;
+      bytes: Uint8Array;
+      options: PageNumberOptions;
     };
 
 export type PdfWorkerResponse =
@@ -53,7 +62,8 @@ export type PdfWorkerResponse =
   | { id: number; action: "imagesToPdf"; result: PdfOutputResult }
   | { id: number; action: "removePages"; result: PdfOutputResult }
   | { id: number; action: "rotatePages"; result: PdfOutputResult }
-  | { id: number; action: "reorderPages"; result: PdfOutputResult };
+  | { id: number; action: "reorderPages"; result: PdfOutputResult }
+  | { id: number; action: "pageNumbers"; result: PdfOutputResult };
 
 self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
   try {
@@ -107,6 +117,15 @@ self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
       self.postMessage({
         id: data.id,
         action: "reorderPages",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "pageNumbers") {
+      const result = await addPdfPageNumbers(data.bytes, data.options, {}, data.name);
+      self.postMessage({
+        id: data.id,
+        action: "pageNumbers",
         result,
       } satisfies PdfWorkerResponse);
       return;

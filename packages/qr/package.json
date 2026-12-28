@@ -1,0 +1,29 @@
+{
+  "name": "@privy-tools/qr",
+  "version": "0.1.0",
+  "description": "Typed QR code SVG and payload helpers with input validation and bounds checking.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anru07/Privy-Tools.git",
+    "directory": "packages/qr"
+  },
+  "peerDependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "scripts": {
+    "build": "tsc --ignoreConfig --strict --target es2022 --module esnext --moduleResolution bundler --declaration --outDir dist src/index.ts"
+  }
+}
