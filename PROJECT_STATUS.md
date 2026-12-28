@@ -6,21 +6,23 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 [architecture](docs/architecture.md), and the full
 [pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Status — 16 verified tools · Stage 1 Batches 1 & 2 Complete
+## Phase 2 Status — 18 verified tools · All 8 Stage 1 Essential Tools Complete
 
-All 10 original tools + **6 Stage 1 tools** (16 total) and 6 reusable MIT
-libraries are live locally and verified with zero regressions. **No merge to
-`main`, live production deployment, npm publication, or public release has been
-triggered.**
+All 10 original tools + **all 8 Stage 1 Essential Tools** (18 total) and 6
+reusable MIT libraries are live locally and verified with zero regressions.
+Every tool category (`/tools/pdf/`, `/tools/image/`, `/tools/document/`,
+`/tools/text/`, `/tools/developer/`, `/tools/privacy/`) now hosts live,
+verified tools. **No merge to `main`, live production deployment, npm
+publication, or public release has been triggered.**
 
 ### New Scalable Navigation & Pages (Milestone 1)
 
 - Compact homepage (`/`) with global `/` search, 6 category cards, 6 featured tools, View All Tools CTA, opt-in saved/recent strip, and library pills (`docs/home.png`).
-- Dedicated routes: `/tools/` (`docs/tools.png`), `/tools/pdf/`, `/tools/image/`, `/tools/document/` (honest empty state — never lists unfinished tools as active), `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/` (`docs/libraries.png`).
+- Dedicated routes: `/tools/` (`docs/tools.png`), `/tools/pdf/`, `/tools/image/`, `/tools/document/`, `/tools/text/`, `/tools/developer/`, `/tools/privacy/`, `/libraries/` (`docs/libraries.png`).
 - Desktop mega menu (Escape/click-outside), mobile drawer menu, breadcrumbs, related tools, and opt-in `localStorage` preferences for tool IDs only (`src/lib/preferences.ts` — writes zero keys by default).
-- Updated `public/sitemap.xml` (25 URLs) and `scripts/generate-seo.mjs`.
+- Updated `public/sitemap.xml` (27 URLs) and `scripts/generate-seo.mjs`.
 
-### Verified Tools (16/16)
+### Verified Tools (18/18)
 
 1. **Word & character counter (`/word-counter/`)** — `@privy-tools/text` `0.2.0`
 2. **JSON formatter & validator (`/json-formatter/`)** — `@privy-tools/json` `0.1.0`
@@ -38,16 +40,18 @@ triggered.**
 14. **PDF page remover (`/pdf-page-remover/`)** — `@privy-tools/pdf` `0.3.0` + `pdfjs-dist` `6.5.438` (`docs/pdf-page-remover.png`)
 15. **PDF rotator (`/pdf-rotator/`)** — `@privy-tools/pdf` `0.3.0` + `pdfjs-dist` `6.5.438` (`docs/pdf-rotator.png`)
 16. **PDF page reorder (`/pdf-page-reorder/`)** — `@privy-tools/pdf` `0.3.0` + `pdfjs-dist` `6.5.438` (`docs/pdf-page-reorder.png`)
+17. **PDF to image (`/pdf-to-image/`)** — `pdfjs-dist` `6.5.438` + `pageRanges.ts` (`docs/pdf-to-image.png`)
+18. **PDF text extractor (`/pdf-text-extractor/`)** — `pdfjs-dist` `6.5.438` + `@privy-tools/text` `0.2.0` (`docs/pdf-text-extractor.png`)
 
-## Local & CI Evidence (2026-12-27)
+## Local & CI Evidence (2026-12-28)
 
 - **`npm audit`**: **0 vulnerabilities** (151 packages; added `pdfjs-dist` `6.5.438`, Apache-2.0, 3 packages total).
-- **Stage 1 Batch 2 verification (local)**:
+- **Stage 1 Batch 3 verification (local)**:
   - `npm run lint` / `npm run check`: **PASS**
   - `npm test` (Vitest 5.1.2): **51/51 PASS** (`text` 16, `json` 8, `csv` 7, `image` 7, `metadata` 5, `pdf` 8)
-  - `npm run build` (Vite 8.4.4 MPA): **PASS** — 6 standalone libraries + 26 HTML entries (25 routes + `404.html`).
-  - `npm run e2e` (Playwright Chromium desktop & mobile): **26/26 PASS (28.2 s)** — zero axe violations, strict CSP (`worker-src 'self'`, `connect-src 'none'`, zero inline styles), offline thumbnail rendering via preloaded local PDF.js worker, empty storage by default.
-- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs through `1f83717`; `529c179` & `498f75a` pushed cleanly).
+  - `npm run build` (Vite 8.4.4 MPA): **PASS** — 6 standalone libraries + 28 HTML entries (27 routes + `404.html`). Split `parsePageRanges` into zero-dep `packages/pdf/src/pageRanges.ts` (`pdfToImage` chunk: **427 kB → 8.96 kB**).
+  - `npm run e2e` (Playwright Chromium desktop & mobile): **28/28 PASS** — zero axe violations, strict CSP (`worker-src 'self'`, `connect-src 'none'`, zero inline styles), offline PDF rendering & text extraction + scanned-PDF detection verified, empty storage by default.
+- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs through `1f83717`; `529c179`, `498f75a`, `601e322` pushed cleanly).
 - **Temporary Firebase Hosting preview deploy (previous `1f83717` snapshot, Spark Free — `live` untouched)**:
   - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires **`2027-01-03T19:47:49Z`** / 7 days).
   - **Live HTTP headers verified**: `200` on all 11 routes, `Content-Security-Policy` (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security: max-age=31556926; includeSubDomains; preload`, **`X-Robots-Tag: noindex`** (not indexed by search engines!), `Cache-Control: public, max-age=0, must-revalidate` (HTML) & `public, max-age=31536000, immutable` (`/assets/**`).

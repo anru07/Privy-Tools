@@ -398,6 +398,36 @@ export const TOOLS: ToolDefinition[] = [
     related: ["pdf-page-remover", "pdf-rotator", "pdf-merger"],
     keywords: ["pdf", "reorder", "rearrange", "organize", "sort", "pages", "move"],
   },
+  {
+    id: "pdf-to-image",
+    name: "PDF to image",
+    shortDescription:
+      "Render selected or all PDF pages to PNG or JPEG images locally with resolution presets and batch download.",
+    category: "pdf",
+    categories: ["pdf", "image"],
+    status: "ready",
+    href: "/pdf-to-image/",
+    library: "@privy-tools/pdf",
+    icon: "image",
+    featured: false,
+    related: ["image-to-pdf", "pdf-text-extractor", "image-compressor"],
+    keywords: ["pdf", "image", "png", "jpg", "jpeg", "render", "convert", "dpi", "export"],
+  },
+  {
+    id: "pdf-text-extractor",
+    name: "PDF text extractor",
+    shortDescription:
+      "Extract selectable text from PDFs locally with copy, .txt download, and scanned-PDF detection for OCR guidance.",
+    category: "document",
+    categories: ["document", "pdf", "text"],
+    status: "ready",
+    href: "/pdf-text-extractor/",
+    library: "@privy-tools/pdf",
+    icon: "document",
+    featured: false,
+    related: ["pdf-to-image", "word-counter", "text-cleanup"],
+    keywords: ["pdf", "text", "extract", "copy", "txt", "scanned", "ocr", "document"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [

@@ -64,6 +64,11 @@ export default defineConfig({
           import.meta.dirname,
           "pdf-page-reorder/index.html",
         ),
+        pdfToImage: resolve(import.meta.dirname, "pdf-to-image/index.html"),
+        pdfTextExtractor: resolve(
+          import.meta.dirname,
+          "pdf-text-extractor/index.html",
+        ),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

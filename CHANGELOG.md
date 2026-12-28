@@ -1,5 +1,11 @@
 # Unreleased
 
+- **Stage 1 Expansion COMPLETE — Batch 3 (2 new tools, 18 total verified)**:
+  - Extracted zero-dependency `packages/pdf/src/pageRanges.ts` (re-exported from `@privy-tools/pdf`), shrinking `pdfToImage` chunk from **427 kB → 8.96 kB** (**98% smaller!**).
+  - **PDF to Image (`/pdf-to-image/`)**: selected/all pages via `parsePageRanges`, PNG or JPEG (quality slider), 1×–3× resolution presets, progress & cancellation, preview grid, individual and batch downloads (`docs/pdf-to-image.png`).
+  - **PDF Text Extractor (`/pdf-text-extractor/`)**: populates `/tools/document/` category! Extracts selectable text with optional page headers, word/char count via `@privy-tools/text`, Copy + Download `.txt`, and honest scanned-PDF detection flagging OCR need (`docs/pdf-text-extractor.png`).
+  - Updated `public/sitemap.xml` (27 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, and Playwright e2e + axe suite (**28/28 pass**).
+
 - **Stage 1 Expansion — Batch 2 (3 new PDF tools, 16 total verified)**:
   - Added `pdfjs-dist` (`6.5.438`, Apache-2.0, **0 audit vulnerabilities**) via lazy-isolated `src/lib/pdfRender.ts` with preloaded local same-origin worker (`GlobalWorkerOptions.workerPort`, `blob:` thumbnails, zero CDN fetches, strict CSP intact).
   - Extended `@privy-tools/pdf` to `0.3.0` (`removePdfPages`, `rotatePdfPages`, `reorderPdfPages`).

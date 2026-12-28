@@ -32,7 +32,9 @@ export type LayoutCurrent =
   | "image-cropper"
   | "pdf-page-remover"
   | "pdf-rotator"
-  | "pdf-page-reorder";
+  | "pdf-page-reorder"
+  | "pdf-to-image"
+  | "pdf-text-extractor";
 
 interface LayoutProps {
   current: LayoutCurrent;

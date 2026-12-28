@@ -53,6 +53,8 @@ const routes = [
   "/pdf-page-remover/",
   "/pdf-rotator/",
   "/pdf-page-reorder/",
+  "/pdf-to-image/",
+  "/pdf-text-extractor/",
 ];
 
 const urls = routes

@@ -1,42 +1,41 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-27T20:51:00Z
+- **Last Updated (UTC)**: 2026-12-28T04:47:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Previous Verified Checkpoint**: `498f75a` (Stage 1 Batch 1 pushed; **Stage 1 Batch 2 — 3 PDF organization tools** verified locally in this commit).
+- **Previous Verified Checkpoint**: `601e322` (Stage 1 Batch 2 pushed; **Stage 1 Batch 3 — 8/8 Stage 1 tools, 18 total verified** in this commit).
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
-## Completed in This Checkpoint (Stage 1 Batch 2 — 16 Total Verified Tools)
+## Completed in This Checkpoint (Stage 1 COMPLETE — 18 Total Verified Tools)
 
-- Added **`pdfjs-dist` `6.5.438`** (Apache-2.0, **0 audit vulnerabilities**, 3 packages total) via lazy-isolated `src/lib/pdfRender.ts` with preloaded local same-origin worker (`GlobalWorkerOptions.workerPort`, `blob:` thumbnails, zero CDN fetches, single worker bundle after removing duplicate `.toString()` fallback).
-- Extended `@privy-tools/pdf` to `0.3.0`: `removePdfPages`, `rotatePdfPages`, `reorderPdfPages`.
-- **PDF Page Remover (`/pdf-page-remover/`)** — live thumbnails, multi-select deletion with Undo, prevents removing every page (`docs/pdf-page-remover.png`).
-- **PDF Rotator (`/pdf-rotator/`)** — individual & bulk `-90°`/`+90°` rotation with live CSS-rotated previews (`docs/pdf-rotator.png`).
-- **PDF Page Reorder (`/pdf-page-reorder/`)** — drag-and-drop + keyboard `Prev`/`Next` + Reverse/Reset controls (`docs/pdf-page-reorder.png`).
-- Updated `public/sitemap.xml` (25 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, `src/data/tools.ts`, `src/components/Layout.tsx`, and `.chip-row-spaced` polish on Image Cropper.
+- **PDF to Image (`/pdf-to-image/`)** — selected/all pages (`parsePageRanges`), PNG/JPEG + quality slider, 1×–3× resolution presets, progress & cancellation, preview grid, individual + batch downloads (`docs/pdf-to-image.png`).
+- **PDF Text Extractor (`/pdf-text-extractor/`)** — populates `/tools/document/`! Extracts selectable text with optional page headers, word/char count via `@privy-tools/text`, Copy + Download `.txt`, and honest scanned-PDF OCR detection (`docs/pdf-text-extractor.png`).
+- **Bundle optimization**: Split `parsePageRanges` into zero-dep `packages/pdf/src/pageRanges.ts` (re-exported from `@privy-tools/pdf`), cutting `pdfToImage` chunk size from **427 kB → 8.96 kB** (**98% smaller**).
+- Updated `public/sitemap.xml` (27 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, `src/data/tools.ts`, `src/components/Layout.tsx`.
 
-## Latest Verified Results (2026-12-27)
+## Latest Verified Results (2026-12-28)
 
 - `npm audit`: **0 vulnerabilities** (151 packages).
 - `npm run lint` / `npm run check`: **PASS**
 - `npm test` (Vitest 5.1.2): **51/51 PASS** (`text` 16, `json` 8, `csv` 7, `image` 7, `metadata` 5, `pdf` 8)
-- `npm run build` (Vite 8.4.4 MPA): **PASS** — 6 standalone libraries + 26 HTML entries (25 routes + `404.html`).
-- `npm run e2e` (Playwright Chromium desktop & mobile): **26/26 PASS (28.2 s)** — zero axe violations (WCAG 2.5.3 label-in-name verified), zero external requests, zero persistent storage by default, **offline PDF.js thumbnail rendering verified**.
+- `npm run build` (Vite 8.4.4 MPA): **PASS** — 6 standalone libraries + 28 HTML entries (27 routes + `404.html`).
+- `npm run e2e` (Playwright Chromium desktop & mobile): **28/28 PASS** — zero axe violations, zero external requests, zero persistent storage by default, offline PDF rendering & text extraction + scanned-PDF detection verified.
 
 ## Active Preview Channel (Previous `1f83717` Snapshot, 7-Day Expiry)
 
 - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires `2027-01-03T19:47:49Z`).
 - **`live` URL (`https://privy-tools.web.app`)**: **Untouched**.
 
-## Next Expansion Plan
+## Next Expansion Plan (Stage 2 — 7 Advanced Tools)
 
-1. **Stage 1 Batch 3 (reusing `src/lib/pdfRender.ts` — 2 tools → 18 total)**: **PDF to Image** (selected/all pages, JPG/PNG, resolution/scale, batch download) & **PDF Text Extractor** (selectable text, copy/download, clearly detect/flag scanned PDFs needing OCR — populates `/tools/document/`!).
-2. **Stage 2 (7 Advanced Tools)**: **QR Code Generator** (`qrcode` MIT / standalone `@privy-tools/qr`), **Add PDF Page Numbers** (`@privy-tools/pdf`), plus feasibility investigation & honest implementation/blocker docs for **PDF Compressor**, **Image to Text (OCR)**, **PDF to Word**, **Word to PDF**, **Excel to PDF**.
-
-## Pending Owner Actions
-
-- None blocking Stage 1 Batch 3 local development. Explicit owner approval remains required before `live` Firebase Hosting deploy, PR merge to `main`, npm publishing, public GitHub releases, paid services, or external program applications.
+1. **Quick, high-reliability local tools**:
+   - **Add PDF Page Numbers (`/pdf-page-numbers/`)** — extend `@privy-tools/pdf` (`pdf-lib` `StandardFonts`).
+   - **QR Code Generator (`/qr-code-generator/`)** — evaluate/add MIT `qrcode` (`1.5.4`) wrapped in standalone `@privy-tools/qr` with SVG & PNG export.
+2. **Feasibility investigation & honest implementation/blocker docs**:
+   - **PDF Compressor** (image re-compression via PDF.js + pdf-lib vs lossless object stream optimization — honest size caveats!)
+   - **Image to Text (OCR)** (local WASM `tesseract.js` + lazy-loaded language models — check CSP `connect-src 'none'` implications!)
+   - **PDF to Word**, **Word to PDF**, **Excel to PDF** (rigorously evaluate real editable output; NEVER fake editable Word conversion by embedding page images; write `docs/stage2-feasibility.md` documenting blockers/alternatives honestly!).
 
 ## Exact Next Recommended Action
 
-Implement **Stage 1 Batch 3** (**PDF to Image** and **PDF Text Extractor**) reusing `src/lib/pdfRender.ts` (`openPdfForRender`, `renderPdfPageToBlob`, `extractPdfText`), add unit + Playwright e2e + axe tests, update screenshots & sitemap, and push the verified checkpoint.
+Begin **Stage 2**: implement **Add PDF Page Numbers** and **QR Code Generator** (standalone `@privy-tools/qr` library), and publish the honest feasibility & blocker analysis in `docs/stage2-feasibility.md` for **PDF Compressor**, **Image to Text (OCR)**, **PDF to Word**, **Word to PDF**, and **Excel to PDF**.

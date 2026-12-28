@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("16 tools available")).toBeVisible();
+  await expect(page.getByText("18 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,20 +635,19 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("6 tools available")).toBeVisible();
+  await expect(page.getByText("8 tools available")).toBeVisible();
 
-  // Category page: honest empty state on /tools/document/
+  // Category page: /tools/document/ now contains PDF text extractor
   await page.goto("/tools/document/");
-  await expect(
-    page.getByRole("heading", { name: "Document tools are on the way" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Document Tools" })).toBeVisible();
+  await expect(page.getByText("1 tool available")).toBeVisible();
   const docAxe = await new AxeBuilder({ page }).analyze();
   expect(docAxe.violations.map((v) => v.id)).toEqual([]);
 
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("6 tools available")).toBeVisible();
+  await expect(page.getByText("8 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -869,5 +868,98 @@ test("pdf page remover, rotator, and reorder render local thumbnails offline and
     requests.filter(
       (u) => !u.startsWith("blob:") && !u.includes("pdf.worker"),
     ),
+  ).toEqual([]);
+});
+
+test("pdf to image and pdf text extractor work offline with scanned detection and pass axe", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+
+  // 1) PDF with real selectable text
+  const textDoc = await PDFDocument.create();
+  const font = await textDoc.embedFont(StandardFonts.Helvetica);
+  const pg1 = textDoc.addPage([400, 300]);
+  pg1.drawText("Hello Privy Tools local PDF extraction test!", {
+    x: 24,
+    y: 220,
+    size: 14,
+    font,
+  });
+  const textPdfBytes = Buffer.from(await textDoc.save());
+
+  // 2) Blank PDF simulating a scanned / image-only PDF
+  const blankDoc = await PDFDocument.create();
+  blankDoc.addPage([200, 300]);
+  const blankPdfBytes = Buffer.from(await blankDoc.save());
+
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+
+  // PDF to Image
+  await page.goto("/pdf-to-image/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "hello.pdf",
+    mimeType: "application/pdf",
+    buffer: textPdfBytes,
+  });
+  await expect(page.getByText("1 page(s) loaded locally")).toBeVisible();
+  await page.getByRole("button", { name: "Convert to images" }).click();
+  await expect(page.getByText("Rendered 1 image(s) locally")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-to-image-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+  expect(
+    requests.filter((u) => !u.startsWith("blob:") && !u.includes("pdf.worker")),
+  ).toEqual([]);
+
+  // PDF Text Extractor — selectable text PDF
+  await context.setOffline(false);
+  await page.goto("/pdf-text-extractor/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "hello.pdf",
+    mimeType: "application/pdf",
+    buffer: textPdfBytes,
+  });
+  await expect(page.getByText("Extracted text from 1 page(s)")).toBeVisible();
+  await expect(page.getByLabel("Extracted text")).toHaveValue(
+    /Hello Privy Tools local PDF extraction test!/,
+  );
+  await expect(page.getByText("Text layer")).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-text-extractor-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+
+  // PDF Text Extractor — scanned / blank PDF warning
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "scanned.pdf",
+    mimeType: "application/pdf",
+    buffer: blankPdfBytes,
+  });
+  await expect(
+    page.getByText(/appears to be scanned or image-only/),
+  ).toBeVisible();
+  await expect(page.getByText("OCR needed")).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(
+    requests.filter((u) => !u.startsWith("blob:") && !u.includes("pdf.worker")),
   ).toEqual([]);
 });
