@@ -48,20 +48,16 @@ All 10 planned Phase 2 tools are now implemented as static routes on
 - **Stage 1 Essential Tools (8/8 complete)**: Image to PDF, PDF to Image,
   Image Compressor, Image Cropper, PDF Page Remover, PDF Rotator, PDF Page
   Reorder, and PDF Text Extractor.
-- **Stage 2 Local Tools Completed (2/7)**: Add PDF Page Numbers
-  (`@privy-tools/pdf` `0.4.0`) and QR Code Generator (`@privy-tools/qr` `0.1.0`,
-  `qrcode` MIT) — bringing the verified toolkit to **20 tools and 7 MIT
-  libraries**.
-- **Stage 2 Remaining Advanced Tools (5 — researched, intentionally unlisted)**:
-  - **PDF Compressor** — evaluate embedded-image recompression vs opt-in
-    scanned-mode rasterization with honest size/text caveats.
-  - **Image to Text (OCR)** — evaluate self-hosted `tesseract.js` WASM +
-    lazy-loaded language data with route-scoped CSP and explicit download
-    consent.
-  - **PDF to Word (`.docx`)**, **Word to PDF (`.docx`)**, **Excel to PDF (`.xlsx`)**
-    — see [`docs/stage2-feasibility.md`](docs/stage2-feasibility.md) for honest
-    layout-fidelity blockers. Privy Tools never wraps PDF page images inside a
-    Word file and labels it editable conversion.
+- **Stage 2 Advanced Tools Completed (7/7 + Photo & Signature Resizer — 26 verified tools total)**:
+  - **Add PDF Page Numbers (`/pdf-page-numbers/`)** — `@privy-tools/pdf` `0.4.0` (lossless vector overlay).
+  - **QR Code Generator (`/qr-code-generator/`)** — `@privy-tools/qr` `0.1.0` (`qrcode` MIT, PNG & SVG).
+  - **PDF Compressor (`/pdf-compressor/`)** — `@privy-tools/pdf` `0.5.0` (lossless object-stream optimization + opt-in scanned mode with explicit warning and honest no-reduction checks).
+  - **Image Suite Upgrades + Photo & Signature Resizer (`/photo-signature-resizer/`)** — `@privy-tools/image` `0.3.0` (percentage & 2×/3×/4× conventional upscaling, fit/fill/stretch, target-size compressor solver, editable photo/signature limits with zero hard-coded rules).
+  - **Image to Text OCR (`/image-to-text/`)** — self-hosted `tesseract.js` `7.0.0` + MIT `eng`/`mal`/`hin` models with explicit download consent, route-scoped CSP, progress/cancellation, and zero third-party CDN calls.
+  - **PDF to Word (`/pdf-to-word/`)**, **Word to PDF (`/word-to-pdf/`)**, and **Excel to PDF (`/excel-to-pdf/`)** — genuine editable `.docx` export (never image-in-DOCX), safe DOM-parsed `.docx` preview & PDF export, and `.xlsx` sheet-to-PDF table export with prominent scope/formatting caveats documented in [`docs/stage2-feasibility.md`](docs/stage2-feasibility.md).
+- **Future Research (not yet implemented)**:
+  - Local WebAssembly/WebGPU AI super-resolution (clearly distinct from conventional interpolation upscaling).
+  - Complex layout-preserving Office conversion (multi-column PDFs, charts, pivot tables, non-Latin PDF font embedding) — requires evaluating larger WASM engines or optional opt-in self-hosted backends.
 
 ## Maintainer evidence
 

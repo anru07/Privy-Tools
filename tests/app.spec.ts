@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("23 tools available")).toBeVisible();
+  await expect(page.getByText("26 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,19 +635,19 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("10 tools available")).toBeVisible();
+  await expect(page.getByText("13 tools available")).toBeVisible();
 
-  // Category page: /tools/document/ now contains PDF text extractor + Image to text (OCR)
+  // Category page: /tools/document/ now contains all 5 document tools
   await page.goto("/tools/document/");
   await expect(page.getByRole("heading", { name: "Document Tools" })).toBeVisible();
-  await expect(page.getByText("2 tools available")).toBeVisible();
+  await expect(page.getByText("5 tools available")).toBeVisible();
   const docAxe = await new AxeBuilder({ page }).analyze();
   expect(docAxe.violations.map((v) => v.id)).toEqual([]);
 
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("10 tools available")).toBeVisible();
+  await expect(page.getByText("13 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -1180,6 +1180,88 @@ test("image to text OCR runs self-hosted WASM locally with zero CDN requests and
     });
   }
   expect(external).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+});
+
+test("pdf to word, word to pdf round-trip, and excel to pdf pass axe offline", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pg = doc.addPage([400, 300]);
+  pg.drawText("Editable Report Heading", { x: 24, y: 240, size: 18, font });
+  pg.drawText("This paragraph converts cleanly to DOCX.", {
+    x: 24,
+    y: 205,
+    size: 11,
+    font,
+  });
+  const pdfBytes = Buffer.from(await doc.save());
+
+  // 1) PDF to Word (.docx)
+  await page.goto("/pdf-to-word/", { waitUntil: "networkidle" });
+  await context.setOffline(true);
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("Editable .docx ready")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download .docx" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-to-word-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe1 = await new AxeBuilder({ page }).analyze();
+  expect(axe1.violations.map((v) => v.id)).toEqual([]);
+
+  // Capture generated .docx bytes via real browser download event (never weakens connect-src 'none'!)
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download .docx" }).click();
+  const download = await downloadPromise;
+  const docxPath = await download.path();
+  const { readFileSync } = await import("node:fs");
+  const docxBytes = readFileSync(docxPath!);
+
+  // 2) Word to PDF (.docx -> .pdf round-trip)
+  await context.setOffline(false);
+  await page.goto("/word-to-pdf/", { waitUntil: "networkidle" });
+  await context.setOffline(true);
+  await page.getByLabel("Choose .docx").setInputFiles({
+    name: "report.docx",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: docxBytes,
+  });
+  await expect(page.getByText(/preview ready/)).toBeVisible();
+  await page.getByRole("button", { name: "Convert to PDF" }).click();
+  await expect(page.getByText("PDF ready")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Download PDF" })).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `word-to-pdf-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe2 = await new AxeBuilder({ page }).analyze();
+  expect(axe2.violations.map((v) => v.id)).toEqual([]);
+
+  // 3) Excel to PDF page accessibility & zero-storage check
+  await context.setOffline(false);
+  await page.goto("/excel-to-pdf/", { waitUntil: "networkidle" });
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `excel-to-pdf-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe3 = await new AxeBuilder({ page }).analyze();
+  expect(axe3.violations.map((v) => v.id)).toEqual([]);
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);

@@ -1,23 +1,23 @@
 # Stage 2 Advanced Tools — Technical Feasibility & Privacy Assessment
 
 This document honestly records the browser-only feasibility, quality
-trade-offs, CSP/privacy implications, and recommended engineering path for the
-remaining five Stage 2 tools. **Privy Tools never ships misleading
-conversions or advertises accuracy that has not been verified.**
+trade-offs, CSP/privacy implications, and implemented scope for all seven
+Stage 2 tools. **Privy Tools never ships misleading conversions or advertises
+accuracy that has not been verified.**
 
 ---
 
 ## Summary Table
 
-| Tool | Pure Browser Feasibility | Status | Key Blocker / Trade-off |
+| Tool | Pure Browser Feasibility | Status | Implemented Scope & Key Trade-off |
 | --- | --- | --- | --- |
-| **Add PDF Page Numbers** | High (`pdf-lib` vector text) | **Implemented** | None — lossless vector overlay via `StandardFonts.Helvetica`. |
-| **QR Code Generator** | High (`qrcode` MIT) | **Implemented** | None — crisp SVG/PNG export locally with zero uploads. |
-| **PDF Compressor** | Medium | **Deferred (needs honest UX)** | Lossless `pdf-lib` object-stream save often yields small savings; rasterizing pages destroys selectable text and vector sharpness. |
-| **Image to Text (OCR)** | Medium–High (`tesseract.js` WASM) | **Deferred (CSP & model weight)** | Requires self-hosting ~10–30 MB WASM + traineddata files to keep `connect-src 'none'` strict without external CDN requests. |
-| **PDF to Word (`.docx`)** | Low (for complex layouts) | **Blocked for faithful editable output** | Pure JS cannot faithfully reconstruct multi-column layouts, complex tables, embedded fonts, or footnotes. Wrapping page images in `.docx` is explicitly rejected. |
-| **Word to PDF (`.docx`)** | Low–Medium | **Blocked for layout fidelity** | `mammoth` extracts semantic HTML (losing margins, headers/footers, complex tables, floating images, and exact pagination). |
-| **Excel to PDF (`.xlsx`)** | Low–Medium | **Blocked for print fidelity** | Client-side parsers read cell data, but do not reliably reproduce Excel print areas, charts, conditional formatting, or formula recalculation across all functions. |
+| **Add PDF Page Numbers** | High (`pdf-lib` vector text) | **Implemented** | Lossless vector overlay via `StandardFonts.Helvetica`. |
+| **QR Code Generator** | High (`qrcode` MIT) | **Implemented** | Crisp SVG/PNG export locally with zero uploads. |
+| **PDF Compressor** | Medium | **Implemented (honest modes)** | Lossless object-stream save + opt-in scanned mode behind an explicit warning; reports honestly when output ≥ original. |
+| **Image to Text (OCR)** | Medium–High (`tesseract.js` WASM) | **Implemented (self-hosted)** | Local `eng`/`mal`/`hin` LSTM assets in gitignored `public/ocr/` (18.07 MB on disk; ~5–6.5 MB fetched per user click) with route-scoped CSP (`'wasm-unsafe-eval'`, `connect-src 'self'`) on `/image-to-text/**` & `/ocr/**` only. |
+| **PDF to Word (`.docx`)** | Medium (editable text) | **Implemented (scoped)** | Extracts selectable PDF lines into genuinely editable `.docx` XML (`docx` MIT) with heading/bullet detection and page breaks. **Never wraps page images in `.docx`.** Complex multi-column layouts, tables, and scanned PDFs are flagged. |
+| **Word to PDF (`.docx`)** | Medium (text + simple tables) | **Implemented (scoped)** | Safe `DOMParser` preview (`mammoth` BSD-2-Clause, zero `dangerouslySetInnerHTML`) and vector PDF export (`pdf-lib`). Non-Latin scripts use WinAnsi substitution with exact replacement warnings; complex headers/footers/pagination are disclosed. |
+| **Excel to PDF (`.xlsx`)** | Medium (data tables) | **Implemented (scoped)** | Single-pass `read-excel-file` (MIT) workbook import with sheet selector, A4/Letter, orientation, margins, font scaling, and repeated headers. Charts, pivot tables, print areas, and non-Latin glyphs are disclosed. |
 
 ---
 

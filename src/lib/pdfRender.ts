@@ -141,6 +141,7 @@ export async function renderPdfThumbnails(
   }
 }
 
+
 export interface ExtractedPageText {
   pageNumber: number;
   text: string;
@@ -188,6 +189,72 @@ export async function extractPdfText(
       pageCount: opened.doc.numPages,
       pages,
       totalChars,
+      likelyScanned: opened.doc.numPages > 0 && totalChars / count < 15,
+    };
+  } finally {
+    await opened.destroy();
+  }
+}
+
+export interface StructuredPdfLine {
+  text: string;
+  fontSize: number;
+  pageNumber: number;
+}
+
+/** Extracts PDF lines grouped by baseline Y coordinate with approximate font sizes. */
+export async function extractPdfStructuredLines(
+  bytes: Uint8Array,
+  maxPages = 200,
+): Promise<{
+  pageCount: number;
+  lines: StructuredPdfLine[];
+  likelyScanned: boolean;
+}> {
+  const opened = await openPdfForRender(bytes);
+  try {
+    const count = Math.min(opened.doc.numPages, maxPages);
+    const allLines: StructuredPdfLine[] = [];
+    let totalChars = 0;
+    for (let p = 1; p <= count; p++) {
+      const page = await opened.doc.getPage(p);
+      try {
+        const content = await page.getTextContent();
+        const buckets: Array<{ y: number; items: Array<{ x: number; str: string; size: number }> }> = [];
+        for (const raw of content.items) {
+          if (!("str" in raw) || typeof raw.str !== "string" || !raw.str.trim()) continue;
+          const tr = Array.isArray(raw.transform) ? raw.transform : [1, 0, 0, 1, 0, 0];
+          const x = Number(tr[4] ?? 0);
+          const y = Number(tr[5] ?? 0);
+          const size = Math.max(6, Math.hypot(Number(tr[0] ?? 0), Number(tr[1] ?? 0)) || 11);
+          const existing = buckets.find((b) => Math.abs(b.y - y) <= size * 0.45);
+          if (existing) {
+            existing.items.push({ x, str: raw.str, size });
+          } else {
+            buckets.push({ y, items: [{ x, str: raw.str, size }] });
+          }
+        }
+        buckets.sort((a, b) => b.y - a.y);
+        for (const b of buckets) {
+          b.items.sort((a, c) => a.x - c.x);
+          const text = b.items
+            .map((i) => i.str)
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (!text) continue;
+          const avgSize =
+            b.items.reduce((sum, i) => sum + i.size, 0) / b.items.length;
+          totalChars += text.length;
+          allLines.push({ text, fontSize: avgSize, pageNumber: p });
+        }
+      } finally {
+        page.cleanup();
+      }
+    }
+    return {
+      pageCount: opened.doc.numPages,
+      lines: allLines,
       likelyScanned: opened.doc.numPages > 0 && totalChars / count < 15,
     };
   } finally {

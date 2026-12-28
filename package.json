@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "",
   "scripts": {
-    "test": "vitest run tests/text.test.ts tests/json.test.ts tests/csv.test.ts tests/image.test.ts tests/metadata.test.ts tests/pdf.test.ts tests/qr.test.ts",
+    "test": "vitest run tests/text.test.ts tests/json.test.ts tests/csv.test.ts tests/image.test.ts tests/metadata.test.ts tests/pdf.test.ts tests/qr.test.ts tests/office.test.ts",
     "build": "node scripts/copy-ocr-assets.mjs && npm run build --prefix packages/text && npm run build --prefix packages/json && npm run build --prefix packages/csv && npm run build --prefix packages/image && npm run build --prefix packages/metadata && npm run build --prefix packages/pdf && npm run build --prefix packages/qr && vite build",
     "dev": "vite",
     "lint": "eslint src packages/text/src packages/json/src packages/csv/src packages/image/src packages/metadata/src packages/pdf/src packages/qr/src tests",
@@ -31,11 +31,14 @@
     "@tesseract.js-data/eng": "^1.0.0",
     "@tesseract.js-data/hin": "^1.0.0",
     "@tesseract.js-data/mal": "^1.0.0",
+    "docx": "^9.21.0",
+    "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {

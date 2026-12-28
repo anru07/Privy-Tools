@@ -60,6 +60,9 @@ const routes = [
   "/pdf-compressor/",
   "/photo-signature-resizer/",
   "/image-to-text/",
+  "/pdf-to-word/",
+  "/word-to-pdf/",
+  "/excel-to-pdf/",
 ];
 
 const urls = routes

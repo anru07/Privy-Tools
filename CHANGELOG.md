@@ -1,5 +1,15 @@
 # Unreleased
 
+- **Office Conversion Suite + Homepage Featured Refresh (26 verified tools total)**:
+  - Added audited dependencies: `docx` `9.21.0` (MIT), `read-excel-file` `9.3.32` (MIT), `mammoth` `1.13.1` (BSD-2-Clause) — `npm audit`: **0 vulnerabilities** (`227` packages).
+  - Created `src/lib/officeConvert.ts` (`sanitizeWinAnsi`, `pdfLinesToDocx`, `parseSafeDocxBlocks` via `DOMParser` with zero `dangerouslySetInnerHTML`, `rowsToPdf`, `docxBlocksToPdf`) and added baseline-grouped `extractPdfStructuredLines` in `src/lib/pdfRender.ts`.
+  - **PDF to Word (`/pdf-to-word/`)**: generates genuinely editable `.docx` XML (headings, paragraphs, lists, page breaks — never embeds raster images as fake editable output); warns on scanned PDFs and links to `/image-to-text/` (`docs/pdf-to-word.png`).
+  - **Word to PDF (`/word-to-pdf/`)**: safe DOM-parsed `.docx` preview and paginated vector PDF export via `pdf-lib`, disclosing WinAnsi non-Latin substitution counts and layout limits (`docs/word-to-pdf.png`).
+  - **Excel to PDF (`/excel-to-pdf/`)**: single-pass `.xlsx` import, instant sheet switcher, A4/Letter, Portrait/Landscape, margins, font size, repeated header row, live table preview, and honest scope note (`docs/excel-to-pdf.png`).
+  - Updated homepage featured tools (`src/data/tools.ts`) to the 6 highest-demand verified tools: **Image resizer**, **PDF merger**, **Image to PDF**, **Image compressor**, **PDF compressor**, and **Image to text (OCR)** (`docs/home.png`).
+  - Updated `public/sitemap.xml` (35 URLs), `scripts/generate-seo.mjs`, `vite.config.ts`, `tests/office.test.ts` (**59/59** Vitest tests pass), and Playwright round-trip download/axe test (`36/38` full run + `2/2` targeted re-run after CSP-safe `download` event fix).
+  - Re-verified standalone `npm pack` consumer installation across all **7/7 MIT libraries** (including `@privy-tools/image@0.3.0` and `@privy-tools/pdf@0.5.0`).
+
 - **Self-Hosted Image to Text (OCR) (`/image-to-text/`, 23rd verified tool)**:
   - Added self-hosted `tesseract.js` `7.0.0` (Apache-2.0) + MIT language models (`@tesseract.js-data/{eng,mal,hin}`, **0 audit vulnerabilities**).
   - `scripts/copy-ocr-assets.mjs` copies minimal worker, 3 LSTM WASM core wrappers (`lstm`, `simd-lstm`, `relaxedsimd-lstm`), and `eng`/`mal`/`hin` `.traineddata.gz` into gitignored `public/ocr/` (**18.07 MB** on disk; browser downloads only 1 core + 1 model on user click: ~6.54 MB English, ~6.39 MB Malayalam, ~5.05 MB Hindi).
