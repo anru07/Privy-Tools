@@ -35,14 +35,33 @@ capacity and actual demand are clear.
 ## Phase 2 completion update · 27 December 2026
 
 All 10 planned Phase 2 tools are now implemented as static routes on
-`feature/local-text-tools`, backed by 6 reusable MIT libraries
-(`@privy-tools/text` `0.2.0`, `@privy-tools/json` `0.1.0`,
-`@privy-tools/csv` `0.1.0`, `@privy-tools/image` `0.1.0`,
-`@privy-tools/metadata` `0.1.0`, `@privy-tools/pdf` `0.1.0` with `pdf-lib`).
-See the full [pre-release audit & release plan](docs/release-readiness.md).
-Do not begin expanding toward 25 or 50+ tools until release-readiness items
-(hosting/header choice, real-device & screen-reader checks, owner approval for
-merge/deploy/release) are resolved.
+`feature/local-text-tools`, backed by reusable MIT libraries. See the full
+[pre-release audit & release plan](docs/release-readiness.md).
+
+## Phase 2 scalable expansion · 28 December 2026
+
+- **Architecture & Navigation Redesign**: Compact homepage (`/`), desktop mega
+  menu, mobile drawer, global `/` search, filterable `/tools/` directory, 6
+  dedicated category pages (`/tools/{pdf,image,document,text,developer,privacy}/`),
+  `/libraries/`, breadcrumbs, related tools, and opt-in tool-ID-only local
+  favorites/history (`src/lib/preferences.ts`).
+- **Stage 1 Essential Tools (8/8 complete)**: Image to PDF, PDF to Image,
+  Image Compressor, Image Cropper, PDF Page Remover, PDF Rotator, PDF Page
+  Reorder, and PDF Text Extractor.
+- **Stage 2 Local Tools Completed (2/7)**: Add PDF Page Numbers
+  (`@privy-tools/pdf` `0.4.0`) and QR Code Generator (`@privy-tools/qr` `0.1.0`,
+  `qrcode` MIT) — bringing the verified toolkit to **20 tools and 7 MIT
+  libraries**.
+- **Stage 2 Remaining Advanced Tools (5 — researched, intentionally unlisted)**:
+  - **PDF Compressor** — evaluate embedded-image recompression vs opt-in
+    scanned-mode rasterization with honest size/text caveats.
+  - **Image to Text (OCR)** — evaluate self-hosted `tesseract.js` WASM +
+    lazy-loaded language data with route-scoped CSP and explicit download
+    consent.
+  - **PDF to Word (`.docx`)**, **Word to PDF (`.docx`)**, **Excel to PDF (`.xlsx`)**
+    — see [`docs/stage2-feasibility.md`](docs/stage2-feasibility.md) for honest
+    layout-fidelity blockers. Privy Tools never wraps PDF page images inside a
+    Word file and labels it editable conversion.
 
 ## Maintainer evidence
 

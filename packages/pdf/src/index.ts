@@ -41,7 +41,7 @@ export type PdfOutputResult =
   | { ok: true; bytes: Uint8Array; pageCount: number; fileCount: number }
   | PdfFailure;
 
-import { parsePageRanges, type PageRangeResult } from "./pageRanges";
+import { parsePageRanges, type PageRangeResult } from "./pageRanges.js";
 
 export { parsePageRanges, type PageRangeResult };
 

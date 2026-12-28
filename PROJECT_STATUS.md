@@ -49,44 +49,44 @@ deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-28)
 
+- **GitHub Actions CI**: **18/18 consecutive green runs**, latest `daa60a1` (run `52227701218`) — **success**.
+- **Standalone `npm pack` consumer test (7/7 PASS)**: Fixed native Node.js ESM import extension in `@privy-tools/pdf` (`./pageRanges` → `./pageRanges.js`); all 7 tarballs (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.2.0`, `metadata@0.1.0`, `pdf@0.4.0`, `qr@0.1.0`) passed isolated install, `LICENSE`/`README.md`/`CHANGELOG.md`/`dist/index.{js,d.ts}`, `sideEffects: false`, and live API checks.
+- **Static security scan (`src/`)**: **0 matches** for `style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, or `innerHTML`.
 - **`npm audit`**: **0 vulnerabilities** (180 packages; added `pdfjs-dist` `6.5.438` Apache-2.0 and `qrcode` `1.5.4` MIT).
-- **Stage 2 Batch 1 verification (local)**:
+- **Local verification suite**:
   - `npm run lint` / `npm run check`: **PASS**
   - `npm test` (Vitest 5.1.2): **54/54 PASS** (`text` 16, `json` 8, `csv` 7, `image` 7, `metadata` 5, `pdf` 9, `qr` 2)
-  - `npm run build` (Vite 8.4.4 MPA): **PASS (4.49 s)** — 7 standalone libraries + 30 HTML entries (29 routes + `404.html`).
+  - `npm run build` (Vite 8.4.4 MPA): **PASS (850 ms)** — 7 standalone libraries + 30 HTML entries (29 routes + `404.html`).
   - `npm run e2e` (Playwright Chromium desktop & mobile): **30/30 PASS (1.7 m)** — zero axe violations, strict CSP (`worker-src 'self'`, `connect-src 'none'`, zero inline styles), offline processing across all 20 tools, empty storage by default.
-- **GitHub Actions CI**: `1f83717` (run `52163075350`) — **success** (**14/14** consecutive green runs through `1f83717`; `529c179`, `498f75a`, `601e322`, `0768078` pushed cleanly).
-- **Temporary Firebase Hosting preview deploy (previous `1f83717` snapshot, Spark Free — `live` untouched)**:
-  - **Preview URL**: `https://privy-tools--preview-pr59yc1d.web.app` (version `a598922dbb8bd0b6`, expires **`2027-01-03T19:47:49Z`** / 7 days).
-  - **Live HTTP headers verified**: `200` on all 11 routes, `Content-Security-Policy` (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`), `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Strict-Transport-Security: max-age=31556926; includeSubDomains; preload`, **`X-Robots-Tag: noindex`** (not indexed by search engines!), `Cache-Control: public, max-age=0, must-revalidate` (HTML) & `public, max-age=31536000, immutable` (`/assets/**`).
-  - **Routing & SEO files verified**: `/word-counter` → `301` → `/word-counter/`, `/this-route-does-not-exist/` → `404` serving custom `404.html` with CSP + `noindex`, `/robots.txt` & `/sitemap.xml` (`11` URLs) → `200`.
-  - **Live Playwright verification (all 10 tools + 11 routes)**: desktop (`1366×900` light) & mobile (`360×800` dark) — direct URLs, page refresh, navigation, 404, empty storage, zero horizontal overflow, **zero axe violations**, `POST_LOAD_NETWORK_REQUESTS []`, `EXTERNAL_REQUESTS []`, `NON_GET_REQUESTS []`, `PAGE_ERRORS []`. (Only expected console message was the single `404` from the deliberate `/missing-path/` check.)
-  - **Live Lighthouse 12.8.2 mobile (5 key HTTPS preview routes)**:
-    - `/` : **100** Perf / **100** A11y / **100** BP / `61`* SEO | LCP `1,318 ms` | CLS `0` | TBT `22 ms`
-    - `/word-counter/` : **100** / **100** / **100** / `61`* | LCP `1,246 ms` | CLS `0` | TBT `55 ms`
-    - `/json-formatter/` : **100** / **100** / **100** / `61`* | LCP `1,293 ms` | CLS `0` | TBT `1 ms`
-    - `/image-resizer/` : **100** / **100** / **100** / `61`* | LCP `1,287 ms` | CLS `0` | TBT `0 ms`
-    - `/pdf-merger/` : **100** / **100** / **100** / `61`* | LCP `1,344 ms` | CLS `0` | TBT `0 ms`
-    - \* `SEO: 61` is expected on the **preview** channel because Firebase sends `X-Robots-Tag: noindex` to block indexing (plus `connect-src 'none'` blocks Lighthouse's in-page `robots.txt` probe).
-  - **Spark quota note**: CLI does not expose live byte-quota counters; check the Firebase Console **Usage and billing** tab directly. Built `dist/` payload is lightweight (~0.7 MB total, `pdf.worker.js` lazy-loaded strictly on PDF routes). No billing account attached.
-- **Firebase Hosting preparation (`privy-tools`, `https://privy-tools.web.app`)**:
-  - Installed official Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services added to `package.json`).
-  - `firebase.json`, `.firebaserc`, `.gitignore`, custom `404.html`, `public/robots.txt`, `public/sitemap.xml`, canonical/`og:url` on all 11 HTML pages, manual-only `.github/workflows/firebase-hosting.yml`.
-  - Remote project access verified (`privy-tools`, project number `713786779658`, single isolated project, `live` channel untouched).
-- **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (CI baseline: Node 24 LTS; local desktop verified on Node 26.15.1 / npm 11.21.3).
-- **`npm audit`**: **0 vulnerabilities** (148 packages). Note: `pdf-lib` `1.17.1` was last published on `2022-05-12`; monitor advisories via Dependabot and `npm audit`.
-- **`npm run lint` / `npm run check`**: **PASS** (strict TS, ESLint across `src`, all 6 packages, `tests`).
-- **`npm test` (Vitest 5.1.2)**: **47/47 PASS** (`text` 16, `json` 8, `csv` 7, `image` 5, `metadata` 5, `pdf` 6).
-- **`npm run build` (Vite 8.4.4 MPA)**: **PASS (743 ms)** — 6 standalone libraries + 12 HTML entries (11 routes + `404.html`).
-- **`npm run e2e` (Playwright Chromium)**: **20/20 PASS (21.9 s)** — axe, CSP (`connect-src 'none'`, `img-src 'self' blob:`), zero external requests, offline edits/processing, empty storage.
-- **Cross-browser (all 11 routes)**: **Chromium**, **Firefox 162.0.1**, **WebKit 27.2** — all **PASS**. Note: Firefox `Intl.Segmenter` (`"en"`) counts `5` words vs `6` in Chromium/WebKit on the multilingual example (`34` chars / `60` bytes identical on all 3).
-- **Standalone `npm pack` consumer test**: **6/6 PASS** (all 6 libraries installed as tarballs in isolated ESM project, `sideEffects: false`, `LICENSE`, `README.md`, `CHANGELOG.md`, `dist/index.{js,d.ts}`).
-- **Lighthouse 12.8.2 mobile (all 11 routes, local `vite preview` + CSP, no field/CrUX data)**:
-  - Performance: **99–100** across all 11 routes (`/` 100, `/json-formatter/` 100, `/text-cleanup/` 100, `/text-compare/` 100; remaining 7 routes 99).
-  - Accessibility: **100** across all 11 routes.
-  - Best Practices: **100** across all 11 routes.
-  - LCP: **1,550–1,670 ms** (< 2.5 s target). CLS: **0–0.0002** (< 0.1 target). TBT: **0–3 ms**.
-  - SEO: **92** across all 11 routes — sole deduction is `robots-txt` because Lighthouse's in-page fetch was blocked by our own `connect-src 'none'` CSP (`dist/robots.txt` is present and valid).
+- **Local Lighthouse 12 mobile (10 redesigned/new routes, `vite preview` + CSP, lab data only)**:
+  - `/` : **100** Perf / **100** A11y / **100** BP / `92`* SEO | LCP `1,663 ms` | CLS `0` | TBT `0 ms`
+  - `/tools/` : **100** / **100** / **100** / `92`* | LCP `1,661 ms` | CLS `0` | TBT `0 ms`
+  - `/libraries/` : **100** / **100** / **100** / `92`* | LCP `1,664 ms` | CLS `0` | TBT `0 ms`
+  - `/tools/pdf/` : **99** / **100** / **100** / `92`* | LCP `1,551 ms` | CLS `0` | TBT `0 ms`
+  - `/tools/document/` : **100** / **100** / **100** / `92`* | LCP `1,662 ms` | CLS `0` | TBT `0 ms`
+  - `/image-to-pdf/` : **99** / **100** / **100** / `92`* | LCP `1,812 ms` | CLS `0.0017` | TBT `0 ms`
+  - `/pdf-to-image/` : **95** / **100** / **100** / `92`* | LCP `2,410 ms` | CLS `0` | TBT `0 ms`
+  - `/pdf-text-extractor/` : **97** / **100** / **100** / `92`* | LCP `2,260 ms` | CLS `0` | TBT `0 ms`
+  - `/pdf-page-numbers/` : **99** / **100** / **100** / `92`* | LCP `1,662 ms` | CLS `0.0014` | TBT `0 ms`
+  - `/qr-code-generator/` : **98** / **100** / **100** / `92`* | LCP `1,659 ms` | CLS `0.0027` | TBT `151 ms`
+  - \* `SEO: 92` is expected locally because `connect-src 'none'` blocks Lighthouse's in-page `robots.txt` probe (`dist/robots.txt` is valid).
+- **Updated 7-day Firebase Hosting preview deploy (2026-12-28, Spark Free — `live` untouched)**:
+  - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`** (version **`cd432494b24c9004`**, expires **`2027-01-04T05:10:50Z`** / 7 days).
+  - **Live HTTP verification (all 29 routes)**: `200`, strict `Content-Security-Policy` (`connect-src 'none'`, `frame-ancestors 'none'`), HSTS, **`X-Robots-Tag: noindex`** (excluded from search indexing), `/tools` → `301` → `/tools/`, `/this-route-does-not-exist/` → `404` custom page, `/sitemap.xml` = **29 URLs**.
+  - **Live Playwright (10 redesigned/new routes, desktop light & mobile dark)**: **0 axe violations, 0 external requests, 0 non-GET requests, 0 horizontal overflow, 0 persistent storage**.
+  - **Spark quota note**: CLI does not expose live byte-quota counters; check the Firebase Console **Usage and billing** tab directly. No billing account attached.
+- **Prior 10-tool baseline checks (2026-12-27)**: Chromium + Firefox 162.0.1 + WebKit 27.2 all passed; local Lighthouse 12.8.2 mobile hit 99–100 Perf / 100 A11y / 100 BP across all 11 baseline routes; live HTTPS preview of baseline hit 100/100/100 across 5 key routes. See [`docs/release-readiness.md`](docs/release-readiness.md).
+- **Firebase Hosting config (`privy-tools`, `https://privy-tools.web.app`)**: Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services in `package.json`). Manual-only `.github/workflows/firebase-hosting.yml`.
+- **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (verified locally on Node 26.15.1 / npm 11.21.3).
+
+## Remaining Roadmap Items (Unlisted Until Verified)
+
+See [`docs/stage2-feasibility.md`](docs/stage2-feasibility.md) for honest browser-only evaluations and privacy-first alternatives:
+1. **PDF Compressor**
+2. **Image to Text (OCR)** — self-hosted `tesseract.js` WASM candidate with explicit download consent & route-scoped CSP
+3. **PDF to Word (`.docx`)** — no fake image-in-DOCX output
+4. **Word to PDF (`.docx`)**
+5. **Excel to PDF (`.xlsx`)**
 
 ## Security & Robustness Fixes in This Audit
 

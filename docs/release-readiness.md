@@ -117,6 +117,26 @@ declaration/doc checks:
 
 ---
 
+## 6. Phase 2 Scalable Expansion Final Verification · 2026-12-28
+
+Updated milestone on `feature/local-text-tools`: **20 verified local tools**,
+**7 standalone MIT libraries**, **29 static routes + custom `404.html`**.
+
+- **Hosted CI (GitHub Actions API)**: **18/18 consecutive green runs**, latest `daa60a1` (run `52227701218`) = **success**.
+- **Standalone `npm pack` consumer test (7/7 PASS)**:
+  Caught and fixed a genuine Node.js native ESM bug in `@privy-tools/pdf` (`./pageRanges` → `./pageRanges.js`). All 7 tarballs (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.2.0`, `metadata@0.1.0`, `pdf@0.4.0`, `qr@0.1.0`) passed clean install, required docs/licenses, `sideEffects: false`, and live API assertions.
+- **Static security scan (`src/`)**: **0 matches** for `style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, or `innerHTML`.
+- **`npm audit`**: **0 vulnerabilities** (180 packages).
+- **Local Lighthouse 12 mobile (10 redesigned/new routes, `vite preview` + CSP, lab data only)**:
+  `/` **100/100/100** (LCP 1,663 ms, CLS 0) · `/tools/` **100/100/100** (1,661 ms, 0) · `/libraries/` **100/100/100** (1,664 ms, 0) · `/tools/pdf/` **99/100/100** (1,551 ms, 0) · `/tools/document/` **100/100/100** (1,662 ms, 0) · `/image-to-pdf/` **99/100/100** (1,812 ms, 0.0017) · `/pdf-to-image/` **95/100/100** (2,410 ms, 0) · `/pdf-text-extractor/` **97/100/100** (2,260 ms, 0) · `/pdf-page-numbers/` **99/100/100** (1,662 ms, 0.0014) · `/qr-code-generator/` **98/100/100** (1,659 ms, 0.0027, TBT 151 ms).
+  *(SEO `92` on every route is the documented `connect-src 'none'` CSP blocking Lighthouse's in-page `robots.txt` probe.)*
+- **Fresh 7-day Firebase preview deploy (`live` untouched)**:
+  `https://privy-tools--preview-pr59yc1d.web.app` (version `cd432494b24c9004`, expires `2027-01-04T05:10:50Z`).
+  Verified `200` + strict CSP + HSTS + `X-Robots-Tag: noindex` across all 29 routes, `301` redirect (`/tools` → `/tools/`), custom `404`, `sitemap.xml` (29 URLs), and live Playwright desktop/mobile (**0 axe violations, 0 external/non-GET requests, 0 overflow, 0 storage**).
+- **Remaining 5 Stage 2 tools**: kept on the roadmap and honestly evaluated in [`docs/stage2-feasibility.md`](stage2-feasibility.md).
+
+---
+
 ## 5. Hosting Selected — Firebase Hosting (Spark Free Plan)
 
 **Decision updated**: **Firebase Hosting (Spark Free)** has been selected over
