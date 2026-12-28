@@ -458,6 +458,21 @@ export const TOOLS: ToolDefinition[] = [
     related: ["json-formatter", "text-cleanup", "metadata-remover"],
     keywords: ["qr", "qrcode", "barcode", "wifi", "url", "svg", "png", "generator"],
   },
+  {
+    id: "pdf-compressor",
+    name: "PDF compressor",
+    shortDescription:
+      "Optimize PDF size locally with lossless object-stream mode or optional scanned-PDF compression with honest savings checks.",
+    category: "pdf",
+    categories: ["pdf"],
+    status: "ready",
+    href: "/pdf-compressor/",
+    library: "@privy-tools/pdf",
+    icon: "pdf",
+    featured: false,
+    related: ["pdf-merger", "pdf-splitter", "image-compressor"],
+    keywords: ["pdf", "compress", "reduce size", "shrink", "optimize", "scanned", "lossless"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [
@@ -540,7 +555,7 @@ const cleaned = stripMetadata(bytes, { keepColorProfile: true });`,
   {
     id: "pdf",
     name: "@privy-tools/pdf",
-    version: "0.4.0",
+    version: "0.5.0",
     license: "MIT",
     deps: "peer: pdf-lib",
     summary:

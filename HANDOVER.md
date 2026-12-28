@@ -1,9 +1,9 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-28T05:14:00Z
+- **Last Updated (UTC)**: 2026-12-28T05:36:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Last Verified Code Checkpoint**: `daa60a1` (CI `52227701218` **success** — **18/18** consecutive green runs) + `@privy-tools/pdf` ESM `.js` import fix, **7/7 `npm pack` consumer pass**, **10-route Lighthouse 95–100/100/100**, **`README.md`/`ROADMAP.md`/`docs/release-readiness.md` updated**, and **fresh 7-day Firebase preview deployed & verified live!**
+- **Previous Verified Checkpoint**: `3b13e63` (20 tools verified + live 7-day preview `https://privy-tools--preview-pr59yc1d.web.app`). **PDF Compressor (`/pdf-compressor/`, 21st verified tool)** committed in this checkpoint (`@privy-tools/pdf` `0.5.0`, 55/55 unit tests, 10.38 kB chunk, Playwright offline + axe PASS).
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
 ## Active 7-Day Firebase Hosting Preview (20-Tool Redesign)

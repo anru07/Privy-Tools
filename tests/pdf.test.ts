@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   addPdfPageNumbers,
   computeImagePdfLayout,
+  computePdfCompressionStats,
   imagesToPdf,
   inspectPdf,
   isPdfHeader,
   mergePdfs,
+  optimizePdfLossless,
   parsePageRanges,
   removePdfPages,
   reorderPdfPages,
@@ -235,5 +237,26 @@ describe("@privy-tools/pdf", () => {
     expect(numbered.bytes.byteLength).toBeGreaterThan(sample.byteLength);
 
     expect((await addPdfPageNumbers(new Uint8Array(0))).ok).toBe(false);
+  });
+
+  it("optimizes PDF losslessly and reports honest compression statistics", async () => {
+    const sample = await makeSamplePdf(4);
+    const opt = await optimizePdfLossless(sample, {
+      useObjectStreams: true,
+      stripInfoMetadata: true,
+    });
+    expect(opt.ok).toBe(true);
+    if (!opt.ok) return;
+    expect(opt.pageCount).toBe(4);
+    const check = await inspectPdf(opt.bytes);
+    expect(check.ok).toBe(true);
+
+    const smaller = computePdfCompressionStats(2000, 1200);
+    expect(smaller.smaller).toBe(true);
+    expect(smaller.savedPercent).toBe(40);
+
+    const larger = computePdfCompressionStats(1000, 1300);
+    expect(larger.smaller).toBe(false);
+    expect(larger.savedBytes).toBe(-300);
   });
 });

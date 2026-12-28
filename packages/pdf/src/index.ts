@@ -42,8 +42,9 @@ export type PdfOutputResult =
   | PdfFailure;
 
 import { parsePageRanges, type PageRangeResult } from "./pageRanges.js";
+import { computePdfCompressionStats, type PdfCompressionStats } from "./stats.js";
 
-export { parsePageRanges, type PageRangeResult };
+export { parsePageRanges, type PageRangeResult, computePdfCompressionStats, type PdfCompressionStats };
 
 const DEFAULT_MAX_FILE_BYTES = 50 * 1024 * 1024;
 const DEFAULT_MAX_TOTAL_BYTES = 100 * 1024 * 1024;
@@ -713,5 +714,64 @@ export async function addPdfPageNumbers(
     return { ok: true, bytes: output, pageCount: totalPages, fileCount: 1 };
   } catch {
     return { ok: false, code: "CORRUPT_PDF", message: `Failed to add page numbers to "${label}".` };
+  }
+}
+
+export interface LosslessOptimizeOptions {
+  /** Use PDF object streams (FlateDecode) to compact object tables. Default: true. */
+  useObjectStreams?: boolean;
+  /** Optional: clear Producer/Creator/Author/Title/Subject/Keywords info fields. Default: false. */
+  stripInfoMetadata?: boolean;
+}
+
+/**
+ * Losslessly optimizes PDF structure using object streams while preserving
+ * selectable text, hyperlinks, annotations, and vector sharpness.
+ */
+export async function optimizePdfLossless(
+  bytes: Uint8Array,
+  options: LosslessOptimizeOptions = {},
+  limits: PdfLimits = {},
+  label = "PDF",
+): Promise<PdfOutputResult> {
+  const maxFileBytes = limits.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
+  const maxPages = limits.maxPages ?? DEFAULT_MAX_PAGES;
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) {
+    return { ok: false, code: "EMPTY_INPUT", message: `"${label}" is empty.` };
+  }
+  if (bytes.length > maxFileBytes) {
+    return { ok: false, code: "FILE_TOO_LARGE", message: `"${label}" exceeds the per-file size limit.` };
+  }
+  if (!isPdfHeader(bytes)) {
+    return { ok: false, code: "NOT_A_PDF", message: `"${label}" does not appear to be a valid PDF file.` };
+  }
+  let doc: PDFDocument;
+  let totalPages: number;
+  try {
+    doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    totalPages = doc.getPageCount();
+  } catch (err) {
+    return classifyLoadError(err, label);
+  }
+  if (totalPages > maxPages) {
+    return { ok: false, code: "TOO_MANY_PAGES", message: `PDF exceeds the ${maxPages}-page safety limit.` };
+  }
+  if (options.stripInfoMetadata) {
+    doc.setTitle("");
+    doc.setAuthor("");
+    doc.setSubject("");
+    doc.setKeywords([]);
+    doc.setProducer("");
+    doc.setCreator("");
+  }
+  try {
+    const output = await doc.save({
+      useObjectStreams: options.useObjectStreams ?? true,
+      addDefaultPage: false,
+      objectsPerTick: 100,
+    });
+    return { ok: true, bytes: output, pageCount: totalPages, fileCount: 1 };
+  } catch {
+    return { ok: false, code: "CORRUPT_PDF", message: `Failed to optimize "${label}".` };
   }
 }

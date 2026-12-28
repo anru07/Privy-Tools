@@ -1,5 +1,10 @@
 # Unreleased
 
+- **PDF Compressor (`/pdf-compressor/`, 21st verified tool)**:
+  - Extended `@privy-tools/pdf` to `0.5.0` (`optimizePdfLossless`, `computePdfCompressionStats` in zero-dep `stats.ts`). `pdfCompressor` chunk optimized from **428 kB → 10.38 kB**.
+  - Lossless object-stream optimization (preserves text, links & vectors, optional metadata strip) and explicit opt-in Scanned-PDF mode (JPEG quality slider, 1×–2× scale, cancellation, explicit warning before rasterizing text/links).
+  - Side-by-side original vs output page-1 preview, honest reporting whenever output is larger than or equal to original (`docs/pdf-compressor.png`), 55/55 unit tests, offline Playwright + axe pass.
+
 - **Stage 2 Expansion — 2 new tools + `@privy-tools/qr` + honest feasibility report (20 total verified)**:
   - Created standalone MIT library **`@privy-tools/qr` `0.1.0`** (`packages/qr/`, peer: `qrcode` `1.5.4` MIT, **0 audit vulnerabilities**): `generateQrSvg`, `buildWifiPayload`, `isHexColor`, README, LICENSE, CHANGELOG, unit tests.
   - Extended **`@privy-tools/pdf` to `0.4.0`**: `addPdfPageNumbers` (vector Helvetica, 6 positions, 4 formats, start number, skip first page).

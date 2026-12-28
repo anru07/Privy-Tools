@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("20 tools available")).toBeVisible();
+  await expect(page.getByText("21 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -635,7 +635,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 
   // Filter by PDF via chip
   await page.getByRole("button", { name: "PDF", exact: true }).click();
-  await expect(page.getByText("9 tools available")).toBeVisible();
+  await expect(page.getByText("10 tools available")).toBeVisible();
 
   // Category page: /tools/document/ now contains PDF text extractor
   await page.goto("/tools/document/");
@@ -647,7 +647,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   // Category page: /tools/pdf/
   await page.goto("/tools/pdf/");
   await expect(page.getByRole("heading", { name: "PDF Tools" })).toBeVisible();
-  await expect(page.getByText("9 tools available")).toBeVisible();
+  await expect(page.getByText("10 tools available")).toBeVisible();
 
   // Libraries page
   await page.goto("/libraries/");
@@ -1024,4 +1024,54 @@ test("pdf page numbers and qr code generator work offline and pass axe", async (
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});
+
+test("pdf compressor handles lossless and scanned-mode guard offline and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const pg = doc.addPage([300, 400]);
+  pg.drawText("Compress me locally!", { x: 24, y: 320, size: 14, font });
+  const pdfBytes = Buffer.from(await doc.save());
+
+  const requests: string[] = [];
+  context.on("request", (r) => requests.push(r.url()));
+  await page.goto("/pdf-compressor/", { waitUntil: "networkidle" });
+  requests.length = 0;
+  await context.setOffline(true);
+
+  await page.getByLabel("Choose PDF").setInputFiles({
+    name: "sample.pdf",
+    mimeType: "application/pdf",
+    buffer: pdfBytes,
+  });
+  await expect(page.getByText("1 page(s) loaded locally")).toBeVisible();
+  await page.getByRole("button", { name: "Compress PDF" }).click();
+  await expect(
+    page.getByRole("link", { name: /Download (compressed PDF|output anyway)/ }),
+  ).toBeVisible();
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `pdf-compressor-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  // Scanned mode requires explicit consent
+  await page.getByRole("button", { name: "Scanned PDF (image-only)" }).click();
+  await page.getByRole("button", { name: "Compress PDF" }).click();
+  await expect(
+    page.getByText(/Confirm that you understand scanned-PDF mode/),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+  expect(
+    requests.filter((u) => !u.startsWith("blob:") && !u.includes("pdf.worker")),
+  ).toEqual([]);
 });

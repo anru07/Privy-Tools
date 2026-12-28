@@ -36,7 +36,8 @@ export type LayoutCurrent =
   | "pdf-to-image"
   | "pdf-text-extractor"
   | "pdf-page-numbers"
-  | "qr-code-generator";
+  | "qr-code-generator"
+  | "pdf-compressor";
 
 interface LayoutProps {
   current: LayoutCurrent;

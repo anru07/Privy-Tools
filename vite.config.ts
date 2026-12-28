@@ -77,6 +77,10 @@ export default defineConfig({
           import.meta.dirname,
           "qr-code-generator/index.html",
         ),
+        pdfCompressor: resolve(
+          import.meta.dirname,
+          "pdf-compressor/index.html",
+        ),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

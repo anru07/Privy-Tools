@@ -3,11 +3,13 @@ import {
   imagesToPdf,
   inspectPdf,
   mergePdfs,
+  optimizePdfLossless,
   removePdfPages,
   reorderPdfPages,
   rotatePdfPages,
   splitPdf,
   type ImagesToPdfOptions,
+  type LosslessOptimizeOptions,
   type PageNumberOptions,
   type PageRotation,
   type PdfImageInput,
@@ -53,6 +55,13 @@ export type PdfWorkerRequest =
       name: string;
       bytes: Uint8Array;
       options: PageNumberOptions;
+    }
+  | {
+      id: number;
+      action: "compressLossless";
+      name: string;
+      bytes: Uint8Array;
+      options: LosslessOptimizeOptions;
     };
 
 export type PdfWorkerResponse =
@@ -63,7 +72,8 @@ export type PdfWorkerResponse =
   | { id: number; action: "removePages"; result: PdfOutputResult }
   | { id: number; action: "rotatePages"; result: PdfOutputResult }
   | { id: number; action: "reorderPages"; result: PdfOutputResult }
-  | { id: number; action: "pageNumbers"; result: PdfOutputResult };
+  | { id: number; action: "pageNumbers"; result: PdfOutputResult }
+  | { id: number; action: "compressLossless"; result: PdfOutputResult };
 
 self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
   try {
@@ -126,6 +136,15 @@ self.onmessage = async ({ data }: MessageEvent<PdfWorkerRequest>) => {
       self.postMessage({
         id: data.id,
         action: "pageNumbers",
+        result,
+      } satisfies PdfWorkerResponse);
+      return;
+    }
+    if (data.action === "compressLossless") {
+      const result = await optimizePdfLossless(data.bytes, data.options, {}, data.name);
+      self.postMessage({
+        id: data.id,
+        action: "compressLossless",
         result,
       } satisfies PdfWorkerResponse);
       return;
