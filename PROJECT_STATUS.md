@@ -6,7 +6,7 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 [architecture](docs/architecture.md), and the full
 [pre-release audit & release plan](docs/release-readiness.md).
 
-## Phase 2 Status — 22 verified tools · 7 MIT Libraries · Image Suite Upgraded
+## Phase 2 Status — 23 verified tools · 7 MIT Libraries · Self-Hosted OCR Live
 
 All 10 original tools + **all 8 Stage 1 Essential Tools** + **2 Stage 2
 local tools** (**20 total**) and **7 reusable MIT libraries** are live locally
@@ -48,6 +48,7 @@ deployment, npm publication, or public release has been triggered.**
 20. **QR code generator (`/qr-code-generator/`)** — `@privy-tools/qr` `0.1.0` (`qrcode` `1.5.4`, MIT) (`docs/qr-code-generator.png`)
 21. **PDF compressor (`/pdf-compressor/`)** — `@privy-tools/pdf` `0.5.0` + `pdfjs-dist` `6.5.438` (`docs/pdf-compressor.png`; lossless + opt-in scanned mode, honest no-reduction warning, 10.38 kB chunk)
 22. **Photo & signature resizer (`/photo-signature-resizer/`)** — `@privy-tools/image` `0.3.0` (`docs/photo-signature-resizer.png`; editable dimensions & max-KB limits, crop presets, zero hard-coded rules)
+23. **Image to text OCR (`/image-to-text/`)** — self-hosted `tesseract.js` `7.0.0` + `eng`/`mal`/`hin` (`docs/image-to-text.png`; zero CDN, route-scoped CSP, 95% confidence verified)
 
 ## Local & CI Evidence (2026-12-28)
 

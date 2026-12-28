@@ -1,5 +1,11 @@
 # Unreleased
 
+- **Self-Hosted Image to Text (OCR) (`/image-to-text/`, 23rd verified tool)**:
+  - Added self-hosted `tesseract.js` `7.0.0` (Apache-2.0) + MIT language models (`@tesseract.js-data/{eng,mal,hin}`, **0 audit vulnerabilities**).
+  - `scripts/copy-ocr-assets.mjs` copies minimal worker, 3 LSTM WASM core wrappers (`lstm`, `simd-lstm`, `relaxedsimd-lstm`), and `eng`/`mal`/`hin` `.traineddata.gz` into gitignored `public/ocr/` (**18.07 MB** on disk; browser downloads only 1 core + 1 model on user click: ~6.54 MB English, ~6.39 MB Malayalam, ~5.05 MB Hindi).
+  - Route-scoped CSP (`'wasm-unsafe-eval'`, `connect-src 'self'`) applied strictly to `/image-to-text/**` and `/ocr/**` in `firebase.json`, `public/_headers`, and `vite.config.ts`; all other routes remain strictly `connect-src 'none'`.
+  - Progress bar, cancellation, editable output, Copy, Download `.txt`, zero CDN requests verified via Playwright (`docs/image-to-text.png` — 95% confidence on test PNG in 3.4 s).
+
 - **Image Suite Upgrades + Photo & Signature Resizer (22nd verified tool)**:
   - Extended `@privy-tools/image` to `0.3.0` (`computeScaledDimensions`, `computeFitPlacement`, `parseTargetBytes`, `TARGET_SIZE_PRESETS_KB`, `COMMON_DIMENSION_PRESETS`).
   - Upgraded **Image Resizer (`/image-resizer/`)**: percentage scaling, `2×/3×/4×` conventional upscaling (clearly distinguished from AI super-resolution), common dimension presets, `fit`/`fill`/`stretch` modes with clear explanations, batch resizing, removed duplicate status announcement.

@@ -1344,6 +1344,12 @@ details p {
   margin-top: var(--space-3);
 }
 
+progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--accent);
+}
+
 /* Batch queue thumbnails & Image Cropper stage */
 .thumb-preview {
   width: 48px;

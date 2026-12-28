@@ -488,6 +488,21 @@ export const TOOLS: ToolDefinition[] = [
     related: ["image-resizer", "image-compressor", "image-cropper"],
     keywords: ["photo", "signature", "passport", "application", "kb", "resize", "crop", "id"],
   },
+  {
+    id: "image-to-text",
+    name: "Image to text (OCR)",
+    shortDescription:
+      "Extract text from images locally with self-hosted WebAssembly Tesseract OCR (English, Malayalam, Hindi) — zero CDN or uploads.",
+    category: "document",
+    categories: ["document", "image", "text"],
+    status: "ready",
+    href: "/image-to-text/",
+    library: "tesseract.js",
+    icon: "document",
+    featured: false,
+    related: ["pdf-text-extractor", "word-counter", "text-cleanup"],
+    keywords: ["ocr", "image to text", "scan", "malayalam", "hindi", "english", "extract", "wasm"],
+  },
 ];
 
 export const LIBRARIES: LibraryDefinition[] = [

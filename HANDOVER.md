@@ -1,9 +1,9 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-28T05:42:00Z
+- **Last Updated (UTC)**: 2026-12-28T05:54:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Previous Verified Checkpoint**: `937e60a` (PDF Compressor pushed — 21 tools). **Milestone B (22 verified tools, `@privy-tools/image` `0.3.0`, upgraded Image Resizer & Compressor + Photo & Signature Resizer)** verified locally in this commit.
+- **Previous Verified Checkpoint**: `16d1b62` (22 tools pushed). **Milestone C — Self-hosted Image to Text OCR (`/image-to-text/`, 23rd verified tool)** verified locally in this commit (English, Malayalam, Hindi; route-scoped CSP; 0 CDN requests; 95% confidence in Playwright).
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
 ## Active 7-Day Firebase Hosting Preview (20-Tool Redesign)

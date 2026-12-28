@@ -4,4 +4,5 @@ test-results/
 playwright-report/
 .firebase/
 firebase-debug*.log
+public/ocr/
 *.tgz

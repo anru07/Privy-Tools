@@ -5,7 +5,8 @@ import { defineConfig } from "vite";
 const headers = Object.fromEntries(
   readFileSync("public/_headers", "utf8")
     .trim()
-    .split("\n")
+    .split(/\r?\n\r?\n/)[0]
+    .split(/\r?\n/)
     .slice(1)
     .map((line) => {
       const [name, ...rest] = line.trim().split(":");
@@ -15,9 +16,36 @@ const headers = Object.fromEntries(
 
 const base = process.env.PRIVY_TOOLS_BASE?.trim() || "/";
 
+const ocrCsp =
+  "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 export default defineConfig({
   base,
-  preview: { headers },
+  plugins: [
+    {
+      name: "privy-ocr-route-csp",
+      configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          for (const [k, v] of Object.entries(headers)) {
+            res.setHeader(k, v);
+          }
+          if (
+            req.url &&
+            (req.url.startsWith("/image-to-text") || req.url.startsWith("/ocr/"))
+          ) {
+            res.setHeader("Content-Security-Policy", ocrCsp);
+          }
+          if (req.url && req.url.startsWith("/ocr/")) {
+            res.setHeader(
+              "Cache-Control",
+              "public, max-age=31536000, immutable",
+            );
+          }
+          next();
+        });
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       input: {
@@ -85,6 +113,7 @@ export default defineConfig({
           import.meta.dirname,
           "photo-signature-resizer/index.html",
         ),
+        imageToText: resolve(import.meta.dirname, "image-to-text/index.html"),
         notFound: resolve(import.meta.dirname, "404.html"),
       },
     },

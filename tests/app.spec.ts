@@ -620,7 +620,7 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
 }, info) => {
   await page.goto("/tools/");
   await expect(page.getByRole("heading", { name: "All Privy Tools" })).toBeVisible();
-  await expect(page.getByText("22 tools available")).toBeVisible();
+  await expect(page.getByText("23 tools available")).toBeVisible();
   if (process.env.SCREENSHOT) {
     await page.screenshot({
       path: path.join(os.tmpdir(), `tools-${info.project.name}.png`),
@@ -637,10 +637,10 @@ test("directory, category pages, libraries page, and opt-in favorites pass axe",
   await page.getByRole("button", { name: "PDF", exact: true }).click();
   await expect(page.getByText("10 tools available")).toBeVisible();
 
-  // Category page: /tools/document/ now contains PDF text extractor
+  // Category page: /tools/document/ now contains PDF text extractor + Image to text (OCR)
   await page.goto("/tools/document/");
   await expect(page.getByRole("heading", { name: "Document Tools" })).toBeVisible();
-  await expect(page.getByText("1 tool available")).toBeVisible();
+  await expect(page.getByText("2 tools available")).toBeVisible();
   const docAxe = await new AxeBuilder({ page }).analyze();
   expect(docAxe.violations.map((v) => v.id)).toEqual([]);
 
@@ -1121,4 +1121,66 @@ test("photo & signature resizer and target-size image compressor work offline an
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
   expect(requests.filter((u) => !u.startsWith("blob:"))).toEqual([]);
+});
+
+test("image to text OCR runs self-hosted WASM locally with zero CDN requests and passes axe", async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(60000);
+  const requests: string[] = [];
+  const external: string[] = [];
+  context.on("request", (r) => {
+    requests.push(r.url());
+    const u = r.url();
+    if (!u.startsWith("blob:") && new URL(u).origin !== "http://127.0.0.1:4173") {
+      external.push(u);
+    }
+  });
+
+  const res = await page.goto("/image-to-text/", { waitUntil: "networkidle" });
+  expect(res?.headers()["content-security-policy"]).toContain(
+    "'wasm-unsafe-eval'",
+  );
+  // Confirm NO OCR WASM/model files load before user clicks Run OCR
+  expect(requests.some((u) => u.includes("/ocr/"))).toBe(false);
+
+  const axe0 = await new AxeBuilder({ page }).analyze();
+  expect(axe0.violations.map((v) => v.id)).toEqual([]);
+
+  // Render a crisp PNG containing "PRIVY OCR" using the browser canvas
+  const ocrPng = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 140;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#000000";
+    ctx.font = "bold 56px Arial, sans-serif";
+    ctx.fillText("PRIVY OCR", 40, 90);
+    const b = await new Promise<Blob>((r) => c.toBlob((x) => r(x!), "image/png"));
+    return Array.from(new Uint8Array(await b.arrayBuffer()));
+  });
+
+  await page.getByLabel("Choose image").setInputFiles({
+    name: "privy-ocr.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(ocrPng),
+  });
+  await page.getByRole("button", { name: "Run OCR" }).click();
+  await expect(page.getByText(/OCR complete/)).toBeVisible({ timeout: 45000 });
+  await expect(page.getByLabel("Recognized text (editable)")).toHaveValue(
+    /PRIVY/i,
+  );
+  if (process.env.SCREENSHOT) {
+    await page.screenshot({
+      path: path.join(os.tmpdir(), `ocr-${info.project.name}.png`),
+      fullPage: true,
+    });
+  }
+  expect(external).toEqual([]);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
 });

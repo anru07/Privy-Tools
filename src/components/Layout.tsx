@@ -38,7 +38,8 @@ export type LayoutCurrent =
   | "pdf-page-numbers"
   | "qr-code-generator"
   | "pdf-compressor"
-  | "photo-signature-resizer";
+  | "photo-signature-resizer"
+  | "image-to-text";
 
 interface LayoutProps {
   current: LayoutCurrent;
