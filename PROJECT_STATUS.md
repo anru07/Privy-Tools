@@ -49,13 +49,13 @@ preview deployment, npm publication, or public release has been triggered.**
 21. **PDF compressor (`/pdf-compressor/`)** — `@privy-tools/pdf` `0.5.0` + `pdfjs-dist` `6.5.438` (`docs/pdf-compressor.png`; lossless + opt-in scanned mode, honest no-reduction warning, 10.38 kB chunk)
 22. **Photo & signature resizer (`/photo-signature-resizer/`)** — `@privy-tools/image` `0.3.0` (`docs/photo-signature-resizer.png`; editable dimensions & max-KB limits, crop presets, zero hard-coded rules)
 23. **Image to text OCR (`/image-to-text/`)** — self-hosted `tesseract.js` `7.0.0` + `eng`/`mal`/`hin` (`docs/image-to-text.png`; zero CDN, route-scoped CSP, 95% confidence verified)
-24. **PDF to Word (`.docx`) (`/pdf-to-word/`)** — `docx` `9.21.0` (MIT) + `pdfjs-dist` (`docs/pdf-to-word.png`; genuinely editable XML, never wraps page images as editable text)
-25. **Word to PDF (`.docx`) (`/word-to-pdf/`)** — `mammoth` `1.13.1` (BSD-2-Clause) + `pdf-lib` (`docs/word-to-pdf.png`; safe `DOMParser` preview, vector PDF export, WinAnsi substitution warning)
-26. **Excel to PDF (`.xlsx`) (`/excel-to-pdf/`)** — `read-excel-file` `9.3.32` (MIT) + `pdf-lib` (`docs/excel-to-pdf.png`; single-pass workbook load, sheet selector, paper/margin/scaling/repeat-header options)
+24. **PDF to Word (`.docx`) (`/pdf-to-word/`)** — `docx` `9.21.0` (MIT) + `pdfjs-dist` (`docs/pdf-to-word.png`; genuinely editable XML, even-length median heading fix, numbered lists, smart paragraph merging, never wraps page images as editable text)
+25. **Word to PDF (`.docx`) (`/word-to-pdf/`)** — `mammoth` `1.13.1` (BSD-2-Clause) + `pdf-lib` (`docs/word-to-pdf.png`; safe `DOMParser` preview, ZIP-bomb guard, lazy-loaded bundle `8.93 kB`, vector PDF for Latin + zero-`?` shaped Unicode options)
+26. **Excel to PDF (`.xlsx`) (`/excel-to-pdf/`)** — `read-excel-file` `9.3.32` (MIT) + `pdf-lib` (`docs/excel-to-pdf.png`; single-pass workbook load, ZIP-bomb guard, lazy-loaded bundle `10.17 kB`, sheet selector, vector PDF for Latin + zero-`?` shaped Unicode options)
 
 ## Local & CI Evidence (2026-12-28 — Phase 3 Final Release Readiness)
 
-- **GitHub Actions CI**: **24/24 consecutive green runs**, including `3238077` (`52238951290`), `c7210b7` (`52236402335`), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`) — all **success**.
+- **GitHub Actions CI**: **25/25 consecutive green runs**, including `3d1536b` (`52244995580`), `3238077` (`52238951290`), `c7210b7` (`52236402335`), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`) — all **success**.
 - **Standalone `npm pack` consumer test (7/7 PASS)**: Re-verified all 7 tarballs (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.3.0`, `metadata@0.1.0`, `pdf@0.5.0`, `qr@0.1.0`) — isolated install, `LICENSE`/`README.md`/`CHANGELOG.md`/`dist/index.{js,d.ts}`, `sideEffects: false`, and live API checks all pass.
 - **Static security scan (`src/`)**: **0 unsafe matches** (`style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, `innerHTML`).
 - **`npm audit`**: **0 vulnerabilities** (`227` packages).
@@ -63,7 +63,7 @@ preview deployment, npm publication, or public release has been triggered.**
   - `npm run lint` / `npm run check`: **PASS**
   - `npm test` (Vitest 5.1.2): **61/61 PASS** (`text` 16, `json` 8, `csv` 7, `image` 8, `metadata` 5, `pdf` 10, `qr` 2, `office` 5 — includes Malayalam/Hindi/Arabic/Emoji detection, even-length heading fix, and ZIP-bomb guard).
   - `npm run build` (Vite 8.4.4 MPA): **PASS (1.64 s)** — 7 standalone libraries + 7 OCR assets (**18.07 MB** in gitignored `public/ocr/`) + **38 HTML entries** (`37` routes + `404.html`). Lazy chunks: `wordToPdf.js` `315.25 → 8.93 kB`, `excelToPdf.js` `63.75 → 10.17 kB`, `pdfToWord.js` `5.93 kB`, `about.js` `2.77 kB`, `privacy.js` `3.91 kB`, `home.js` `5.60 kB`.
-  - **Playwright Chromium (desktop & mobile)**: Full suite **38/38 PASS (2.0 m)** before lazy Office edit; targeted re-run after lazy edit (`pdf to word, word to pdf`): **2/2 PASS (9.0 s)** verifying zero external requests, zero axe violations, zero storage.
+  - **Playwright Chromium (desktop & mobile)**: Full suite **38/38 PASS (42.6 s)** against latest `3d1536b` code (zero axe violations, zero external requests, zero storage, including lazy Office round-trip).
   - **Cross-browser verification (10 key/new routes)**: **Chromium PASS, Firefox PASS, WebKit PASS** (`0` errors, `0` external requests, `0` overflow, `0` storage).
   - **Self-hosted OCR 3-language exact verification** (clean synthetic PNGs, `0` CDN calls):
     - English (`eng`): `"PRIVY TOOLS 2026"` (**95%**, `2,536 ms`)
@@ -84,30 +84,32 @@ preview deployment, npm publication, or public release has been triggered.**
   - `/excel-to-pdf/` : `89` → **99** / **100** / **100** / `92`* | LCP `3,021 → 1,898 ms` | CLS `0` | TBT `7 ms`
   - \* `SEO: 92` locally on `connect-src 'none'` routes is expected because Lighthouse's in-page `robots.txt` probe is blocked by `connect-src 'none'` (`dist/robots.txt` is valid; `/image-to-text/` scores `100`).
 - **CSP & Self-Hosted OCR Architecture**:
-  - Default `/**` (34 routes): strict `connect-src 'none'`, `script-src 'self'`, `worker-src 'self'`, `img-src 'self' blob:`, `frame-ancestors 'none'`.
-  - Route-scoped `/image-to-text/**` and `/ocr/**`: `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:` (configured identically in `firebase.json`, `public/_headers`, and `vite.config.ts`).
+  - Default `/**` (**36 routes**, including `/about/` and `/privacy/`): strict `connect-src 'none'`, `script-src 'self'`, `worker-src 'self'`, `img-src 'self' blob:`, `frame-ancestors 'none'`.
+  - Route-scoped `/image-to-text/**` and `/ocr/**`: `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:` (configured identically in `firebase.json`, `public/_headers`, and `vite.config.ts`). `/ocr/**` serves `Cache-Control: public, max-age=31536000, immutable`.
   - `public/ocr/` holds 18.07 MB on disk (gitignored, regenerated on build); each user downloads only 1 core + 1 model on clicking **Run OCR** (~6.54 MB English, ~6.39 MB Malayalam, ~5.05 MB Hindi).
-- **Updated 7-day Firebase Hosting preview deploy (26-tool live build — `live` untouched)**:
-  - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`** (version **`23983bb2e5dceb9c`**, expires **`2027-01-04 11:51:03` IST** / 7 days).
-  - **Live HTTP verification**: **34/34** strict CSP routes `200` (`connect-src 'none'`, `frame-ancestors 'none'`, HSTS, `X-Robots-Tag: noindex`), `/image-to-text/` + `/ocr/worker.min.js` route-scoped CSP (`'wasm-unsafe-eval'`, `connect-src 'self'`, HSTS, `X-Robots-Tag: noindex`), `/tools` → `301` → `/tools/`, missing route → `404`, `/sitemap.xml` = **35 URLs**.
-  - **Live Playwright (homepage, `/tools/`, upgraded Image Resizer/Compressor, and all 6 newest routes — desktop light & mobile 360px dark)**: Fixed `/image-to-text/` mobile language `<select>` overflow (`409px` → `360px` via `.inline-field` `max-width: 100%; min-width: 0;`). Re-verified: **0 axe violations, 0 external requests, 0 non-GET requests, 0 horizontal overflow, 0 persistent storage**.
-- **Local Lighthouse 12 mobile (10 routes from 20-tool baseline, lab data only)**: **95–100 Perf / 100 A11y / 100 BP** (`SEO: 92` locally due to `connect-src 'none'` blocking Lighthouse's `robots.txt` probe). *(Lighthouse has not yet been re-run on the 6 newest routes.)*
+- **Final Phase 3 7-day Firebase Hosting preview deploy (`live` untouched)**:
+  - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`** (version **`7fb209d7cc0b905e`**, expires **`2027-01-04 13:18:28` IST** / 7 days, `X-Robots-Tag: noindex`, Spark Free).
+  - **Live HTTP verification**: **36/36** strict CSP routes `200`, `/image-to-text/` + `/ocr/worker.min.js` route-scoped CSP + `immutable` cache `200`, `/tools` → `301` → `/tools/`, missing route → `404`, `/sitemap.xml` = **37 URLs**.
+  - **Live Playwright (11 key/new/about/privacy routes — desktop light & mobile `360px` dark)**: Verified zero axe violations, zero external requests, zero non-GET requests, zero horizontal overflow, zero persistent storage, plus live PDF→DOCX (`headings=1`)→PDF (`Vector PDF ready` + Print button), ZIP-guard rejection, and OCR recognition.
 - **Firebase Hosting config (`privy-tools`, `https://privy-tools.web.app`)**: Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services in `package.json`). Manual-only `.github/workflows/firebase-hosting.yml`.
 - **Node standardization**: `.nvmrc` (`24`), `.node-version` (`24`), `package.json` `engines: >=24.0.0 <27.0.0` (verified locally on Node 26.15.1 / npm 11.21.3).
 
 ## Known Scope Limits (Honest Disclosures)
 
-- **Office conversions**: `pdf-lib` StandardFonts use WinAnsi (Latin-1); smart quotes/dashes are normalized and non-Latin glyphs become `?` with exact replacement counts warned. Complex multi-column PDFs, charts, pivot tables, headers/footers, and exact Word/Excel pagination are outside pure-JS scope.
-- **PDF to Word heading detection**: On tiny 2-line PDFs (one heading + one body line), the simple upper-half median (`[11, 18]` → `18`) may report `Headings: 0` even though all text remains editable.
+- **Unicode PDF export modes in Word to PDF & Excel to PDF (ZERO `?` replacement)**:
+  - **Pure Latin / WinAnsi documents**: Export directly as crisp **selectable vector PDFs** via `pdf-lib` (`StandardFonts.Helvetica`).
+  - **Non-Latin Unicode documents (Malayalam, Hindi, Tamil, Telugu, Kannada, Bengali, Arabic, Cyrillic, Greek, CJK, Emoji)** — two explicit user choices, **neither** silently replaces characters with `?`:
+    1. **Selectable-text Unicode PDF (recommended)**: **Print / Save as PDF** (`@media print` + `window.print()`) uses the browser/OS native shaping engine so complex scripts are **both accurately shaped AND selectable/searchable vector text**.
+    2. **Direct shaped Unicode `.pdf` download (image-based)**: `docxBlocksToShapedPdf` / `rowsToShapedPdf` renders pages at 2× DPI via native browser Canvas shaping (`ctx.fillText`). Characters render accurately with zero `?` substitutions, **but output pages are image-based (non-selectable text)**.
+- **Office complex layouts**: Multi-column PDFs, merged tables, floating images, charts, pivot tables, macros, custom Excel print areas, headers/footers, and exact Microsoft Word/Excel pagination remain outside pure-JS scope.
+- **OCR accuracy**: Verified exact matches on clean synthetic high-contrast PNGs (`eng` 95%, `mal` 94%, `hin` 92%); noisy or skewed phone photos may score lower.
 - **Conventional image upscaling (`2×/3×/4×`)**: Uses browser interpolation — clearly labeled as non-AI (no invented detail).
-- **OCR asset size**: Self-hosted WASM + language data adds 18.07 MB to the deployed static bundle (lazy-loaded on click; monitor Firebase Spark free daily transfer quota).
-- **Spark quota note**: CLI does not expose live byte-quota counters; check Firebase Console **Usage and billing**.
+- **OCR asset size & Spark quota**: Self-hosted WASM + language data adds 18.07 MB to the deployed static bundle (lazy-loaded per click, cached immutably). On Firebase Spark Free (`360 MB/day` transfer), monitor the Console **Usage and billing** tab directly (CLI does not expose live byte-quota counters).
 
 ## Remaining Pre-Release Decisions (Owner Approval Required)
 
-1. Approve an updated **7-day Firebase Hosting preview** deployment to test all **26 tools** (including self-hosted OCR and Office tools) on a real Android device.
-2. Add GitHub repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` only when ready for manual GitHub Actions deploys.
-3. Run Lighthouse across the 6 newest routes and complete real-device mobile + manual screen-reader verification.
-4. Confirm GitHub private vulnerability reporting is enabled.
-5. Approve PR merge `feature/local-text-tools` → `main`, `live` deploy, and release tag.
-6. Keep npm packages `"private": true` until npm scope availability and publication are approved.
+1. Test the **final Phase 3 preview** (`https://privy-tools--preview-pr59yc1d.web.app`) on a real Android device and perform manual screen-reader checks (TalkBack / NVDA).
+2. Confirm GitHub private vulnerability reporting is enabled.
+3. Approve PR merge `feature/local-text-tools` → `main`, `live` deploy (`https://privy-tools.web.app`), and release tag (`v1.0.0`).
+4. Add GitHub repo secret `FIREBASE_SERVICE_ACCOUNT_PRIVY_TOOLS` only when ready for manual GitHub Actions deploys.
+5. Keep npm packages `"private": true` until npm scope availability and publication are approved.
