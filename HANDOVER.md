@@ -1,33 +1,28 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-28T06:03:00Z
+- **Last Updated (UTC)**: 2026-12-28T06:22:30Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Previous Verified Checkpoint**: `b41e0a4` (23 tools pushed, self-hosted OCR live). This commit adds **Milestone D (PDF to Word, Word to PDF, Excel to PDF)** + **Homepage Featured Tools refresh** (**26 verified tools, 7 MIT libraries**).
+- **Previous Verified Checkpoint**: `c7210b7` (26 tools pushed, GitHub Actions `52236402335` **success**). This commit adds the live-verified `.inline-field` mobile overflow fix for `/image-to-text/` and records the updated 26-tool 7-day Firebase Hosting preview.
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
-## Key Modified & Added Files (This Milestone)
+## Key Modified Files (This Fix)
 
-- `src/lib/officeConvert.ts`, `src/types/mammoth.d.ts`, `tests/office.test.ts`
-- `src/lib/pdfRender.ts` (added `extractPdfStructuredLines`)
-- `pdf-to-word/index.html`, `word-to-pdf/index.html`, `excel-to-pdf/index.html`
-- `src/entries/{pdfToWord,wordToPdf,excelToPdf}.tsx`, `src/pages/{pdfToWord,wordToPdf,excelToPdf}.tsx`
-- `src/components/Layout.tsx`, `src/data/tools.ts` (26 tools + 6 featured tools refresh)
-- `vite.config.ts`, `public/sitemap.xml` (35 URLs), `scripts/generate-seo.mjs`, `package.json`, `package-lock.json`, `tests/app.spec.ts`
-- `docs/{home,pdf-to-word,word-to-pdf,excel-to-pdf}.png`
-- `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `docs/stage2-feasibility.md`, `PROJECT_STATUS.md`, `HANDOVER.md`
+- `src/styles/app.css` (added `max-width: 100%; min-width: 0;` to `.inline-field` and `.inline-field select`)
+- `PROJECT_STATUS.md`, `HANDOVER.md`
 
-## Active 7-Day Firebase Hosting Preview (Still Serves 20-Tool `3b13e63`)
+## Active 7-Day Firebase Hosting Preview (26-Tool Live Build)
 
 - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`**
-- **Version**: `cd432494b24c9004`
-- **Expires**: `2027-01-04T05:10:50Z` (7 days)
+- **Version**: `23983bb2e5dceb9c`
+- **Expires**: `2027-01-04 11:51:03` IST (7 days)
 - **`live` URL (`https://privy-tools.web.app`)**: **Untouched**.
-- **Updated 26-tool preview**: **Pending explicit owner approval** before deploying.
 
 ## Verified Results (2026-12-28)
 
-- **Hosted CI**: **18/18** consecutive green runs through `daa60a1` (`52227701218` success).
+- **Hosted CI**: **23/23** consecutive green runs (`c7210b7` = `52236402335` **success**).
+- **Live preview HTTPS verification**: **34/34** strict CSP routes `200`, `/image-to-text/` + `/ocr/worker.min.js` route-scoped OCR CSP `200`, HSTS, `X-Robots-Tag: noindex`, `301` redirect, custom `404`, `sitemap.xml` (**35 URLs**).
+- **Live Playwright desktop (light) & mobile 360px (dark)**: Homepage, `/tools/`, upgraded Image Resizer/Compressor, and all 6 newest routes passed (**0 axe, 0 external, 0 non-GET, 0 overflow, 0 storage**).
 - **`npm audit`**: **0 vulnerabilities** (`227` packages).
 - **Standalone `npm pack` consumer test**: **7/7 PASS** (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.3.0`, `metadata@0.1.0`, `pdf@0.5.0`, `qr@0.1.0`).
 - **Static security scan (`src/`)**: **0 matches** for `style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, or `innerHTML`.

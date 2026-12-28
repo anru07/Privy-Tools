@@ -513,10 +513,14 @@ h3 {
   gap: 6px;
   font-size: 14px;
   color: var(--muted);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .inline-field select {
   min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--paper);
