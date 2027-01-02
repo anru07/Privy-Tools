@@ -13,9 +13,10 @@ development continues on `feature/local-text-tools` (previous checkpoints:
 All **26 tools**, **7 standalone MIT libraries**, dedicated **`/about/`** &
 **`/privacy/`** pages, Unicode shaping for Word/Excel → PDF, ZIP-bomb guards,
 lazy-loaded Office bundles, cross-browser checks, 3-language OCR verification,
-SEO metadata audit, and Lighthouse 12 mobile audits are complete and verified
-locally. **No merge to `main`, live production deployment, updated Phase 3
-preview deployment, npm publication, or public release has been triggered.**
+SEO metadata audit, and Lighthouse 12 mobile audits are complete and verified.
+The approved **7-day Phase 3 preview** (`noindex`, Spark Free) is deployed;
+**no merge to `main`, live production deployment, release tag, or npm
+publication has been triggered.**
 
 ### Scalable Navigation, Homepage Featured Refresh & Pages
 
@@ -55,7 +56,7 @@ preview deployment, npm publication, or public release has been triggered.**
 
 ## Local & CI Evidence (2026-12-28 — Phase 3 Final Release Readiness)
 
-- **GitHub Actions CI**: **25/25 consecutive green runs**, including `3d1536b` (`52244995580`), `3238077` (`52238951290`), `c7210b7` (`52236402335`), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`) — all **success**.
+- **GitHub Actions CI**: **26/26 consecutive green runs**, including `fee8b1b` (`52251541722`), `3d1536b` (`52244995580`), `3238077` (`52238951290`), `c7210b7` (`52236402335`), `b41e0a4` (`52234983826`), `16d1b62` (`52233536528`), `937e60a` (`52232784956`), `3b13e63` (`52229973418`), and `daa60a1` (`52227701218`) — all **success**.
 - **Standalone `npm pack` consumer test (7/7 PASS)**: Re-verified all 7 tarballs (`text@0.2.0`, `json@0.1.0`, `csv@0.1.0`, `image@0.3.0`, `metadata@0.1.0`, `pdf@0.5.0`, `qr@0.1.0`) — isolated install, `LICENSE`/`README.md`/`CHANGELOG.md`/`dist/index.{js,d.ts}`, `sideEffects: false`, and live API checks all pass.
 - **Static security scan (`src/`)**: **0 unsafe matches** (`style={{`, `dangerouslySetInnerHTML`, `eval(`, `new Function`, `innerHTML`).
 - **`npm audit`**: **0 vulnerabilities** (`227` packages).
@@ -88,7 +89,7 @@ preview deployment, npm publication, or public release has been triggered.**
   - Route-scoped `/image-to-text/**` and `/ocr/**`: `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:` (configured identically in `firebase.json`, `public/_headers`, and `vite.config.ts`). `/ocr/**` serves `Cache-Control: public, max-age=31536000, immutable`.
   - `public/ocr/` holds 18.07 MB on disk (gitignored, regenerated on build); each user downloads only 1 core + 1 model on clicking **Run OCR** (~6.54 MB English, ~6.39 MB Malayalam, ~5.05 MB Hindi).
 - **Final Phase 3 7-day Firebase Hosting preview deploy (`live` untouched)**:
-  - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`** (version **`7fb209d7cc0b905e`**, expires **`2027-01-04 13:18:28` IST** / 7 days, `X-Robots-Tag: noindex`, Spark Free).
+  - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`** (version **`d1d08da0b49e485b`**, expires **`2027-01-09 19:48:40` IST** / 7 days, `X-Robots-Tag: noindex`, Spark Free).
   - **Live HTTP verification**: **36/36** strict CSP routes `200`, `/image-to-text/` + `/ocr/worker.min.js` route-scoped CSP + `immutable` cache `200`, `/tools` → `301` → `/tools/`, missing route → `404`, `/sitemap.xml` = **37 URLs**.
   - **Live Playwright (11 key/new/about/privacy routes — desktop light & mobile `360px` dark)**: Verified zero axe violations, zero external requests, zero non-GET requests, zero horizontal overflow, zero persistent storage, plus live PDF→DOCX (`headings=1`)→PDF (`Vector PDF ready` + Print button), ZIP-guard rejection, and OCR recognition.
 - **Firebase Hosting config (`privy-tools`, `https://privy-tools.web.app`)**: Firebase CLI `16.0.1` globally (**no Firebase JS SDK** or backend services in `package.json`). Manual-only `.github/workflows/firebase-hosting.yml`.

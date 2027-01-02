@@ -1,28 +1,27 @@
 # Handover Guide
 
-- **Last Updated (UTC)**: 2026-12-28T07:52:00Z
+- **Last Updated (UTC)**: 2027-01-02T14:21:00Z
 - **Environment Used**: Windows 11 desktop (`Antigravity Desktop`, primary environment; Android access via Antigravity Remote Control when needed)
 - **Active Development Branch**: `feature/local-text-tools`
-- **Previous Verified Checkpoint**: `3d1536b` (Phase 3 code + docs, GitHub Actions `52244995580` **success** — **25/25 consecutive green runs**). This doc-sync commit records the **full `38/38` e2e rerun**, corrected `PROJECT_STATUS.md` & `docs/stage2-feasibility.md` Unicode disclosures, and the **live-verified final Phase 3 7-day Firebase preview**.
+- **Previous Verified Checkpoint**: `fee8b1b` (GitHub Actions `52251541722` **success** — **26/26 consecutive green runs**). This doc-sync commit removes the last stale top-line preview note in `PROJECT_STATUS.md` and records the fresh `2027-01-02` `38/38` e2e rerun + refreshed 7-day Phase 3 preview.
 - **Active Parallel Tasks / Branches**: None (`main` remains at `67dfce1`).
 
 ## Key Modified Files (This Checkpoint)
 
-- `PROJECT_STATUS.md` (removed stale WinAnsi `?`, stale 2-line heading limit, stale `34 routes`, duplicate Lighthouse line, and completed preview approval item; added explicit image-based shaped Unicode vs selectable Print / Save as PDF disclosure)
-- `docs/stage2-feasibility.md` (aligned Word→PDF & Excel→PDF Unicode disclosures)
+- `PROJECT_STATUS.md` (fixed stale top-line `"updated Phase 3 preview"` sentence, updated CI streak to `26/26`, updated refreshed preview version/expiry)
 - `HANDOVER.md`
 
 ## Active Final Phase 3 7-Day Firebase Hosting Preview (`noindex`, Spark Free)
 
 - **Preview URL**: **`https://privy-tools--preview-pr59yc1d.web.app`**
-- **Version**: **`7fb209d7cc0b905e`**
-- **Expires**: **`2027-01-04 13:18:28` IST** (7 days)
+- **Version**: **`d1d08da0b49e485b`**
+- **Expires**: **`2027-01-09 19:48:40` IST** (7 days)
 - **`live` URL (`https://privy-tools.web.app`)**: **Untouched**.
 
-## Verified Results (2026-12-28 — Final Phase 3 Verification)
+## Verified Results (2027-01-02 — Fresh Final Phase 3 Verification)
 
-- **Hosted CI**: **25/25** consecutive green runs (`3d1536b` = `52244995580` **success**).
-- **Full `npm run e2e` against `3d1536b`**: **38/38 PASS (42.6 s)** (desktop & mobile, zero axe violations, zero external requests, zero storage).
+- **Hosted CI**: **26/26** consecutive green runs (`fee8b1b` = `52251541722` **success**, `3d1536b` = `52244995580` **success**).
+- **Fresh full `npm run e2e`**: **38/38 PASS (2.3 m)** (desktop & mobile, zero axe violations, zero external requests, zero storage).
 - **Live preview HTTP verification**: **36/36** strict CSP routes `200`, `/image-to-text/` + `/ocr/worker.min.js` route-scoped CSP + `immutable` cache `200`, `X-Robots-Tag: noindex`, HSTS, `/tools` → `301` → `/tools/`, missing route → `404`, `sitemap.xml` (**37 URLs**).
 - **Live preview Playwright (11 routes — desktop light & mobile `360px` dark)**: **0 axe, 0 external, 0 non-GET, 0 overflow, 0 storage**.
 - **Live conversion tools on preview**:
